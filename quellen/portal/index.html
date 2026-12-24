@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Leitstand</title>
+<meta name="claude:search" content="Portal für Simulatorspiele: Ein gezeichneter Querschnitt vom Gipfel bis zum U-Bahn-Tunnel, auf dem man Gondelbahn, Sesselbahn, Pendelbahn, Stellwerk, U-Bahn und Skigebiet antippt und startet. Eigene Spiele lassen sich mit Name und Link ergänzen. Auch: Spieleübersicht, Startseite, game launcher.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Sofia+Sans:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--sky:light-dark(#86c5ea,#14233f);--far:light-dark(#b9d9ec,#22365a);--snow:light-dark(#fbfdff,#c4d3e6);--shade:light-dark(#d5e4f0,#8fa5c2);--earth:light-dark(#6d4a35,#3a271d);--deep:light-dark(#543726,#2a1b14);--ink:light-dark(#1b1513,#fdf3ea);--red:#d3201f;--ye:#f6c313;--wood:light-dark(#2f6a52,#1f4a3b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--deep);color:#fff;font:17px/1.45 "Sofia Sans","Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,b{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;line-height:1.05;margin:0}
+a{color:inherit;text-decoration:none}:focus-visible{outline:4px solid #fff;outline-offset:3px;border-radius:8px}
+header{background:var(--sky);color:var(--ink);padding:20px max(20px,calc(50vw - 600px)) 0}
+h1{font-size:clamp(40px,6vw,54px);font-weight:800}header p{margin:4px 0 0;max-width:46ch}
+#bild{position:relative;background:var(--sky)}#bild svg{display:block;width:100%;height:auto;max-height:74vh}
+#bild a{cursor:pointer}#bild a .t{transition:transform .15s;transform-box:fill-box;transform-origin:50% 100%}#bild a:hover .t{transform:scale(1.05)}
+#bild text{font:800 25px "Sofia Sans Condensed","Arial Narrow",sans-serif;fill:#fff}
+main{max-width:1240px;margin:auto;padding:26px 20px 44px}
+h2{font-size:32px;font-weight:800;margin-bottom:12px}
+ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:0 32px}
+li{display:flex;border-top:2px solid #ffffff3d;align-items:stretch}li>a{flex:1;display:grid;grid-template-columns:44px minmax(0,1fr);gap:2px 14px;padding:14px 0 16px;align-content:start}li>a:hover b{text-decoration:underline;text-underline-offset:4px}
+li i{grid-row:span 2;width:44px;height:44px;border-radius:9px;background:var(--red);display:grid;place-items:center;font:800 25px "Sofia Sans Condensed",sans-serif;color:#fff}
+li b{font-size:25px;font-weight:800;overflow-wrap:anywhere}li span{overflow-wrap:anywhere;color:#f7e6da}
+button,input{font:500 17px/1.2 "Sofia Sans","Segoe UI",sans-serif;min-height:48px;border-radius:8px;border:0;padding:8px 16px}
+button{background:var(--ye);color:#1b1513;font-weight:700;cursor:pointer}button.l{background:none;color:#fff;text-decoration:underline;padding:8px}button:disabled{opacity:.6}
+input{width:100%;background:#fff;color:#1b1513;border:2px solid #fff}label{display:grid;gap:5px}
+#eig{margin-top:38px}form{display:grid;grid-template-columns:1fr 1.4fr 1.4fr auto;gap:12px;align-items:end;margin-top:18px}#st{min-height:26px;margin:10px 0 0}
+@media(max-width:860px){form{grid-template-columns:minmax(0,1fr)}}@media(max-width:640px){#bild{overflow-x:auto}#bild svg{width:auto;min-width:780px;height:430px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><h1>Leitstand</h1><p>Vom Gipfel bis in den Tunnel: Tippe an, was du heute fahren willst.</p></header>
+<div id="bild"></div>
+<main><h2>Alle Spiele</h2><ul id="liste"></ul>
+<section id="eig"><h2>Weitere Spiele</h2><ul id="mein"></ul>
+<form id="f" hidden><label>Name<input id="n" maxlength="60" required autocomplete="off"></label><label>Link<input id="u" type="url" placeholder="https://claude.ai/artifact/…" required autocomplete="off"></label><label>Kurzbeschreibung<input id="d" maxlength="140" autocomplete="off"></label><button id="ok">Hinzufügen</button></form>
+<p id="st" role="status">Deine Liste wird geladen.</p></section></main>
+<script>
+{
+const A='https://claude.ai/artifact/',G=[
+ ['pendel','Pendelbahn','Falkenkarbahn: zwei Kabinen für je 80 Gäste, von Hand gefahren und auf den Zentimeter angelegt.','https://claude.ai/artifact/RuWu7xQeBEg2cjeS6nxmaP','P'],
+ ['gondel','Gondelbahn','Zirmkogelbahn: Kabinen beschicken, Betrieb führen, Verletzte und Material befördern, Strecke räumen.',A+'QdpYP5iwMKqTfpZ5dytjp4','G'],
+ ['sessel','Sesselbahn','Schwarzeggbahn: 48 Sessel für je sechs Gäste, Stürze am Einstieg, Hauben und Räumung.',A+'VdkmY5iZ4bApGd1DdyDE3v','S'],
+ ['berg','Skigebiet','Pulverberg: Ein ganzes Skigebiet bauen und führen.',A+'EfMGTqNGjFUUDnYeQbf4s6','B'],
+ ['stell','Stellwerk','Amstetten: Fahrstraßen stellen und die Züge pünktlich durch den Bahnhof bringen.',A+'VY2wtpkQwUDWwz3UQWzz8A','W'],
+ ['ubahn','U-Bahn','Im Fahrerstand durch den Tunnel, drei Linien, Halt genau am Bahnsteig.',A+'3nk3DaJDKwagtZfuBsTZPm','U']];
+const $=i=>document.getElementById(i),url=k=>G.find(g=>g[0]===k)[3];
+$('liste').innerHTML=G.map(g=>`<li><a href="${g[3]}"><i>${g[4]}</i><b>${g[1]}</b><span>${g[2]}</span></a></li>`).join('');
+/* Bild */
+const baum=(x,y,s)=>`<path d="M${x} ${y-34*s}l${11*s} ${18*s}h${-5*s}l${9*s} ${15*s}h${-30*s}l${9*s} ${-15*s}h${-5*s}z" fill="var(--wood)"/>`;
+const tafel=(x,y,t)=>{const w=t.length*13+34;return`<g transform="translate(${x} ${y})"><rect x="${-w/2}" y="-20" width="${w}" height="40" rx="8" fill="var(--red)" stroke="#fff" stroke-width="3"/><text text-anchor="middle" y="9">${t}</text></g>`};
+const link=(k,name,hx,hy,hw,hh,art,tx,ty)=>`<a href="${url(k)}" aria-label="${name} starten"><rect x="${hx}" y="${hy}" width="${hw}" height="${hh}" fill="transparent"/><g class="t">${art}</g>${tafel(tx,ty,name)}</a>`;
+const kabine=(x,y,c)=>`<path d="M${x} ${y}v26" stroke="#1b1513" stroke-width="5"/><rect x="${x-18}" y="${y-5}" width="36" height="8" rx="3" fill="#1b1513"/><rect x="${x-44}" y="${y+26}" width="88" height="52" rx="8" fill="${c}"/><rect x="${x-37}" y="${y+33}" width="74" height="21" rx="3" fill="#d6eefa"/><path d="M${x-12} ${y+33}v21M${x+12} ${y+33}v21" stroke="${c}" stroke-width="5"/>`;
+const gond=(x,y)=>`<path d="M${x} ${y}v14" stroke="#1b1513" stroke-width="3.5"/><rect x="${x-15}" y="${y+13}" width="30" height="31" rx="8" fill="var(--red)"/><rect x="${x-11}" y="${y+18}" width="22" height="12" rx="3" fill="#d6eefa"/>`;
+const sess=(x,y)=>`<path d="M${x} ${y}v20h-15v12h30v-12h-15" fill="none" stroke="#1b1513" stroke-width="3.5"/><path d="M${x-15} ${y+32}h30" stroke="var(--ye)" stroke-width="7"/><circle cx="${x-7}" cy="${y+19}" r="4.5" fill="var(--red)"/><circle cx="${x+6}" cy="${y+19}" r="4.5" fill="#1f66c4"/><path d="M${x-7} ${y+23}v7M${x+6} ${y+23}v7" stroke="#22314a" stroke-width="7"/>`;
+const mast=(x,y,h)=>`<path d="M${x} ${y}v${h}" stroke="#59646c" stroke-width="7"/><path d="M${x-15} ${y}h30" stroke="#59646c" stroke-width="6"/>`;
+const wag=(x,y,c)=>`<rect x="${x}" y="${y}" width="112" height="42" rx="7" fill="${c}"/>${[0,1,2,3].map(i=>`<rect x="${x+9+i*25}" y="${y+9}" width="18" height="15" rx="2" fill="#fbe9ad"/>`).join('')}<circle cx="${x+22}" cy="${y+44}" r="6" fill="#1b1513"/><circle cx="${x+90}" cy="${y+44}" r="6" fill="#1b1513"/>`;
+$('bild').innerHTML=`<svg viewBox="0 0 1280 640" preserveAspectRatio="xMidYMax slice" role="group" aria-label="Querschnitt vom Gipfel bis zum Tunnel">
+<path d="M0 270L110 170L200 232L330 95L450 215L560 130L720 250L860 165L1000 235L1130 120L1280 220V460H0z" fill="var(--far)"/>
+<path d="M0 372C90 330 150 262 236 176L322 74L372 112L420 172C500 262 590 330 700 372C830 408 960 330 1062 292C1150 262 1220 262 1280 250V470H0z" fill="var(--snow)"/>
+<path d="M322 74L372 112L420 172C500 262 590 330 700 372C600 372 470 350 400 268C372 226 340 170 322 74zM1062 292C1150 262 1220 262 1280 250V380C1200 330 1130 310 1062 292z" fill="var(--shade)"/>
+${[[34,395,1],[72,380,.8],[120,392,1.1],[640,392,.9],[676,402,1.1],[845,398,1],[880,384,.8],[1010,352,.8],[1240,330,1],[1205,322,.8],[560,372,.8]].map(b=>baum(...b)).join('')}
+<path d="M0 430C300 418 900 436 1280 420V640H0z" fill="var(--earth)"/><path d="M0 520H1280V640H0z" fill="var(--deep)"/><path d="M0 430C300 418 900 436 1280 420V432C900 448 300 430 0 442z" fill="var(--snow)"/>
+${link('pendel','Pendelbahn',20,60,300,250,`<path d="M10 376L330 84" stroke="#1b1513" stroke-width="3"/><path d="M296 66h52v34h-52z" fill="#f4f0ea" stroke="#1b1513" stroke-width="3"/><path d="M290 68h64l-6-13h-52z" fill="var(--red)"/>${kabine(176,225,'var(--red)')}`,120,190)}
+${link('gondel','Gondelbahn',362,110,330,290,`<path d="M346 92L520 262L700 388" fill="none" stroke="#1b1513" stroke-width="2.5"/>${mast(520,262,62)}${gond(420,165)}${gond(472,216)}${gond(580,305)}${gond(640,346)}<path d="M690 372h78v52h-78z" fill="#f4f0ea" stroke="#1b1513" stroke-width="3"/><path d="M682 374h94l-10-16h-74z" fill="var(--red)"/>`,600,232)}
+${link('sessel','Sesselbahn',790,180,260,220,`<path d="M800 392L940 300L1060 262" fill="none" stroke="#1b1513" stroke-width="2.5"/>${mast(940,300,46)}${sess(846,362)}${sess(892,332)}${sess(1000,281)}`,905,240)}
+${link('berg','Skigebiet',1080,130,200,200,`<path d="M1108 292v-38l34-26l34 26v38z" fill="#9a6240" stroke="#1b1513" stroke-width="3"/><path d="M1096 258l46-37l46 37" fill="none" stroke="#fff" stroke-width="10" stroke-linejoin="round"/><path d="M1122 292v-24h16v24M1150 262h14v13h-14z" fill="#fbe9ad"/><path d="M1206 282V202" stroke="#1b1513" stroke-width="4"/><path d="M1208 204l36 11l-36 12z" fill="var(--ye)"/>`,1150,180)}
+${link('stell','Stellwerk',790,398,480,74,`<path d="M770 471H1280" stroke="#1b1513" stroke-width="5"/>${wag(990,424,'#1f66c4')}${wag(1106,424,'#1f66c4')}<path d="M806 471v-62h66v62z" fill="#f4f0ea" stroke="#1b1513" stroke-width="3"/><path d="M798 410h82" stroke="var(--red)" stroke-width="9"/><path d="M813 420h52v20h-52z" fill="#fbe9ad"/><path d="M968 471v-58" stroke="#1b1513" stroke-width="4"/><rect x="960" y="396" width="17" height="33" rx="5" fill="#1b1513"/><circle cx="968.500" cy="405" r="5" fill="#35c26f"/><circle cx="968.500" cy="420" r="5" fill="#5b2020"/>`,918,494)}
+${link('ubahn','U-Bahn',80,510,660,125,`<rect x="60" y="528" width="700" height="86" rx="43" fill="#17110e"/><path d="M90 606H730" stroke="#8d7a6d" stroke-width="4"/>${[180,330,480,630].map(x=>`<circle cx="${x}" cy="538" r="5" fill="var(--ye)"/>`).join('')}${wag(330,555,'#f4f0ea')}${wag(446,555,'#f4f0ea')}${wag(562,555,'#f4f0ea')}<path d="M674 562l86-14v52l-86-10z" fill="#f6c31355"/>`,206,572)}
+</svg>`;
+/* Eigene Spiele */
+const st=$('st'),f=$('f');let col=null,zeit=setTimeout(()=>st.textContent='Deine Liste ist gerade nicht erreichbar.',12000),offen=null;
+const zeichne=s=>{clearTimeout(zeit);$('mein').replaceChildren(...s.docs.map(d=>{const v=d.data(),ok=typeof v.url==='string'&&v.url.startsWith('https://'),li=document.createElement('li'),a=document.createElement('a'),i=document.createElement('i'),b=document.createElement('b'),p=document.createElement('span'),x=document.createElement('button');
+  if(ok)a.href=v.url;i.textContent=String(v.name||'?').trim().charAt(0).toUpperCase();b.textContent=v.name;p.textContent=v.text||'Eigenes Spiel';a.append(i,b,p);x.className='l';x.textContent=offen===d.id?'Wirklich?':'Entfernen';x.setAttribute('aria-label',`${v.name} entfernen`);
+  x.onclick=async()=>{if(offen!==d.id){offen=d.id;x.textContent='Wirklich?';setTimeout(()=>{if(offen===d.id){offen=null;x.textContent='Entfernen'}},4000);return}x.disabled=true;try{await col.doc(d.id).delete()}catch{x.disabled=false;st.textContent='Entfernen hat nicht geklappt. Versuch es noch einmal.'}};li.append(a,x);return li}));
+  st.textContent=s.empty?'Noch nichts eingetragen. Name und Link genügen.':''};
+f.onsubmit=async e=>{e.preventDefault();const name=$('n').value.trim(),url=$('u').value.trim();if(!name)return;if(!url.startsWith('https://')){st.textContent='Der Link muss mit https:// beginnen.';return}$('ok').disabled=true;try{await col.add({name,url,text:$('d').value.trim(),zeit:Date.now()});f.reset();st.textContent=`„${name}“ ist eingetragen.`}catch{st.textContent='Speichern hat nicht geklappt. Versuch es noch einmal.'}$('ok').disabled=false};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>['n','u','d'].map(i=>$(i).value));const start=d=>{if(Array.isArray(d))['n','u','d'].forEach((i,k)=>$(i).value=d[k]||'')};hot?.ready?hot.ready(start):start(hot?.data);
+(async()=>{let db=null;try{db=await window.claude?.use?.('db')}catch{}if(!db){clearTimeout(zeit);st.textContent='Eigene Spiele kannst du eintragen, wenn du bei Claude angemeldet bist.';return}
+ col=db.collection('spiele');f.hidden=false;col.orderBy('zeit').onSnapshot(zeichne,()=>{clearTimeout(zeit);st.textContent='Deine Liste ist gerade nicht erreichbar.'})})();
+}
+</script></body></html>
