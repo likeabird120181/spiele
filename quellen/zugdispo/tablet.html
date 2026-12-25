@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Zugdisposition am Tablet</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&display=swap">
+<link rel="stylesheet" href="stil.css">
+<style>
+body{display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
+button,select,summary{min-height:48px;padding:8px 15px;font-size:17px}.kr{gap:9px}.gk{min-width:82px;min-height:58px}.gk b{font-size:23px}.vz{min-height:44px}button.n{min-height:42px;padding:4px 12px;font-size:19px}
+header{gap:8px 14px;padding:6px 12px;flex:none}header h1{display:none}#uhr{font-size:30px;min-width:106px}#kpi span:nth-child(n+2){display:none}label.c{min-height:48px}
+#netz{flex:none;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.nurbild #netz{display:none}
+#unten{flex:1 1 0;min-height:0;position:relative;background:#fff}
+.seite{position:absolute;inset:0;overflow:auto;padding:10px 16px 76px;-webkit-overflow-scrolling:touch}.seite.voll{padding:0;overflow:hidden}
+.seite>h2{margin:2px 0 6px}#zuege td{padding-block:11px}#tafel td{padding-block:10px}
+nav{flex:none;display:flex;background:var(--dk);padding:5px 8px max(5px,env(safe-area-inset-bottom));gap:5px}nav button{flex:1;background:var(--dk2);color:var(--hell);border-color:transparent;display:flex;align-items:center;justify-content:center;gap:7px;padding-inline:6px}nav button[aria-selected=true]{background:var(--fl);color:var(--ink)}nav b{background:var(--ge);color:#231c00;border-radius:11px;min-width:22px;padding:1px 6px;font-size:15px}nav b:empty{display:none}
+#zwb{position:absolute;right:10px;bottom:10px;display:flex;gap:8px}#zwb button{background:#ffffffee;box-shadow:0 1px 5px #0003}
+#blatt{position:fixed;z-index:20;right:0;top:62px;bottom:0;width:min(430px,52vw);background:var(--fl);box-shadow:-6px 0 26px #0005;padding:12px 16px 24px;overflow:auto;transform:translateX(105%);visibility:hidden;transition:transform .18s,visibility .18s}.sel #blatt{transform:none;visibility:visible}.sel.zuge #blatt{transform:translateX(105%);visibility:hidden}
+#wieder{position:absolute;left:10px;bottom:10px;display:none;box-shadow:0 1px 5px #0003}.sel.zuge #wieder{display:block}
+@media(orientation:portrait){#blatt{top:auto;left:0;width:auto;height:46%;border-radius:14px 14px 0 0;box-shadow:0 -6px 26px #0005;transform:translateY(105%)}.sel.zuge #blatt{transform:translateY(105%)}}
+@media(max-width:700px){#kpi{display:none}header button{padding-inline:10px}#uhr{font-size:25px;min-width:86px}nav button{font-size:15px;flex-direction:column;gap:2px}#zwb{gap:4px}#zwb button{padding-inline:9px}}
+#rufband{position:fixed;z-index:25;left:12px;bottom:76px;width:min(620px,calc(100vw - 24px));background:#fff4cc;border-radius:10px;box-shadow:0 8px 30px #0006;padding:12px 16px}@media(orientation:landscape){.sel:not(.zuge) #rufband{width:min(620px,calc(100vw - min(430px,52vw) - 24px))}}@media(orientation:portrait){.sel:not(.zuge) #rufband{bottom:auto;top:64px}}#rufband p{margin:0 0 8px}
+#hilfe{width:min(760px,94vw)}
+</style></head><body class="tab">
+<header><h1>Zugdisposition München – Rosenheim</h1><div id="uhr" role="timer" aria-label="Betriebszeit">--:--:--</div>
+<div class="seg" role="group" aria-label="Geschwindigkeit"><button data-tempo="0">Pause</button><button data-tempo="1">1×</button><button data-tempo="10">10×</button><button data-tempo="30">30×</button><button data-tempo="60">60×</button></div>
+<div id="kpi"></div>
+<details id="menue"><summary>Menü</summary><div><button id="bneu">Neue Schicht</button><button id="bhilfe">Anleitung</button><label class="c"><input type="checkbox" id="o_halt">Bei Anrufen anhalten</label><label class="c"><input type="checkbox" id="o_ton">Signalton bei Anrufen</label><label class="c"><input type="checkbox" id="o_ohneS">S-Bahnen im Zeit-Weg-Bild ausblenden</label><label class="c"><input type="checkbox" id="o_soll">Fahrplanlinien zeigen</label></div></details></header>
+<div id="netz"><svg id="nz" role="group" aria-label="Streckenspiegel"></svg></div>
+<div id="unten">
+<div class="seite voll" id="s-zwl"><canvas id="zwl" role="img" aria-label="Zeit-Weg-Bild"></canvas><div id="zwb"><button data-min=".75">Größer</button><button data-min="1.33">Kleiner</button><button id="jetzt">Jetzt</button><button id="gross" aria-pressed="false">Ganzes Bild</button></div></div>
+<div class="seite" id="s-konf" hidden><ul id="konf"></ul></div>
+<div class="seite" id="s-rufe" hidden><ul id="rufe" aria-live="polite"></ul></div>
+<div class="seite" id="s-zuege" hidden><div id="zuege"></div></div>
+<div class="seite" id="s-bilanz" hidden><div id="bilanz"></div></div>
+<button id="wieder">Auswahl zeigen</button></div>
+<nav role="tablist"><button role="tab" data-rt="zwl" aria-selected="true">Zeit-Weg-Bild</button><button role="tab" data-rt="konf">Konflikte <b id="kfz"></b></button><button role="tab" data-rt="rufe">Anrufe <b id="rfz"></b></button><button role="tab" data-rt="zuege">Züge</button><button role="tab" data-rt="bilanz">Bilanz</button></nav>
+<div id="blatt"><div id="tafel"></div></div><div id="rufband" role="alert" hidden></div>
+<div id="toast" role="status"></div><dialog id="neu" aria-label="Neue Schicht"></dialog><dialog id="hilfe"><!--HILFE--><form method="dialog"><button class="ja">Schließen</button></form></dialog>
+<script>const VER='tab'</script>
+<script id="simcode" src="sim.js"></script>
+<script src="bild.js"></script>
+<script src="pult.js"></script>
+<script src="tablet.js"></script>
+</body></html>
