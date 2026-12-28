@@ -37,7 +37,7 @@ function person(o,k){nv=0;ox=oy=oz=0;lay(TX.w,1,1);const d=k===1?1:k===2?-1:0,mu
   if(o.scarf){col(o.scarf);loft([[1.42,.1,.1],[1.47,.105,.105],[1.53,.078,.085]]);lb(.03,.09,1.12,1.44,-.145,-.115)}
   if(o.pack){col(o.pack);loft([[.98,.12,.07,0,.17],[1.02,.14,.085,0,.18],[1.3,.135,.08,0,.18],[1.4,.09,.05,0,.16],[1.42,.001,.001,0,.16]]);col(mul(o.pack,.7));for(const s of[-1,1])lb(s*.12-.018,s*.12+.018,1.08,1.4,-.135,-.11);lb(-.09,.09,1.06,1.18,.255,.27)}
   return mesh()}
-const spot=(q,sd)=>{const s=q.p0+9+Math.random()*108,u=s-q.es;let x=2.4+Math.random()*2.7;if(q.k==='m'){if(Math.abs(u-55)<8||Math.abs(u-105)<8)x=Math.min(x,3.9);if(x>4.4&&Math.abs(u-92)<3)x=4;if(Math.abs((u+10)%20-10)>8.8&&x>3.2&&x<4.5)x=3}return{s,x:sd*x,m:Math.random()*FOLK.length|0,on:1,h:Math.random()<.72?-sd*(1.57+(Math.random()-.5)*1.1):Math.random()*6.3,w:Math.random()*4,z:.92+Math.random()*.14}};
+const spot=(q,sd)=>{const s=q.p0+17+Math.random()*108,u=s-q.es;let x=2.4+Math.random()*2.7;if(q.k==='m'){if(Math.abs(u-55)<8||Math.abs(u-105)<8)x=Math.min(x,3.9);if(x>4.4&&Math.abs(u-92)<3)x=4;if(Math.abs((u+10)%20-10)>8.8&&x>3.2&&x<4.5)x=3}return{s,x:sd*x,m:Math.random()*FOLK.length|0,on:1,h:Math.random()<.72?-sd*(1.57+(Math.random()-.5)*1.1):Math.random()*6.3,w:Math.random()*4,z:.96+Math.random()*.11}};
 function drawFolk(list,ref){const T=performance.now()/1000;for(const p of list){if(!p.on||p.on===2&&p.w>0)continue;if(Math.abs(p.s-ref)>300)continue;const f=fr(p.s),h=Math.atan2(f.n,f.c)+p.h,c=Math.cos(h),n=Math.sin(h),ph=p.mv?Math.floor(T*5.2+p.w*3)%4:0;
   model([c,0,n],[0,1,0],[-n,0,c],pt(f,p.x,1.035+(ph%2?0:p.mv?.02:0)),p.z);draw(M.man[p.m][ph===1?1:ph===3?2:0],.95,0)}}
 let menuFolk=[];

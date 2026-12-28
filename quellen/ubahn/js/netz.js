@@ -111,7 +111,7 @@ const farEnd=(e,s,x)=>e.A===s&&e.ea===x?[e.B,e.eb]:[e.A,e.ea],other=x=>x==='a'?'
 for(const s in BHF){const dir=(e,x)=>{const p=e.A===s&&e.ea===x?e.pl:[...e.pl].reverse(),a=p[1][0]-p[0][0],b=p[1][1]-p[0][1],l=Math.hypot(a,b)||1;return[a/l,b/l]},mean=x=>(ENDS[s+x]||[]).map(e=>dir(e,x)).reduce((a,b)=>[a[0]+b[0],a[1]+b[1]],[0,0]);
   for(const x of['a','b']){const E=ENDS[s+x];if(!E||E.length<2)continue;const o=mean(other(x)),m=mean(x),h=ENDS[s+other(x)]?[m[0]-o[0],m[1]-o[1]]:m,an=e=>{const d=dir(e,x);return Math.atan2(h[0]*d[1]-h[1]*d[0],h[0]*d[0]+h[1]*d[1])};E.sort((a,b)=>an(a)-an(b))}}
 /* Bauform der Verzweigungen: o Überwerfung (Brücke), u Unterwerfung (Trog), x niveaugleiche Kreuzung */
-const JV={'Hauptbahnhofa':'ox','Hauptbahnhofb':'uo','Gartenstadta':'x','Gartenstadtb':'o','Messegeländeb':'u','Universitäta':'o','Universitätb':'x','Klinikuma':'u','Klinikumb':'o','Technikparkb':'x','Südringa':'o','Südringb':'u','Alter Hafena':'x','Gerberviertela':'u','Gerberviertelb':'o','Güterbahnhofa':'x'},JLEN={o:350,u:240,x:180};
+const JV={'Hauptbahnhofa':'ox','Hauptbahnhofb':'uo','Gartenstadta':'x','Gartenstadtb':'o','Messegeländeb':'x','Universitäta':'o','Universitätb':'x','Klinikuma':'u','Klinikumb':'o','Technikparkb':'x','Südringa':'o','Südringb':'x','Alter Hafena':'x','Gerberviertela':'u','Gerberviertelb':'o','Güterbahnhofa':'x'},JLEN={o:350,u:240,x:180};
 function splits(s,x,e){const E=ENDS[s+x]||[],m=E.indexOf(e),v=JV[s+x]||'o',ids=a=>a.map(q=>q.L);if(E.length<2)return[];
   if(E.length===2)return[{sg:m?-1:1,v:v[0],o:ids([E[1-m]]),me:[e.L]}];
   return m===2?[{sg:-1,v:v[0],o:ids([E[0],E[1]]),me:[e.L]}]:[{sg:1,v:v[0],o:ids([E[2]]),me:ids([E[0],E[1]])},{sg:m?-1:1,v:v[1],o:ids([E[1-m]]),me:[e.L]}]}
@@ -134,7 +134,7 @@ function world(R){
   const els=[],st=[],jn=[],ed=[];let s=0;const add=(l,r,g,t,v,x)=>{const e={s,l,r,g,t,v,...x};els.push(e);s+=l;return e};
   const jadd=(J,dU,at0,v)=>{const l=JLEN[J.v],e=add(l,0,0,'J',Math.min(v,60));jn.push({...J,dU,s0:e.s,s1:e.s+l,JL:l,at:at0})};
   add(YARD,0,0,'Y',25);add(90,-220,20,'R',40);add(90,220,20,'R',40);add(70,0,0,'R',40);
-  R.p.forEach((n,i)=>{const q=BHF[n],nx=R.p[i+1],E=nx&&between(n,nx),pv=i&&between(R.p[i-1],n),v=(E||pv).L.v;st.push({n,k:q.k,c:q.c,q,es:s,p0:s+15,p1:s+145,os:s+26,stop:s+134,gi:i,pass:i>0&&!!nx&&(R.x||[]).includes(i)});add(SL,0,0,'S',v);
+  R.p.forEach((n,i)=>{const q=BHF[n],nx=R.p[i+1],E=nx&&between(n,nx),pv=i&&between(R.p[i-1],n),v=(E||pv).L.v;st.push({n,k:q.k,c:q.c,q,es:s,p0:s+15,p1:s+145,os:s+17,stop:s+143,gi:i,pass:i>0&&!!nx&&(R.x||[]).includes(i)});add(SL,0,0,'S',v);
     if(!E)return;const fw=E.A===n&&E.ea===exitEnd(n,nx),x0=fw?E.ea:E.eb,x1=fw?E.eb:E.ea,a=splits(n,x0,E),b=splits(nx,x1,E).reverse(),s0=s;
     if(a.length){add(80,0,0,'R',v);a.forEach((j,k)=>{if(k)add(30,0,0,'R',v);jadd(j,1,n,v)});add(60,0,0,'R',v)}
     for(const e of fw?E.se:[...E.se].reverse().map(e=>[e[0],-e[1],-e[2],e[3]]))add(e[0],e[1],e[2],e[3]||'R',curveV(e[1],v));
@@ -154,13 +154,19 @@ function world(R){
   // Signale: Einfahrt, Ausfahrt, dazwischen Blocksignale, nie mitten in einer Verzweigung
   const ha=W.ha;ha.forEach((q,i)=>q.hi=i);
   const sg=[{s:185,t:'y'},{s:st[0].es-40,t:'e'},{s:N-30,t:'z'}],free=x=>{const j=jn.find(j=>x>j.s0-6&&x<j.s1+6);return j?(x-j.s0<j.s1-x?j.s0-8:j.s1+8):x};
-  st.forEach((q,i)=>{if(i){const a=st[i-1].es+150,b=q.es-40,n=Math.floor((b-a)/520);let l=a;for(let m=1;m<n;m++){const x=free(Math.round((a+(b-a)*m/n)/5)*5);if(x-l>260&&b-x>260){sg.push({s:x,t:'b'});l=x}}sg.push({s:b,t:'e'})}sg.push(q.pass?{s:q.es+150,t:'b'}:{s:q.es+150,t:'a',i:q.hi})});W.sg=sg.sort((a,b)=>a.s-b.s);
+  st.forEach((q,i)=>{if(i){const a=st[i-1].es+150,b=q.es-40,n=Math.floor((b-a)/520);let l=a;for(let m=1;m<n;m++){const x=free(Math.round((a+(b-a)*m/n)/5)*5);if(x-l>260&&b-x>260){sg.push({s:x,t:'b'});l=x}}sg.push({s:b,t:'e'})}sg.push(q.pass?{s:q.es+150,t:'b'}:{s:q.es+150,t:'a',i:q.hi})});
+  // Kreuzungen, auf denen ein Zug vom Zweiggleis unser Gleis quert. p = deckendes Signal, h = Halteplatz des querenden Zuges, c = Ende des Gefahrraums
+  const cr=W.cr=jn.filter(j=>j.v==='x'&&j.dU*j.sg>0).map(j=>{const o=j.dU>0,q=o?st.filter(q=>q.es<j.s0).pop():st.find(q=>q.es>j.s0),hp=o?j.s0+j.JL+48:j.s1+12;
+    return{j,q,o,h:!o&&hp+LEN>q.es?q.os:hp,c:o?j.s0+122:j.s1-48,p:o?(q.pass?q.es-40:q.es+150):j.s0-10}});
+  for(const c of cr)if(!c.o){for(let i=sg.length-1;i>=0;i--)if(sg[i].t==='b'&&Math.abs(sg[i].s-c.p)<250)sg.splice(i,1);sg.push({s:c.p,t:'k'})}
+  W.sg=sg.sort((a,b)=>a.s-b.s);for(const g of W.sg){const l=cr.filter(c=>c.p===g.s);if(l.length)g.x=l}
   // Fahrplan aus idealer Fahrt
   const cap=new Float64Array(N+1);for(let i=0;i<=N;i++){let m=99;for(let j=Math.max(0,i-LEN);j<=i;j+=6)m=Math.min(m,V[j]);cap[i]=m/3.6}
   W.dep=[];W.arr=[];W.run=[];
-  const run=(a,b)=>{const v=new Float64Array(b-a+1);for(let j=1;j<=b-a;j++){const u=v[j-1],ac=Math.min(1,14/Math.max(u,1))-9.81*G[a+j]*.8;v[j]=Math.min(cap[a+j],Math.sqrt(u*u+2*Math.max(ac,.12)))}v[b-a]=0;for(let j=b-a-1;j>=0;j--)v[j]=Math.min(v[j],Math.sqrt(v[j+1]**2+1.4));
-    let t=0;for(let j=0;j<b-a;j++)t+=2/Math.max(.3,v[j]+v[j+1]);return t*1.09+9},r5=x=>Math.round(x/5)*5;
-  ha.forEach((q,i)=>{W.run[i]=run(i?ha[i-1].stop:W.ys,q.stop);W.arr[i]=r5((i?W.dep[i-1]:10)+W.run[i]);W.dep[i]=W.arr[i]+(i?25:30)});W.yarr=r5(W.dep[ha.length-1]+run(ha[ha.length-1].stop,W.ye));
+  const TP=new Float32Array(N+1),run=(a,b,t0)=>{const v=new Float64Array(b-a+1);for(let j=1;j<=b-a;j++){const u=v[j-1],ac=Math.min(1,14/Math.max(u,1))-9.81*G[a+j]*.8;v[j]=Math.min(cap[a+j],Math.sqrt(u*u+2*Math.max(ac,.12)))}v[b-a]=0;for(let j=b-a-1;j>=0;j--)v[j]=Math.min(v[j],Math.sqrt(v[j+1]**2+1.4));
+    let t=0;for(let j=0;j<b-a;j++){t+=2/Math.max(.3,v[j]+v[j+1]);TP[a+j+1]=t0+5+t*1.09}return t*1.09+9},r5=x=>Math.round(x/5)*5;
+  ha.forEach((q,i)=>{W.run[i]=run(i?ha[i-1].stop:W.ys,q.stop,i?W.dep[i-1]:10);W.arr[i]=r5((i?W.dep[i-1]:10)+W.run[i]);W.dep[i]=W.arr[i]+(i?25:30)});W.yarr=r5(W.dep[ha.length-1]+run(ha[ha.length-1].stop,W.ye,W.dep[ha.length-1]));
+  for(const c of cr)c.t=c.o&&!c.q.pass?W.dep[c.q.hi]+8:TP[c.p];
   return W}
 /* Lage der Zweiggleise in einer Verzweigung. w läuft vom Bahnhof weg, Z nach der Zweigseite.
    N zweigt neben uns ab, F muss auf die andere Seite: über die Brücke, durch den Trog oder niveaugleich */
