@@ -102,7 +102,7 @@ function ansicht(v,s){if(v===cam.v&&s==null)s=(cam.s+1)%VIEW[v].length;s=s||0;co
  const zoom=k=>{const b=VIEW[cam.v][0][5];cam.g[5]=clamp(cam.g[5]*k,b*.35,b*2.2)};cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.001))},{passive:false})}
 
 /* ── Zeichnen ── */
-const AK=new THREE.Matrix4(),rp=[],wp=new Map();let swing=0,clk3=0,qual=0;
+const AK=new THREE.Matrix4(),rp=[],wp=new Map();let swing=0,clk3=0,qual=bildw==='a'?0:+bildw;
 const gspot=i=>{const r=i/16|0,k=i%16;return[r===1?-34+k*1.6:-10-k*1.6,RAD-r*RAD]};
 const qPos=i=>{const r=i/6|0,b=r/7|0;return[1.2-(i%6)-b*6.7,7.4+(r%7)*1.75]};
 const cabW=id=>{const r=rp[id];return r&&{x:r.x,y:r.y,z:r.z,r:r.r,s:r.s}};
@@ -137,7 +137,7 @@ function zeichne(dt,sdt){
     const f=find('berg');if(f){const q=stw(1,4,-5.6);mann({k:'board',c:'#ee7a26',p:'#22262e',h:'#1c2024'},q[0],YB+.2,q[1],1,{fall:-1.4*(1-smooth(.7,1,f.p))});if(!f.v)mann({k:'ski',c:'#19a0b4',p:'#2f3a55',h:'#c9312c'},q[0]+1.7,YB+.2,q[1]+.8,2.4,{fall:-1.4*(1-smooth(.6,.9,f.p))})}}
   for(const w of S.walk){if(!brg||w.t<0)continue;w.x0??=XB-9;const j=w.j,t=w.t/w.d,z0=RAD-seatZ(j),x=w.x0+t*(10+j*.8),z=z0+smooth(.25,1,t)*(9+j*.9),dz=(smooth(.25,1,t+.02)-smooth(.25,1,t))*(9+j*.9);mann(w.p,x,YB+.05,z,Math.atan2(.02*(10+j*.8),dz),{fall:.08})}
   /* Skifahrer auf der Piste */
-  if(S.t>8.6*3600&&S.t<16.7*3600)for(let i=0;i<34;i++){const k=((clk3*.0105*(1+i%3*.12)+i*.618)%1),x=lerp(1070,70,k),wv=Math.sin(clk3*.9+i*2),z=pisteZ(x)+wv*11+(i%5-2)*2,d=Math.hypot(x-cp.x,z-cp.z);if(d>420)continue;const y=ground(x,z)+.15,yaw=-Math.PI/2+Math.cos(clk3*.9+i*2)*.6;mann({k:'ski',c:COL[i%11],p:'#2f3a55',h:'#1c2024'},x,y,z,yaw,{fall:.12})}
+  if(S.t>8.6*3600&&S.t<16.7*3600)for(let i=0;i<34;i++){const k=((clk3*.0105*(1+i%3*.12)+i*.618)%1),x=lerp(1070,70,k),wv=Math.sin(clk3*.9+i*2),z=pisteZ(x)+wv*11+(i%5-2)*2,d=Math.hypot(x-cp.x,z-cp.z);if(d>420)continue;const y=ground(x,z)+.15,yaw=-Math.PI/2+Math.cos(clk3*.9+i*2)*.6;staub(x,y,z,yaw,i);mann({k:'ski',c:COL[i%11],p:'#2f3a55',h:'#1c2024'},x,y,z,yaw,{fall:.12})}
   raZeichne(camr.position);
   for(const m of[pJ,pL,pQ,pK,pH]){m.count=np;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}pS.count=ns;pS.instanceMatrix.needsUpdate=true;if(pS.instanceColor)pS.instanceColor.needsUpdate=true;kR.instanceMatrix.needsUpdate=kG.instanceMatrix.needsUpdate=kB.instanceMatrix.needsUpdate=true;
   /* Rettung und Material */
@@ -155,9 +155,9 @@ function zeichne(dt,sdt){
   const k=1-Math.exp(-dt*5);for(let i=0;i<6;i++)c[i]+=(g[i]-c[i])*k;
   const X=c[0]+c[5]*Math.sin(c[3])*Math.cos(c[4]),Z=c[2]+c[5]*Math.cos(c[3])*Math.cos(c[4]);let Y=c[1]+c[5]*Math.sin(c[4]);Y=Math.max(Y,ground(X,Z)+1.4);if(cam.v==='kabine'&&rp[cam.kab]&&rp[cam.kab].w.st>=0)Y=Math.min(Y,rp[cam.kab].y-1.1);camr.position.set(X,Y,Z);camr.lookAt(c[0],c[1],c[2]);
   dome.position.set(X,0,Z);fl.position.set(X,Y,Z);const fp=flg.attributes.position;if(fl.visible){for(let i=0;i<flN;i++){let x=fp.getX(i)+dt*(2+S.wind*.25),y=fp.getY(i)-dt*2.2;if(x>25)x-=50;if(y<-15)y+=30;fp.setX(i,x);fp.setY(i,y)}fp.needsUpdate=true}
-  sonne(c[0],c[1],c[2],cam.v!=='strecke'&&qual<2);leben(dt,camr.position);gA.needsUpdate=true;ren.render(scene,camr)}
+  sonne(c[0],c[1],c[2],cam.v!=='strecke'&&qual<2);leben(dt,camr.position);gA.needsUpdate=true;bildAus()}
 const pick2=i=>['#f2f2ee','#d8302b','#3a78c0','#f0b21a','#249a5c'][i%5];
 const proj=(x,y,z)=>{v1.set(x,y,z).project(camr);return v1.z<1?[(v1.x+1)/2*cv.clientWidth,(1-v1.y)/2*cv.clientHeight]:null};
-function groesse(){const r=$('#sc').getBoundingClientRect();if(!r.width||!r.height)return;ren.setPixelRatio(Math.min(devicePixelRatio||1,[1.5,1,.8][qual]));ren.setSize(r.width,r.height,false);camr.aspect=r.width/r.height;camr.fov=camr.aspect<1.2?50:38;camr.updateProjectionMatrix()}
+function groesse(){const r=$('#sc').getBoundingClientRect();if(!r.width||!r.height)return;ren.setPixelRatio(dichte());ren.setSize(r.width,r.height,false);camr.aspect=r.width/r.height;camr.fov=camr.aspect<1.2?50:38;camr.updateProjectionMatrix()}
 {const ro=new ResizeObserver(groesse);ro.observe($('#sc'))}
 for(const m of[pJ,pL,pQ,pH,pS])m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(m.instanceMatrix.count*3).fill(1),3);station(0);station(1);kt.needsUpdate=true;

@@ -113,7 +113,7 @@ function bild(t){requestAnimationFrame(bild);const raw=(t-last)/1000,dt=Math.min
   if(msg&&(msgT-=dt)<0)msg=null;
   zeichne(dt,Math.min(sdt,.4));karte();schilder();taktbar();if((ui0-=dt)<0){ui0=.12;ui()}
   if(hum&&ton){hum[0].frequency.value=38+S.v*11;hum[1].gain.setTargetAtTime(pause?0:S.v/5*.035,ac.currentTime,.2)}else if(hum)hum[1].gain.value=0;
-  if(raw<.5){fz+=raw;if(++fr===70){if(fz/fr>.036&&qual<2){qual++;groesse()}fr=fz=0}}}
+  if(raw<.5){fz+=raw;if(++fr===70){bremse(fz/fr);fr=fz=0}}}
 const KEY='zirmkogel1',snap=()=>demo?null:S;
 setInterval(()=>{if(!demo)try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}},5000);
 const laden2=d=>{S=d;pid=1e6+(Date.now()%1e6);S.speed=S.speed||1;lev=S.lev;demo=false;rp.length=0;wp.first=1;$('#vr').value=S.vset};

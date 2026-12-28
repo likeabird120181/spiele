@@ -111,7 +111,7 @@ function ansicht(v,s){if(v===cam.v&&s==null)s=(cam.s+1)%VIEW[v].length;s=s||0;co
  const zoom=k=>{const b=VIEW[cam.v][0][5];cam.g[5]=clamp(cam.g[5]*k,b*.35,b*2.2)};cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.001))},{passive:false})}
 
 /* ── Zeichnen ── */
-const wp=new Map();let clk3=0,qual=0;
+const wp=new Map();let clk3=0,qual=bildw==='a'?0:+bildw;
 const PLATZ=Array.from({length:80},(_,i)=>i).sort((a,b)=>hash(a,3)-hash(b,3)).map(i=>[-3.1+(i%10)*.68+(hash(i,5)-.5)*.2,-1.42+(i/10|0)*.4+(hash(i,6)-.5)*.12,hash(i,9)*6.28]);
 const qPos=i=>{const r=i/8|0,k=i%8;return[-5-r*.95-(k%2)*.3,(r%2?-1:1)*(-3.2+k*.92)]};
 function kabPos(i){const s=i?L-S.s:S.s;return at(s)}
@@ -128,7 +128,7 @@ function zeichne(dt,sdt){
   if(brg){S.qb.slice(0,136).forEach((p,i)=>{const q=qPos(i),e=stw(1,q[0],q[1]);mann(p,e[0],YB+FL+.02,e[1],-Math.PI/2)});for(const z of[2.4,-2.4]){const e=stw(1,3.2,z);mann(STAFF,e[0],YB+FL+.02,e[1],1.4)}}
   for(const w of S.walk){if(w.st?!brg:!tal)continue;const z=w.cab?-1:1,sx=w.st?-1:1,cx=w.st?XB:0,y=(w.st?YB:0)+FL+.02,t=clamp(w.t/w.d,0,1),o=((w.p.id%5)-2)*.35;let P;
     P=w.out?[[o,z*(BZ+.8)],[o,z*(BZ+3.4)],[-13-(w.p.id%4),z*(BZ+4.6)]]:[[-4.6,o],[o*.8,z*1.9],[o,z*(BZ-1.2)]];const h=w.out?.3:.62,a=t<h?P[0]:P[1],b=t<h?P[1]:P[2],u=t<h?t/h:(t-h)/(1-h);mann(w.p,cx+sx*lerp(a[0],b[0],u),y,lerp(a[1],b[1],u),Math.atan2(sx*(b[0]-a[0]),b[1]-a[1]),{g:1+(clk3*8+w.p.id)%6.283})}
-  if(S.t>8.8*3600&&S.t<16.6*3600)for(let i=0;i<26;i++){const k=((clk3*.0095*(1+i%3*.12)+i*.618)%1),x=lerp(860,80,k),z=pisteZ(x)+Math.sin(clk3*.9+i*2)*11+(i%5-2)*2,d=Math.hypot(x-cp.x,z-cp.z);if(d>420)continue;const y=ground(x,z)+.15,yaw=-Math.PI/2+Math.cos(clk3*.9+i*2)*.6;mann({k:'fuss',c:COL[i%11],p:'#2f3a55',h:'#1c2024'},x,y,z,yaw,{fall:.2});mat(D4,x,y+.02,z,Math.PI/2,yaw,0);D4.multiply(mat(B4,0,-.83,0));skiM(D4,'#d8302b')}
+  if(S.t>8.8*3600&&S.t<16.6*3600)for(let i=0;i<26;i++){const k=((clk3*.0095*(1+i%3*.12)+i*.618)%1),x=lerp(860,80,k),z=pisteZ(x)+Math.sin(clk3*.9+i*2)*11+(i%5-2)*2,d=Math.hypot(x-cp.x,z-cp.z);if(d>420)continue;const y=ground(x,z)+.15,yaw=-Math.PI/2+Math.cos(clk3*.9+i*2)*.6;staub(x,y,z,yaw,i);mann({k:'fuss',c:COL[i%11],p:'#2f3a55',h:'#1c2024'},x,y,z,yaw,{fall:.2});mat(D4,x,y+.02,z,Math.PI/2,yaw,0);D4.multiply(mat(B4,0,-.83,0));skiM(D4,'#d8302b')}
   /* Rettung, Tank, Gleitschirm */
   akia.visible=tank.visible=cross.visible=schirm.visible=false;const put=(m,x,y,z,r)=>{m.visible=true;m.position.set(x,y,z);m.rotation.y=r||0};
   const last=(i,m,st)=>{const z=i.cab==null?((st?amBerg():amTal())?-1:1):i.cab?-1:1,sx=st?-1:1,cx=st?XB:0,y=(st?YB:0)+FL+.03;if(i.s===0){const t=smooth(0,1,i.p);put(m,cx+sx*lerp(2.6,0,t),y,z*lerp(0,BZ,t),0);if(i.p===0)m.position.z=0}else if(i.s===1){const q=lok(i.cab,0,-HANG+.02,0);put(m,q[0],q[1],q[2],0)}else{const e=1-st,t=smooth(0,1,i.p);put(m,(e?XB:0)+(e?-1:1)*lerp(0,-3,smooth(.5,1,t)),(e?YB:0)+FL+.03,z*(BZ+lerp(0,4.4,smooth(0,.6,t))),0)}};
@@ -142,9 +142,9 @@ function zeichne(dt,sdt){
   if(cam.v==='kabine'){const i=cam.s,d=(i===hoch()?1:-1),e=lok(i,d*(KL-.6),-HANG+1.75,0);X=e[0];Y=e[1];Z=e[2];const sl=Math.atan(kabPos(i)[2])*d,a=(d>0?0:Math.PI)+c[3],h=sl*(d>0?.72:.6)+.03+c[4]+S.cab[i].th*d;camr.position.set(X,Y,Z);camr.up.set(0,Math.cos(S.cab[i].q),Math.sin(S.cab[i].q));camr.lookAt(X+Math.cos(a)*Math.cos(h),Y+Math.sin(h),Z+Math.sin(a)*Math.cos(h));camr.up.set(0,1,0);c[0]=X;c[1]=Y;c[2]=Z}
   else{X=c[0]+c[5]*Math.sin(c[3])*Math.cos(c[4]);Z=c[2]+c[5]*Math.cos(c[3])*Math.cos(c[4]);Y=Math.max(c[1]+c[5]*Math.sin(c[4]),ground(X,Z)+1.4);camr.position.set(X,Y,Z);camr.lookAt(c[0],c[1],c[2])}
   dome.position.set(X,0,Z);fl.position.set(X,Y,Z);if(S.neb>.3)fl.visible=true;const fp=flg.attributes.position;if(fl.visible){for(let i=0;i<flN;i++){let x=fp.getX(i)+dt*(2+S.wind*.25),y=fp.getY(i)-dt*2.2;if(x>25)x-=50;if(y<-15)y+=30;fp.setX(i,x);fp.setY(i,y)}fp.needsUpdate=true}
-  sonne(c[0],c[1],c[2],cam.v!=='strecke'&&qual<2);leben(dt,camr.position);gA.needsUpdate=true;ren.render(scene,camr)}
+  sonne(c[0],c[1],c[2],cam.v!=='strecke'&&qual<2);leben(dt,camr.position);gA.needsUpdate=true;bildAus()}
 const pick2=i=>['#f2f2ee','#d8302b','#3a78c0','#f0b21a','#249a5c'][i%5];
 const proj=(x,y,z)=>{v1.set(x,y,z).project(camr);return v1.z<1?[(v1.x+1)/2*cv.clientWidth,(1-v1.y)/2*cv.clientHeight]:null};
-function groesse(){const r=$('#sc').getBoundingClientRect();if(!r.width||!r.height)return;ren.setPixelRatio(Math.min(devicePixelRatio||1,[1.5,1,.8][qual]));ren.setSize(r.width,r.height,false);camr.aspect=r.width/r.height;camr.fov=camr.aspect<1.2?50:38;camr.updateProjectionMatrix()}
+function groesse(){const r=$('#sc').getBoundingClientRect();if(!r.width||!r.height)return;ren.setPixelRatio(dichte());ren.setSize(r.width,r.height,false);camr.aspect=r.width/r.height;camr.fov=camr.aspect<1.2?50:38;camr.updateProjectionMatrix()}
 {const ro=new ResizeObserver(groesse);ro.observe($('#sc'))}
 for(const m of[pJ,pL,pH,pS])m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(m.instanceMatrix.count*3).fill(1),3);station(0);station(1);kt.needsUpdate=true;
