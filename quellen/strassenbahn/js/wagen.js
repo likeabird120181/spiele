@@ -80,7 +80,7 @@ function tramTeil(K0){const k=K0===3?1:K0; // 0 Mittelteil, 1 Bug (weiß), 2 Hec
     const S2=(y,a)=>{const s=Math.sin(a),c=Math.cos(a);return[(hw(y)+.012)*Math.sign(s)*Math.abs(s)**.72,y,zf-(dep(y)+.012)*Math.abs(c)**.62]},band=(y0,y1,a0,a1,c,e)=>{lay(TX.w,1,1,e);col(c);const m=8;for(const s of[-1,1])for(let i=0;i<m;i++){const u=s*mix(a0,a1,i/m),v=s*mix(a0,a1,(i+1)/m);quad(S2(y1,u),S2(y1,v),S2(y0,v),S2(y0,u))}};
     lay(TX.lack,1,1);band(1.185,1.225,.3,1.25,k===1?[255,252,240]:[236,40,30],k===1?1:.95);{const m=14;lay(TX.lack,1,1);col(LK.akz);for(let i=0;i<m;i++){const u=mix(-1.5,1.5,i/m),v=mix(-1.5,1.5,(i+1)/m);quad(S2(.5,u),S2(.5,v),S2(.42,v),S2(.42,u))}}
     const zt=y=>zf-dep(y)*.985;lay(TX.w,1,1);col(16,17,19);tube([.05,1.36,zt(1.36)-.06],[.5,2.3,zt(2.3)-.05],.014,.01,5);
-    const[l,uv]=nameUV(K0===1?'>'+LINIE.ziel:'>Betriebshof');lay(TX.w,1,1);col(8,8,9);quad([.72,2.97,zt(2.94)+.02],[-.72,2.97,zt(2.94)+.02],[-.72,2.67,zt(2.69)-.07],[.72,2.67,zt(2.69)-.07]);lay(l,1,1,1);col(255,255,255);quad([.68,2.95,zt(2.94)],[-.68,2.95,zt(2.94)],[-.68,2.69,zt(2.69)-.09],[.68,2.69,zt(2.69)-.09],...uv);
+    const[l,uv]=nameUV((K0===1)!==!!opt.ri?'>'+LINIE.ziel:'>Betriebshof');lay(TX.w,1,1);col(8,8,9);quad([.72,2.97,zt(2.94)+.02],[-.72,2.97,zt(2.94)+.02],[-.72,2.67,zt(2.69)-.07],[.72,2.67,zt(2.69)-.07]);lay(l,1,1,1);col(255,255,255);quad([.68,2.95,zt(2.94)],[-.68,2.95,zt(2.94)],[-.68,2.69,zt(2.69)-.09],[.68,2.69,zt(2.69)-.09],...uv);
     for(const s of[-1,1]){const zz=zf-dep(.8)*.86-.03;lay(TX.w,1,1);col(20,21,23);disc(s*.74,.84,zz-.1,.17,12,1.25);lay(TX.w,1,1,k===1?1:.95);col(k===1?[255,250,232]:[230,30,22]);disc(s*.74,.84,zz-.13,.105,10);lay(TX.w,1,1,.4);col(255,150,40);disc(s*.96,.84,zz+.02,.05,8);if(k===1){lay(TX.lack,1,1);col(26,28,30);tube([s*1.2,2.5,zf-.4],[s*1.42,2.42,zf-.7],.018,.018,5);lb(Math.min(s*1.38,s*1.52),Math.max(s*1.38,s*1.52),1.98,2.42,zf-.76,zf-.68)}}
     lay(TX.w,1,1,1);col(255,250,232);if(k===1)disc(0,2.62,zt(2.6)-.09,.07,8)}
   return mesh()}
@@ -134,7 +134,7 @@ function scene(cam,vx,vy,vw,vh,fov,near){
   const E=ENV[wet],hq=opt.gr?0:1,f=nor(cam.f);let r=nor(crs(f,UP));if(cam.roll)r=nor([r[0],r[1]-cam.roll,r[2]]);const u=crs(r,f),t=1/Math.tan(fov/2),as=vw/vh,F=1500,A=(F+near)/(near-F),B=2*F*near/(near-F);eye=cam.p;
   for(let i=0;i<3;i++){vp[i*4]=r[i]*t/as;vp[i*4+1]=u[i]*t;vp[i*4+2]=-f[i]*A;vp[i*4+3]=f[i]}vp[12]=vp[13]=vp[15]=0;vp[14]=B;const tx=as/t;vf={f,r,tx,kx:Math.sqrt(1+tx*tx)};
   gl.viewport(vx,vy,vw,vh);gl.scissor(vx,vy,vw,vh);gl.enable(gl.SCISSOR_TEST);gl.clearColor(...E.haz,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);
-  const lim=W.sight[clamp(cam.s|0,0,W.N)],vis=[];for(const m of chunks.values())if(m.ok&&(cam.w<0||m.a*50<cam.s+lim)&&seen(m.c,95))vis.push(m);
+  const lim=W.sight[clamp(cam.s|0,0,W.N)],vis=[];for(const m of chunks.values())if(m.ok&&(cam.w<0||W.cs(m.a)<cam.s+lim)&&seen(m.c,95))vis.push(m);
   if(SH&&E.sh){smx.set(SH.m);const c=SH.c,q=[eye[0]-c[0],eye[1]-c[1],eye[2]-c[2]];for(let i=0;i<3;i++)smx[12+i]=smx[i]*q[0]+smx[4+i]*q[1]+smx[8+i]*q[2]}
   const hs=G?G.s:cam.s,h0=P(hs,0,.9),h1=P(hs+16,0,.3);gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,shadowTarget(opt.gr?1024:2048).t);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D_ARRAY,tex);
   const use=p=>{PR=p;gl.useProgram(p.p);const U=p.u;gl.uniformMatrix4fv(U.VP,false,vp);gl.uniform1i(U.sm,4);gl.uniformMatrix4fv(U.SM,false,smx);gl.uniform1f(U.sh,E.sh?1:0);gl.uniform1f(U.wt,E.wt||0);gl.uniform1f(U.nig,E.n);gl.uniform1f(U.hq,hq);gl.uniform1f(U.tm,performance.now()/1000%1000);gl.uniform1f(U.fk,E.fk);gl.uniform3fv(U.sun,SUN);gl.uniform3fv(U.suc,E.suc);gl.uniform3fv(U.sky,E.sky);gl.uniform3fv(U.haz,E.haz);gl.uniform3fv(U.top,E.top);gl.uniform3fv(U.hp,sub(h0,eye));gl.uniform3fv(U.hd,nor(sub(h1,h0)));gl.uniform1f(U.hi,G?(E.n===1?1.3:E.n?.25:0):0)};
@@ -151,7 +151,11 @@ let pend=null;
 function flushTo(ch,leaf){if(!nv)return;const m=mesh();m.leaf=leaf;ch.m.push(m)}
 function begin(i){const p=P(clamp(i*50+25,0,W.N),CX,0),ch={a:i,m:[],o:p,c:[p[0],p[1]+5,p[2]],ok:false};chunks.set(i,ch);const[J,J2]=jobs(i);pend={ch,J,J2,k:0,l:night()?W.lpos.filter(l=>Math.hypot(l[0]-p[0],l[2]-p[2])<150):null}}
 function work(ms){const t0=performance.now();while(pend){const q=pend;[ox,oy,oz]=q.ch.o;AOB=null;AX=null;const leaf=q.k>=q.J.length;OUT=()=>{flushTo(q.ch,leaf)};LAMPS=q.l;(leaf?q.J2[q.k-q.J.length]:q.J[q.k])?.();q.k++;if(q.k===q.J.length)flushTo(q.ch,false);if(q.k>=q.J.length+q.J2.length){flushTo(q.ch,q.J2.length>0);q.ch.ok=true;pend=null}LAMPS=OUT=AOB=null;if(performance.now()-t0>ms)break}}
-function stream(s,all){const a=Math.floor((s-170)/50),b=Math.floor((s+W.sight[clamp((s+40)|0,0,W.N)]+60)/50),n=Math.ceil(W.N/50);
-  for(const[k,m]of chunks)if(k<a-1||k>b+4){if(pend&&pend.ch===m){pend=null;nv=0}for(const g of m.m)free(g);chunks.delete(k)}
-  if(pend)work(all?1e9:4.5);for(let i=Math.max(0,a);i<=b&&i<n;i++)if(!chunks.has(i)){if(pend)return;begin(i);work(all?1e9:3);if(!all)return}}
-function load(){if(!W){loadWorld();prepare()}if(tex&&W.wet===wet&&tex.li===LINIE.id)return;for(const m of chunks.values())for(const g of m.m)free(g);chunks.clear();pend=null;nv=0;W.wet=wet;if(!tex||tex.li!==LINIE.id)textures();tex.li=LINIE.id;models();if(SH)SH.key='x'}
+/* Welche Stücke der Stadt gebraucht werden (L, nächste zuerst) und welche noch bleiben dürfen */
+function need(s){const L=[],e=s+W.sight[clamp((s+40)|0,0,W.N)]+60,b=W.base;if(!b){const a=Math.floor((s-170)/50),z=Math.floor(e/50),n=Math.ceil(W.N/50);for(let i=Math.max(0,a);i<=z&&i<n;i++)L.push(i);return[L,k=>k>=a-1&&k<=z+4]}
+  const n=Math.ceil(b.N/50),lo=s<W.J+200?Math.floor(b.ls/50):n,hi=Math.min(n-1,Math.floor(W.m(s-170)/50)),z=Math.max(0,Math.floor(W.m(s<W.J?Math.max(e,W.ls+190):e)/50));for(let i=lo;i<n;i++)L.push(i);for(let i=hi;i>=z;i--)if(i<lo)L.push(i);return[L,k=>k>=lo||k<=hi+1&&k>=z-4]}
+function stream(s,all){const[L,keep]=need(s);inBase(()=>stream1(L,keep,all))}
+function stream1(L,keep,all){
+  for(const[k,m]of chunks)if(!keep(k)){if(pend&&pend.ch===m){pend=null;nv=0}for(const g of m.m)free(g);chunks.delete(k)}
+  if(pend)work(all?1e9:4.5);for(const i of L)if(!chunks.has(i)){if(pend)return;begin(i);work(all?1e9:3);if(!all)return}}
+function load(){const B=W.base||W,id=LINIE.id+(opt.ri?'r':'');if(tex&&B.wet===wet&&tex.li===id)return;for(const m of chunks.values())for(const g of m.m)free(g);chunks.clear();pend=null;nv=0;B.wet=wet;if(!tex||tex.li!==id)textures();tex.li=id;models();if(SH)SH.key='x'}

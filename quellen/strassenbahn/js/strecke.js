@@ -1,5 +1,5 @@
 'use strict';
-/* Linien 4, 7 und 9: Gleisverlauf, Straßenquerschnitte, Kreuzungen, Haltestellen */
+/* Linien 4, 7 und 9 in beiden Richtungen: Gleisverlauf, Straßenquerschnitte, Kreuzungen, Haltestellen */
 const $=i=>document.getElementById(i),clamp=(v,a,b)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t;
 const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -35,7 +35,7 @@ const LINIEN=[
  {z:'brue',e:[[132]]},{x:'+',u:-1},
  {z:'allee',v:'neu',e:[[340]],h:['Stadion',215],l:[['stadion',130,-1]]},{x:'+'},
  {z:'park',v:'feld',V:60,e:[[130],[130,320],[260]],h:['Mühlenfeld',310]},{x:'+'},
- {z:'ende',e:[[84],[17.45,25],[41],[76.8,-20],[34]],h:['Messe',74],l:[['messe',44,1,'MESSE']]}]},
+ {z:'ende',e:[[84],[17.45,25],[41],[76.8,-20],[67]],h:['Messe',74],l:[['messe',44,1,'MESSE']]}]},
 {id:'7',c:'#f2b705',ziel:'Waldfrieden',info:'Park, Allee, Altstadt, Marktplatz und Flussbrücke',plan:[
  {z:'hof',e:[[96]]},{x:'r',R:26},
  {z:'vor',e:[[70],[60,-240],[150]],h:['Betriebshof',62]},{x:'+'},
@@ -51,7 +51,7 @@ const LINIEN=[
  {z:'alt',e:[[210]],h:['Werftstraße',70]},{x:'+'},
  {z:'allee',e:[[90],[90,-280,22],[130,0,28]],h:['Hochschule',84]},{x:'+'},
  {z:'vor',e:[[60],[60,190,42],[120,0,42],[40]],h:['Am Weinberg',262]},{x:'+'},
- {z:'ende',e:[[84],[17.45,25],[41],[76.8,-20],[34]],h:['Waldfrieden',74]}]},
+ {z:'ende',e:[[84],[17.45,25],[41],[76.8,-20],[67]],h:['Waldfrieden',74]}]},
 {id:'9',c:'#e4566a',ziel:'Bergkloster',info:'Zoo, Schloss und eine Bergstrecke durch den Wald',plan:[
  {z:'hof',e:[[96]]},{x:'r',R:26},
  {z:'vor',e:[[80],[70,-240],[130]],h:['Betriebshof',66]},{x:'+'},
@@ -64,7 +64,7 @@ const LINIEN=[
  {z:'vor',e:[[70],[80,-200,38],[140,0,45],[40]],h:['Rebenhang',56]},{x:'+'},
  {z:'park',v:'wald',e:[[110,0,30],[130,-270,48],[120,0,50],[130,270,48],[90,0,20],[60]],h:['Waldschänke',612]},{x:'+'},
  {z:'park',v:'feld',V:60,e:[[90],[120,320,-12],[250]],h:['Sternwarte',250],l:[['turm',330,1],['sternwarte',312,-1]]},{x:'+'},
- {z:'ende',e:[[84],[17.45,25],[41],[76.8,-20],[34]],h:['Bergkloster',74],l:[['kirche',46,1]]}]}];
+ {z:'ende',e:[[84],[17.45,25],[41],[76.8,-20],[67]],h:['Bergkloster',74],l:[['kirche',46,1]]}]}];
 let LINIE=LINIEN[1],PLAN=LINIE.plan;
 const setLinie=i=>{LINIE=LINIEN[i]||LINIEN[1];PLAN=LINIE.plan};
 
@@ -84,18 +84,24 @@ function world(m=41){
   else{const l=p.x==='+'?26:p.R*Math.PI/2;E.push({s,l,r:p.x==='+'?0:p.x==='r'?p.R:-p.R,g:0});s+=l;xs.push({i:xs.length,s0,s1:s,sc:s0+l/2,t:p.x==='r'?1:p.x==='l'?-1:0,u:p.u||0})}}
  const N=Math.floor(s),F=()=>new Float32Array(N+2),w={N,E,zo,xs,st,X:F(),Y:F(),Z:F(),H:F(),K:F(),V:F(),p:{}};
  const k0=F(),g0=F();for(const e of E)for(let i=Math.ceil(e.s);i<=Math.min(N+1,e.s+e.l);i++){k0[i]=e.r?1/e.r:0;g0[i]=e.g/1000}
+ // Die Wendeschleife dreht genau um 180 Grad
+ {let p=0,n=0;const a=Math.ceil(zo[zo.length-1].s0);for(let i=a;i<=N;i++)k0[i]>0?p+=k0[i]:n-=k0[i];const f=(Math.PI+p)/n;for(let i=a;i<=N+1;i++)if(k0[i]<0)k0[i]*=f}
  const avg=(A,i,r)=>{let v=0;for(let j=-r;j<=r;j++)v+=A[clamp(i+j,0,N)];return v/(2*r+1)};
  for(let i=0;i<=N+1;i++){w.K[i]=avg(k0,Math.min(i,N),3);if(i){const h=w.H[i]=w.H[i-1]+(w.K[i]+w.K[i-1])/2,hm=(h+w.H[i-1])/2;w.X[i]=w.X[i-1]+Math.sin(hm);w.Z[i]=w.Z[i-1]-Math.cos(hm);w.Y[i]=w.Y[i-1]+avg(g0,Math.min(i,N),14)}}
  // Querschnitte: Grundwerte je Abschnitt, in Kreuzungen fließend
  const zAt=i=>zo.find(z=>i>=z.s0&&i<=z.s1),xAt=i=>xs.find(x=>i>x.s0&&i<x.s1);
  for(const k of['RI','LC','RD','SW','BL','KR','KL']){const A=w.p[k]=F(),b=k==='KR'||k==='KL'?'KB':k;for(let i=0;i<=N+1;i++){const z=zAt(i);if(z)A[i]=z.Z[b];else{const x=xAt(i)||xs[0],a=zo[x.i].Z,c=zo[x.i+1].Z,t=S01(x.s0,x.s1,i),f=q=>b==='KB'?q.RD:q[b];A[i]=mix(f(a),f(c),t)}}}
- w.zi=new Uint8Array(N+2);for(let i=0;i<=N+1;i++){const z=zAt(i);w.zi[i]=z?zo.indexOf(z)+1:0;w.V[i]=z?z.Z.V:30}
- for(const x of xs)for(let i=Math.ceil(x.s0);i<=x.s1;i++)w.V[i]=x.t?20:Math.min(zo[x.i].Z.V,zo[x.i+1].Z.V);
  // vor und nach Kreuzungen nicht parken; Seitenstraßen öffnen den Bordstein
  for(const x of xs){for(const k of['KR','KL'])for(let i=Math.floor(x.s0-9);i<=x.s1+9;i++){if(i<0||i>N)continue;const d=i<x.s0?x.s0-i:i>x.s1?i-x.s1:0,A=w.p[k],r=w.p.RD[i];if(d>0)A[i]=mix(r,A[i],S01(3,9,d))}
   if(!x.t)for(const k of['KR','KL'])for(let i=Math.ceil(x.sc-7);i<=x.sc+7;i++){const d=Math.abs(i-x.sc);w.p[k][i]=mix(Math.max(w.p.SW[i],w.p.RD[i]+4)+.3,w.p[k][i],clamp((d-4.2)/2.6,0,1))}}
  for(const q of st)for(let i=Math.floor(q.es-9);i<=q.ee+9;i++){const t=S01(q.es-8,q.es-1,i)*(1-S01(q.ee+1,q.ee+8,i)),P=w.p,B=ZN[q.z].ge;if(!t)continue;
   if(ZN[q.z].auto&&!B){P.RI[i]=mix(P.RI[i],5.95,t);P.LC[i]=mix(P.LC[i],7.5,t);P.RD[i]=mix(P.RD[i],9.2,t);P.KR[i]=mix(P.KR[i],9.2,t);P.KL[i]=mix(P.KL[i],9.2,t);P.SW[i]=Math.max(P.SW[i],12)}else if(B)for(const k of['RD','KR','KL'])P[k][i]=mix(P[k][i],2.95,t)}
+ limits(w);
+ return w}
+/* Abschnittsnummern und Tempolimits einer Fahrtrichtung */
+function limits(w){const{N,zo,xs}=w,zAt=i=>zo.find(z=>i>=z.s0&&i<=z.s1);
+ w.zi=new Uint8Array(N+2);for(let i=0;i<=N+1;i++){const z=zAt(i);w.zi[i]=z?zo.indexOf(z)+1:0;w.V[i]=z?z.Z.V:30}
+ for(const x of xs)for(let i=Math.ceil(x.s0);i<=x.s1;i++)w.V[i]=x.t?20:Math.min(zo[x.i].Z.V,zo[x.i+1].Z.V);
  // Tempolimit in Bögen
  for(let i=0;i<=N;i++){const r=1/Math.max(1e-6,Math.abs(w.K[i])),v=r<24?15:r<45?20:r<150?30:r<210?40:r<290?50:99;w.V[i]=Math.min(w.V[i],v)}
  {const V=w.V.slice();for(let i=0;i<=N;i++){let v=99;for(let j=Math.max(0,i-6);j<=Math.min(N,i+4);j++)v=Math.min(v,V[j]);w.V[i]=v}
@@ -103,7 +109,7 @@ function world(m=41){
   for(let go=true;go;){go=false;const S=[];for(let i=0;i<=N;){let j=i;while(j<=N&&w.V[j]===w.V[i])j++;S.push([i,j,w.V[i]]);i=j}
    let b=null;S.forEach(([i,j,v],k)=>{const l=k?S[k-1][2]:0,r=k<S.length-1?S[k+1][2]:0,m=Math.max(l<v?l:0,r<v?r:0);if(m&&j-i<120&&(!b||j-i<b[1]-b[0]))b=[i,j,l<v&&r<v?m:l<v?l:r]});
    if(b){for(let k=b[0];k<b[1];k++)w.V[k]=b[2];go=true}}}
- return w}
+ }
 
 function loadWorld(){
  // Schleife so lang machen, dass sie genau auf das Gegengleis trifft
@@ -118,6 +124,10 @@ function loadWorld(){
    x.arms=[{sd:0,h:ha,d0:8,bl:0,k:'vor'},{sd:0,h:hb+Math.PI,d0:8,bl:0,k:'rück'}]}
   for(const m of x.arms){m.x=x;m.len=x.u?230:zA.z==='park'||zB.z==='park'||zA.z==='ende'||zB.z==='ende'?110:94;m.ax=axis(x.p[0],x.p[1],x.p[2],m.h,'alt',{RI:0,LC:1.75,RD:3.6,KB:3.6,SW:6.6,BL:7})}
   x.wr=x.s0-.4;x.ph='main';x.t0=0}
+ w.wa=100;w.wb=w.ls-5;w.ca=130;w.cb=w.N-300;w.oe=40;w.cs=i=>i*50;fahrplan(w);
+ return w}
+/* Fahrplan, Fahrstreifen und Sichtweiten einer Fahrtrichtung */
+function fahrplan(w){
  // Fahrplan: Fahrzeit aus dem Tempoprofil, dazu Haltezeit und Zuschlag je Kreuzung
  const v=new Float32Array(w.N+2);for(let i=0;i<=w.N;i++)v[i]=w.V[i]/3.6*.92;const run=(a,b)=>{a=a|0;b=b|0;const u=v.slice(a,b+1);u[0]=u[b-a]=.3;for(let i=1;i<u.length;i++)u[i]=Math.min(u[i],Math.sqrt(u[i-1]**2+1.4));for(let i=u.length-2;i>=0;i--)u[i]=Math.min(u[i],Math.sqrt(u[i+1]**2+1.4));let t=0;for(const q of u)t+=1/Math.max(.6,q);return t+w.xs.filter(x=>x.s0>a&&x.s0<b).length*4};
  w.arr=[];w.dep=[];let t=8,p=w.ys;w.st.forEach((q,i)=>{t+=run(p,q.stop);w.arr[i]=Math.round(t);t=Math.ceil((t+17)/5)*5;w.dep[i]=t;p=q.stop});w.yarr=t+run(p,w.ye);
@@ -127,4 +137,26 @@ function loadWorld(){
  w.auto=s=>w.la.some(l=>s>=l.a-1&&s<=l.b+1);
  // Sichtweite: bis kurz hinter die nächste enge Ecke
  w.sight=new Uint16Array(w.N+2);for(let s=0;s<=w.N;s++){let e=s;while(e<w.N&&e-s<620&&Math.abs(w.H[e]-w.H[s])<.9)e+=5;w.sight[s]=Math.min(620,e-s+90)}
- return w}
+}
+/* Gegenrichtung: dieselbe Stadt, aber von der anderen Seite her gezählt. Die Fahrt beginnt in der Wendeschleife (s = 0 am Beginn der Schleife),
+   wechselt bei J auf das Gegengleis und endet im Betriebshof. Danach gilt überall wieder: eigenes Gleis bei x = 0, Gegengleis bei x = −GA */
+function gegen(){const b=W,J=Math.floor(b.N-4-b.ls),E=b.N-4-b.ls+b.so,N=Math.floor(E),F=()=>new Float32Array(N+2),m=s=>E-s,
+  w={base:b,N,J,m,X:F(),Y:F(),Z:F(),H:F(),K:F(),V:F(),p:{}};
+ for(const k of Object.keys(b.p))w.p[k]=F();
+ for(let i=0;i<=N+1;i++){const lo=i<J,s=lo?b.ls+i:clamp(E-i,0,b.N),f=fr(s),q=lo?[f.x,f.y,f.z]:pt(f,-GA,0),k=at(b.K,s);w.X[i]=q[0];w.Y[i]=q[1];w.Z[i]=q[2];w.K[i]=lo?k:-k/(1+GA*k);
+  for(const n in w.p)w.p[n][i]=at(b.p[lo?n:n==='KR'?'KL':n==='KL'?'KR':n],s)}
+ // Übergang aus der Schleife auf das Gegengleis glätten, danach die Richtung aus den Punkten
+ for(let r=0;r<4;r++)for(const A of[w.X,w.Z]){const c=A.slice(J-8,J+9);for(let i=1;i<16;i++)A[J-8+i]=(c[i-1]+2*c[i]+c[i+1])/4}
+ let h0=null;for(let i=0;i<=N+1;i++){const a=Math.max(0,i-1),e=Math.min(N,i+1),h=e>a?Math.atan2(w.X[e]-w.X[a],-(w.Z[e]-w.Z[a])):h0;w.H[i]=h0===null?h:h0+(h-h0)-Math.round((h-h0)/6.283185307)*6.283185307;h0=w.H[i]}
+ w.zo=b.zo.map(z=>({...z,s0:Math.max(0,m(z.s1)),s1:m(z.s0)})).reverse();w.zo[0].s0=0;w.zo[w.zo.length-1].s1=N;
+ w.xs=b.xs.map(x=>{const y={...x,s0:m(x.s1),s1:m(x.s0),sc:m(x.sc),t:-x.t,sA:x.sB,sB:x.sA,ph:'main'};y.arms=x.arms.map(a=>({...a,sd:-a.sd||0,x:y,k:a.k==='vor'?'rück':a.k==='rück'?'vor':a.k}));y.arms.reverse();return y}).reverse();
+ w.xs.forEach((x,i)=>{x.i=i;x.zA=w.zo[i];x.zB=w.zo[i+1]});
+ w.st=b.st.map(q=>({...q,es:m(q.ee),ee:m(q.es),stop:m(q.ee)+36})).reverse();w.st.forEach((q,i)=>q.i=i);
+ limits(w);for(let i=0;i<J;i++)w.V[i]=b.V[clamp(Math.round(b.ls+i),0,b.N)];
+ w.ls=m(b.ls);w.so=N;w.ys=52;w.ye=N-38;w.oe=m(b.ls-6);w.wa=w.ls+5;w.wb=N;w.ca=130;w.cb=N-130;
+ // Beginn eines 50-m-Stücks der Stadt, in dieser Richtung gemessen
+ w.cs=i=>{const a=m(i*50+50);return i*50+50>b.ls?Math.min(a<J?1e9:a,Math.max(0,i*50-b.ls)):a};
+ for(const k of['houses','villas','lamps','trees','lm','lpos','lc','C'])w[k]=b[k];
+ w.parked=b.parked.map(c=>({...c,s2:c.s2?m(c.s2):0,dir:-c.dir,o:c}));fahrplan(w);b.rev=w}
+/* Die Stadt selbst wird immer in der Zählung der Hinfahrt gebaut */
+const inBase=f=>{const w=W;W=w.base||w;try{return f()}finally{W=w}};

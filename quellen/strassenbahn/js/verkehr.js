@@ -40,14 +40,14 @@ function carStep(c,dt,O){const near=O.filter(o=>o[3]!==c&&(o[0]-c.p[0])**2+(o[1]
       else if(c.dir>0&&!c.off&&!x.zA.Z.ge&&x.zB.Z.ge&&G.s-LEN<x.s1+7&&(G.v>1?G.s>c.s-40-G.v*4:G.s>x.s0-14&&!G.door))stopAt(d);
       if(c.off){const e=(c.off.p.s-c.s)*c.dir;if(e<22)lim=Math.min(lim,Math.max(5,Math.sqrt(27+3*Math.max(0,e))));
         if(c.off.left&&e<14&&e>-1){let ok=true;for(const o of T.cars)if(o.k==='m'&&o.dir===-c.dir&&(!o.off||o.x!==x)){const q=(o.s-x.sc)*c.dir;if(q>-6&&q<34&&(o.v>1||q<9))ok=false}
-          const tw=c.risk?2.4:5.2,dT=x.s0-G.s;if(!ZN[x.zA.z].ge||c.dir<0)if(G.s>x.s0-4&&G.s-LEN<x.s1||dT>0&&dT<Math.max(9,G.v*tw)&&(G.v>1||dT<6))ok=false;if(!(c.dir<0&&ZN[x.zB.z].ge))for(const o of T.opp){if(o.hid)continue;const q=o.s-x.s1;if(q>0&&q<Math.max(10,o.v*5)&&(o.v>1||q<8)||q<=0&&o.s+LEN>x.s0)ok=false}if(!ok)stopAt(Math.max(.05,e-L+1.5))}
+          const eilig=c.risk&&!c.stall,tw=eilig?2.4:5.2,dT=x.s0-G.s;if(!ZN[x.zA.z].ge||c.dir<0)if(G.s>x.s0-4&&G.s-LEN<x.s1||dT>0&&dT<Math.max(9,G.v*tw,eilig?0:T.bw+5)&&(G.v>1||dT<6))ok=false;if(!(c.dir<0&&ZN[x.zB.z].ge))for(const o of T.opp){if(o.hid)continue;const q=o.s-x.s1;if(q>0&&q<Math.max(10,o.v*5)&&(o.v>1||q<8)||q<=0&&o.s+LEN>x.s0)ok=false}if(!ok)stopAt(Math.max(.05,e-L+1.5))}
         if(e<=0){c.k='p';c.path=c.off.p;c.d=-e;c.left=c.off.left;c.off=null;c.x=x}}}}
   else if(c.k==='p'){for(const[a,b,v]of c.path.lim)if(c.d+L>a-4&&c.d<b)lim=Math.min(lim,v);else if(c.d<a)lim=Math.min(lim,Math.sqrt(v*v+4*(a-c.d)));lim=Math.min(lim,9.5);for(const t of c.path.stops){const d=t.d-c.d-L;if(t.x.ph!=='cross'||t.x.tt>t.x.dur-1&&d>5)stopAt(d)}
     // nicht mehr knapp vor der Bahn auf das Gleis rollen
-    if(G.v>1&&!(c.stall>0)&&(c.p[0]-G.px)**2+(c.p[2]-G.pz)**2<4900){const q=ahead(c,L+3.5),w=(q[0]-G.px)*G.fx+(q[2]-G.pz)*G.fz;if(w>-LEN&&w<G.v*4.2+5&&T.near(q)<1.6&&T.near(c.p)>1.7){lim=0;gap=0}}
+    if(G.v>1&&!(c.stall>0)&&(c.p[0]-G.px)**2+(c.p[2]-G.pz)**2<4900){const q=ahead(c,L+3.5),w=(q[0]-G.px)*G.fx+(q[2]-G.pz)*G.fz;if(w>-LEN&&w<Math.max(G.v*4.2+5,T.bw+4)&&T.near(q)<1.6&&T.near(c.p)>1.7){lim=0;gap=0}}
     if(c.stall>0){const q=T.near(c.p);if(q<1.4||c.sd){c.sd=1;c.stall-=dt;lim=0}}
     if(c.d>=c.path.n){if(c.path.join){const j=c.path.join;c.k='m';c.dir=j.dir;c.s=j.s+j.dir*(c.d-c.path.n);c.path=null;c.x=null;c.off=null}else c.dead=1}}
-  else if(c.k==='e'){lim=2.6;if(c.st===0){if(G.s>c.s-Math.max(c.at,G.v*G.v/2+26)){c.st=1}else lim=0}else if(c.st===1){lim=c.v<.1&&T.tail(c)?0:2;if(c.u<3.75){c.st=2;c.w=rand(9,14)}}else if(c.st===2){c.w-=dt;lim=0;if(c.w<=0&&(G.v<.5||G.s<c.s-G.v*G.v/2-26||G.s-LEN>c.s+4))c.st=3}
+  else if(c.k==='e'){lim=2.6;if(c.st===0){if(G.s>c.s-Math.max(c.at,T.bw+34)){c.st=1}else lim=0}else if(c.st===1){lim=c.v<.1&&T.tail(c)?0:2;if(c.u<3.75){c.st=2;c.w=rand(9,14)}}else if(c.st===2){c.w-=dt;lim=0;if(c.w<=0&&(G.v<.5||G.s<c.s-T.bw-34||G.s-LEN>c.s+4))c.st=3}
     if(c.st===1||c.st===3){gap=99}else gap=0;const mv=c.v*dt;if(c.st!==2&&c.st)c.u=Math.max(1.55,c.u-mv*.34);c.yaw=c.st===0?0:clamp((c.u-1.55)*.5,0,.3);if(c.st===3&&c.u<1.56){c.k='m';c.dir=1;c.x=null;c.ev=0;c.vm=1.05}}
   if(c.crash>0){c.crash-=dt;lim=0;gap=0;if(c.crash<=0)c.dead=1}
   // Verklemmte Autos lösen sich nach einer Weile
@@ -58,7 +58,7 @@ function carStep(c,dt,O){const near=O.filter(o=>o[3]!==c&&(o[0]-c.p[0])**2+(o[1]
 /* Fußgänger. Alle leben in Streckenkoordinaten (s, x) */
 const yOf=(s,x)=>{const u=Math.abs(x-CX),z=W.zi[clamp(Math.round(s),0,W.N)],n=z?W.zo[z-1].z:'';if(n==='park'||n==='ende')return 0;for(const q of W.st)if(s>q.es&&s<q.ee&&u>2.85&&u<5.8)return .26;return u>Q('KB',s,x>CX?1:-1)?gh(n):0};
 const ped=o=>({m:Math.random()*FOLK.length|0,z:rand(.92,1.06),o:Math.random()*4,v:rand(1.05,1.6),h:0,...o});
-function walker(s){const z=W.zi[clamp(Math.round(s),0,W.N)],n=z?W.zo[z-1].z:'';if(n==='hof'||!n||s>W.ls-5||s<100)return null;const sd=Math.random()<.5?1:-1;return ped({k:'w',s,sd,dir:Math.random()<.5?1:-1,q:Math.random()})}
+function walker(s){const z=W.zi[clamp(Math.round(s),0,W.N)],n=z?W.zo[z-1].z:'';if(n==='hof'||!n||s>W.wb||s<W.wa)return null;const sd=Math.random()<.5?1:-1;return ped({k:'w',s,sd,dir:Math.random()<.5?1:-1,q:Math.random()})}
 const walkU=p=>{const s=p.s,z=W.zi[clamp(Math.round(s),0,W.N)],n=z?W.zo[z-1].z:'';if(n==='park'||n==='ende')return 9.9+p.q*2;const k=Q('KB',s,p.sd)+.9,w=Math.max(k+.2,Q('SW',s)-(n==='alt'||n==='fuzo'||n==='allee'?1.9:.6));let u=mix(k,Math.max(k,w),p.q);for(const q of W.st)if(s>q.es-3&&s<q.ee+3&&u<6.1&&ZN[q.z].SW>8)u=6.1;return u};
 function pedStep(p,dt){const s0=p.s,x0=p.x;let v=p.v;const ttc=(p.s-G.s)/Math.max(.4,G.v),own=p.s>G.s-1&&p.s<G.s+60;
   if(p.k==='w'){p.s+=p.dir*v*dt;const u=walkU(p),x=ux(p.sd,u);p.x=p.x===undefined?x:p.x+clamp(x-p.x,-1.4*dt,1.4*dt)}
@@ -75,7 +75,7 @@ function pedStep(p,dt){const s0=p.s,x0=p.x;let v=p.v;const ttc=(p.s-G.s)/Math.ma
 /* Gegenzüge: halten an jeder Haltestelle und vor roten Signalen */
 function putOpp(o,s){o.a=o.v=o.w=0;o.at=o.tg=null;const e=W.so-4;if(s>e){o.hid=1;o.s=s;o.wait=(s-e)/9}else{o.hid=0;o.s=s;o.v=7;const q=W.st.find(q=>s>q.es-3&&s<q.ee+LEN);if(q)o.s=q.es-6}}
 function oppStep(o,dt,O){const e=W.so-4;if(o.hid){o.wait-=dt;if(o.wait<=0){if(Math.abs(G.s-e)>420&&!T.opp.some(z=>z!==o&&!z.hid&&z.s>e-150)){o.hid=0;o.s=e;o.v=6;o.w=0}else o.wait=3}return}
-  if(o.w>0){o.w-=dt;if(o.w<=0)o.at=null;return}if(!o.tg||o.tg.es+2>o.s+.5){let b=null;for(const q of W.st)if(q.es+2<o.s-.6&&(!b||q.es>b.es))b=q;o.tg=b||{es:40,end:1}}
+  if(o.w>0){o.w-=dt;if(o.w<=0)o.at=null;return}if(!o.tg||o.tg.es+2>o.s+.5){let b=null;for(const q of W.st)if(q.es+2<o.s-.6&&(!b||q.es>b.es))b=q;o.tg=b||{es:W.oe,end:1}}
   let d=o.s-(o.tg.es+2),gap=1e9,lim=99;const os=o.s-(o.tg.es+2);for(const z of T.opp)if(z!==o&&!z.hid&&z.s<o.s)gap=Math.min(gap,o.s-z.s-LEN-9);for(let s=o.s-22;s<o.s+LEN;s+=5)lim=Math.min(lim,W.V[clamp(s|0,0,W.N)]);
   for(const x of W.xs){const q=o.s-x.s1-1.2;if(q>-.6&&x.ph!=='main'&&(o.v*o.v/2.6<q+2||q<4))gap=Math.min(gap,Math.max(0,q))}
   for(let k=1;k<Math.min(34,o.v*2.4+8);k+=1.5){const q=P(clamp(o.s-k,0,W.N),-GA,0);const hit=O.find(b=>b[3]!=='own'&&!b[3].at0&&b[3]!==o&&b[2]<1.2&&(b[0]-q[0])**2+(b[1]-q[2])**2<(b[2]+1.2)**2);if(hit){if(hit[3].L&&o.v<.3)hit[3].weg=.6;gap=Math.min(gap,k-2.5);break}}
@@ -83,21 +83,24 @@ function oppStep(o,dt,O){const e=W.so-4;if(o.hid){o.wait-=dt;if(o.wait<=0){if(Ma
   if(os<=.05||os<.6&&o.v<.12){o.v=o.a=0;o.at=o.tg.end?null:o.tg;o.w=o.tg.end?1e9:15;o.tg=null}}
 
 /* ───── Steuerung ───── */
-function traffic(){const K=DICHTE[opt.ver];T={cars:[],peds:[],opp:[],ob:99,tick:0,K};for(const x of W.xs){x.ph=Math.random()<.6?'main':'cross';x.tt=0;x.dur=rand(6,20);x.sp=rand(1,5)}
+function traffic(){const K=DICHTE[opt.ver];T={cars:[],peds:[],opp:[],ob:999,tick:0,K};for(const x of W.xs){x.ph=Math.random()<.6?'main':'cross';x.tt=0;x.dur=rand(6,20);x.sp=rand(1,5)}
   T.near=p=>{const f=fr(G.s);let b=99;for(let s=Math.max(0,G.s-20);s<Math.min(W.N,G.s+320);s+=4){const q=P(s,0,0);b=Math.min(b,Math.hypot(q[0]-p[0],q[2]-p[2]))}return Math.max(0,b-1)};
-  T.tail=()=>false;for(const c of W.parked)c.off=0;
+  T.tail=()=>false;for(const c of W.parked)(c.o||c).off=0;
   for(let s=G.s+60;s<G.s+420;s+=rand(26,46)/K)for(const dir of[1,-1])if(W.auto(s)&&Math.random()<.8&&!W.xs.some(x=>Math.abs(x.sc-s)<24)){const c=newCar({k:'m',dir,s:s+rand(0,8)});c.v=6;place(c);T.cars.push(c)}
   for(let i=0;i<3;i++){const o={};putOpp(o,G.s+300+i*rand(560,760));T.opp.push(o)}
   // Überraschungen: ausparkende Autos in Straßen, die sich Bahn und Autos teilen
-  T.ev=[];const L=W.parked.filter(c=>c.dir===1&&c.s2);for(const z of W.zo)if(ZN[z.z].ge&&z.z!=='brue'){const l=L.filter(c=>c.s2>z.s0+45&&c.s2<z.s1-45);if(l.length&&Math.random()<.45+.3*opt.ver){const c=pick(l);c.off=1;T.ev.push(newCar({k:'e',s:c.s2,u:4.72,yaw:0,st:0,at:rand(48,75),m:c.m,f:c.f,ev:1}));const e=T.ev[T.ev.length-1];e.L=AUTO[c.m].L;place(e)}}}
-function trafficStep(dt){T.tick++;for(const x of W.xs)if(Math.abs(x.sc-G.s)<700)lights1(x,dt);const O=T.O=obstacles(),K=T.K;for(const e of T.ev)if(e.s-G.s<260&&!e.in){e.in=1;T.cars.push(e)}
+  T.ev=[];const L=W.parked.filter(c=>c.dir===1&&c.s2);for(const z of W.zo)if(ZN[z.z].ge&&z.z!=='brue'){const l=L.filter(c=>c.s2>z.s0+45&&c.s2<z.s1-45);if(l.length&&Math.random()<.45+.3*opt.ver){const c=pick(l);(c.o||c).off=1;T.ev.push(newCar({k:'e',s:c.s2,u:4.72,yaw:0,st:0,at:rand(48,75),m:c.m,f:c.f,ev:1}));const e=T.ev[T.ev.length-1];e.L=AUTO[c.m].L;place(e)}}}
+function trafficStep(dt){
+  // Bremsweg mit voller Betriebsbremse samt Schrecksekunde, im Gefälle länger
+  let gr=0;for(let d=0;d<100;d+=20)gr=Math.min(gr,(at(W.Y,Math.min(W.N,G.s+d+20))-at(W.Y,G.s+d))/20);T.bw=G.v*G.v/2/Math.max(.45,1+9.3*gr)+G.v*1.2;
+  T.tick++;for(const x of W.xs)if(Math.abs(x.sc-G.s)<700)lights1(x,dt);const O=T.O=obstacles(),K=T.K;for(const e of T.ev)if(e.s-G.s<260&&!e.in){e.in=1;T.cars.push(e)}
   for(const c of T.cars)carStep(c,dt,O);for(const o of T.opp)oppStep(o,dt,O);for(const p of T.peds)pedStep(p,dt);
   // Hindernis auf dem eigenen Gleis
-  {let b=99;const n=O.filter(o=>o[3]!=='own'&&(o[3].L||o[3].k&&o[3].k!=='w')&&(o[0]-G.px)**2+(o[1]-G.pz)**2<14000);const mx=Math.min(95,G.v*G.v/2+28);for(let d=0;d<mx&&b===99;d+=1.2){const q=P(Math.min(W.N,G.s+d),0,0);for(const o of n)if((o[0]-q[0])**2+(o[1]-q[2])**2<(o[2]+1.18)**2){b=d;T.obj=o[3];break}}T.ob=b;if(b<14&&G.v<.3&&!G.door&&T.obj&&T.obj.L)T.obj.weg=.6;
+  {let b=999;const n=O.filter(o=>o[3]!=='own'&&(o[3].L||o[3].k&&o[3].k!=='w')&&(o[0]-G.px)**2+(o[1]-G.pz)**2<21000);const mx=Math.min(135,T.bw+30);for(let d=0;d<mx&&b===999;d+=1.2){const q=P(Math.min(W.N,G.s+d),0,0);for(const o of n)if((o[0]-q[0])**2+(o[1]-q[2])**2<(o[2]+1.18)**2){b=d;T.obj=o[3];break}}T.ob=b;if(b<14&&G.v<.3&&!G.door&&T.obj&&T.obj.L)T.obj.weg=.6;
    if(b<=1.3&&T.obj.L&&G.v>0){const c=T.obj,rel=G.v-Math.max(0,c.v*(c.n*G.fx-c.c*G.fz*-1>0?1:0)*.9);if(G.v>1.2&&rel>1&&!c.crash){c.crash=7;c.v=0;G.v*=.35;G.jolt=1;snd.crash();force('Zusammenstoß mit einem Auto',40)}else if(!c.crash){G.v=Math.min(G.v,c.v)}else G.v=0}}
   // Nachschub
   const s=G.s,far=s+Math.min(430,W.sight[clamp((s+40)|0,0,W.N)]+70);T.cars=T.cars.filter(c=>{if(c.dead)return false;const q=(c.p[0]-G.px)**2+(c.p[2]-G.pz)**2;if(c.k==='m'&&(c.s<s-150||c.s>s+480))return false;return q<520*520||c.k==='e'});
-  if(T.tick%15===0){const cnt=d=>T.cars.filter(c=>c.k==='m'&&c.dir===d&&c.s>s).length,add=(q,dir)=>{if(q<130||q>W.N-300||!W.auto(q)||W.xs.some(x=>Math.abs(x.sc-q)<22)||T.cars.some(c=>c.k==='m'&&Math.abs(c.s-q)<16)||T.opp.some(o=>!o.hid&&q>o.s-14&&q<o.s+LEN+14)||Math.abs(q-s+LEN/2)<LEN/2+14)return;const c=newCar({k:'m',dir,s:q});c.v=8;place(c);T.cars.push(c)};
+  if(T.tick%15===0){const cnt=d=>T.cars.filter(c=>c.k==='m'&&c.dir===d&&c.s>s).length,add=(q,dir)=>{if(q<W.ca||q>W.cb||!W.auto(q)||W.xs.some(x=>Math.abs(x.sc-q)<22)||T.cars.some(c=>c.k==='m'&&Math.abs(c.s-q)<16)||T.opp.some(o=>!o.hid&&q>o.s-14&&q<o.s+LEN+14)||Math.abs(q-s+LEN/2)<LEN/2+14)return;const c=newCar({k:'m',dir,s:q});c.v=8;place(c);T.cars.push(c)};
    if(cnt(-1)<8*K)add(far-rand(0,30),-1);if(cnt(1)<7*K)add(far-rand(0,60),1);if(T.cars.filter(c=>c.k==='m'&&c.dir===1&&c.s<s).length<2*K&&!ZN[W.zo[(W.zi[s|0]||1)-1].z].ge)add(s-110,1);
    for(const x of W.xs){if(x.sc<s-90||x.sc>s+330)continue;x.sp-=.5;if(x.sp>0||T.cars.length>30*K+6||T.cars.filter(c=>c.k==='p'&&(c.p[0]-x.p[0])**2+(c.p[2]-x.p[2])**2<12000).length>4)continue;x.sp=rand(4,9)/K;const m=pick(x.arms);if(T.cars.some(c=>c.k==='p'&&Math.hypot(c.p[0]-armP(m,m.len-6,0)[0],c.p[2]-armP(m,m.len-6,0)[2])<11))continue;const M=x.arms.find(a=>a!==m),op=[];if(M)op.push([0,M],[0,M]);for(const dir of[1,-1])if(laneOk(dir>0?x.s1+6:x.s0-6)&&!(x.t&&m.k===(dir>0?'vor':'rück')))op.push([dir]);if(!op.length)continue;const[dir,m2]=pick(op),c=newCar({k:'p',path:inPath(x,m,dir,m2),d:1});c.v=6;place(c);T.cars.push(c)}
    // Linksabbieger, die auf den Gleisen hängen bleiben

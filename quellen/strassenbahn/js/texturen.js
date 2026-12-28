@@ -3,7 +3,7 @@
 const TX={w:0,con:1,asp:2,cob:3,pav:4,grs:5,bal:6,roof:7,brick:8,rock:9,wood:10,metal:11,wat:12,leaf:13,glow:14,lack:15,atl:16,win:17,blech:18,kraut:19,fac:22,shop:29,eg:37,pos:38,nm:39,N:46};
 const ATL=['7','H','15','20','25','30','40','50','60','P','zebra','A','TAXI','warn','noparc','bike','exit','tick','cross','stopp','arr','cafe'];
 const cell=k=>{const i=Math.max(0,ATL.indexOf(String(k))),x=i%8,y=i>>3;return[x/8+.004,y/8+.004,x/8+.121,y/8+.121]};
-const NAMES=()=>[...W.st.map(q=>q.n),'>'+LINIE.ziel,'>Betriebshof',...W.lm.filter(m=>m.t).map(m=>'#'+m.t)];
+const NAMES=()=>[...(W.base||W).st.map(q=>q.n),'>'+LINIE.ziel,'>Betriebshof',...W.lm.filter(m=>m.t).map(m=>'#'+m.t)];
 const nameUV=n=>{const i=NAMES().indexOf(n),v=i%4/4;return[TX.nm+(i>>2),[.004,v+.004,.996,v+.246]]};
 const SHOPS=[['Bäckerei Krume','#7a3e1c','#f6e3bd'],['Café Linde','#234a3a','#f2e6c8'],['Apotheke','#f4f4f0','#c0202a'],['Buchladen','#1f3a5c','#f3ead2'],['Blumen Rosa','#7d2f55','#fbe9ee'],['Optik Klar','#e9eef0','#174a63'],['Friseur Schnitt','#2b2b2e','#f0c14a'],['Eisdiele Venezia','#c8443a','#fff6e2'],['Spielwaren','#f0b323','#7a1f1f'],['Fahrrad Kette','#33424a','#f28a2a'],['Metzgerei Holz','#8a1f24','#fff'],['Kino Lichtburg','#101018','#ffd35a'],['Weinhandlung','#3d1a2a','#e8cfa0'],['Schuhhaus Pfad','#d9cbb2','#3a2a1c'],['Musikhaus','#27305e','#f0e4ff'],['Markt am Eck','#2f7a3a','#fff']];
 let tex=null;
