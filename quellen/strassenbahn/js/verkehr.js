@@ -17,7 +17,10 @@ function newCar(o){const m=Math.random()<.14?3:Math.random()*3|0;return{v:0,m,f:
 function plan(c){ // an der nächsten Kreuzung: geradeaus oder abbiegen
   const x=c.dir>0?W.xs.find(x=>x.sc>c.s+3):[...W.xs].reverse().find(x=>x.sc<c.s-3);if(!x){c.dead=1;return}c.x=x;const on=laneOk(c.dir>0?x.s1+8:x.s0-8,c.dir),r=Math.random();let m=null;
   if(x.t){if(!on||r<.3)m=x.arms[c.dir>0?0:1]}else{const R=x.arms.find(a=>a.sd===c.dir),L=x.arms.find(a=>a.sd===-c.dir);m=on?(r<.13?R:r<.3?L:null):r<.6?R:L}
-  c.off=m?{m,p:offPath(x,m,c.dir),left:x.t?0:m.sd!==c.dir}:null}
+  if(!m){c.off=null;return}const p=offPath(x,m,c.dir);let left=m.sd!==c.dir;
+  // Wo die Bahn abbiegt, zählt, ob der Weg das eigene Gleis kreuzt
+  if(x.t){left=false;for(let s=x.s0-4;s<x.s1+4&&!left;s+=2){const q=P(s,0,0);left=p.p.some(a=>(a[0]-q[0])**2+(a[2]-q[2])**2<2.6)}}
+  c.off={m,p,left}}
 /* Lichtsignale */
 function lights1(x,dt){const own=x.s0-G.s,inX=G.s>x.s0-1&&G.s-LEN<x.s1;x.tt+=dt;let claim=inX||own>0&&own<130&&(G.v>2.5||own<40&&!G.door),near=own>-5&&own<170;for(const o of T.opp){if(o.hid)continue;const d=o.s-x.s1;if(d<1&&o.s+LEN>x.s0||d>0&&d<90&&o.v>3)claim=claim||!(x.tt>40&&d>0);if(d>0&&d<110)near=true}
   const go=(p,d)=>{x.ph=p;x.tt=0;x.dur=d};if(x.ph==='main'){if(x.tt>x.dur&&(!claim||x.tt>70&&!inX&&own>60))go('m2c',5)}else if(x.ph==='m2c'){if(x.tt>x.dur)go('cross',rand(10,16))}else if(x.ph==='cross'){if(x.tt>x.dur||near&&x.tt>7.5)go('c2m',4.5)}else if(x.tt>x.dur)go('main',rand(14,24))}
@@ -29,22 +32,28 @@ function place(c){const a=ahead(c,1.2),b=ahead(c,-1.2);if(c.k==='p'&&c.d<1.3){co
   if(!(c.k==='p'&&c.d<1.3)){c.p=[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2];c.hx=a[0]-b[0];c.hz=a[2]-b[2]}if(c.k==='e'){const f=fr(c.s);c.p=P(c.s,CX+c.u,0);c.hx=f.n+f.c*-c.yaw;c.hz=-f.c+f.n*-c.yaw}const l=Math.hypot(c.hx,c.hz)||1;c.n=c.hx/l;c.c=-c.hz/l}
 function obstacles(){const O=[];for(const c of T.cars)for(const d of[-c.L*.33,0,c.L*.33])O.push([c.p[0]+c.n*d,c.p[2]-c.c*d,1,c]);for(const p of T.peds)if(p.p&&!p.safe)O.push([p.p[0],p.p[2],.4,p]);
   const tr=(s,off,dir,ref)=>{for(let d=.6;d<LEN;d+=2.4){const q=P(clamp(s-dir*d,0,W.N),off,0);O.push([q[0],q[2],1.25,ref])}};tr(G.s,0,1,'own');for(const o of T.opp)if(!o.hid)tr(o.s,-GA,-1,o);return O}
-function carStep(c,dt,O){const near=O.filter(o=>o[3]!==c&&(o[0]-c.p[0])**2+(o[1]-c.p[2])**2<1500&&!(c.gh>0&&o[3].L));let gap=99,by=null;const L=c.L/2,max=Math.min(34,L+c.v*1.7+8);
+function carStep(c,dt,O){const near=O.filter(o=>o[3]!==c&&(o[0]-c.p[0])**2+(o[1]-c.p[2])**2<1500&&!(c.gh>0&&(o[3].L||c.frei>0)));let gap=99,by=null;const L=c.L/2,max=Math.min(34,L+c.v*1.7+8);
   for(let d=L+1;d<max&&!by;d+=1.2){const q=ahead(c,d);for(const o of near)if((o[0]-q[0])**2+(o[1]-q[2])**2<(o[2]+.85)**2){gap=d-L-1;by=o[3];break}}
   let lim=13.9*c.vm;const stopAt=d=>{if(d>-1.2&&d<gap&&(c.v*c.v/(2*5)<d+1.5||d<3))gap=Math.max(0,d)};
   if(c.k==='m'){lim=Math.min(lim,at(W.V,c.s)/3.6*c.vm,at(W.V,clamp(c.s+c.dir*12,0,W.N))/3.6*c.vm*1.1);if(c.x&&(c.x.sc-c.s)*c.dir<3){c.x=null}if(!c.x)plan(c);const x=c.x;if(x&&!c.dead){const line=c.dir>0?x.s0-1.3:x.s1+1.3,d=(line-c.s)*c.dir-L;if(x.ph!=='main')stopAt(d);
+      // Wo die Fahrspur auf das Gleis führt, hat die Bahn Vorfahrt
+      else if(c.dir>0&&!c.off&&!x.zA.Z.ge&&x.zB.Z.ge&&G.s-LEN<x.s1+7&&(G.v>1?G.s>c.s-40-G.v*4:G.s>x.s0-14&&!G.door))stopAt(d);
       if(c.off){const e=(c.off.p.s-c.s)*c.dir;if(e<22)lim=Math.min(lim,Math.max(5,Math.sqrt(27+3*Math.max(0,e))));
         if(c.off.left&&e<14&&e>-1){let ok=true;for(const o of T.cars)if(o.k==='m'&&o.dir===-c.dir&&(!o.off||o.x!==x)){const q=(o.s-x.sc)*c.dir;if(q>-6&&q<34&&(o.v>1||q<9))ok=false}
-          const tw=c.risk?2.4:5.2,dT=x.s0-G.s;if(!ZN[x.zA.z].ge||c.dir<0)if(G.s>x.s0-4&&G.s-LEN<x.s1||dT>0&&dT<Math.max(9,G.v*tw)&&(G.v>1||dT<6))ok=false;for(const o of T.opp){if(o.hid)continue;const q=o.s-x.s1;if(q>0&&q<Math.max(10,o.v*5)&&(o.v>1||q<8)||q<=0&&o.s+LEN>x.s0)ok=false}if(!ok)stopAt(Math.max(.05,e-L+1.5))}
+          const tw=c.risk?2.4:5.2,dT=x.s0-G.s;if(!ZN[x.zA.z].ge||c.dir<0)if(G.s>x.s0-4&&G.s-LEN<x.s1||dT>0&&dT<Math.max(9,G.v*tw)&&(G.v>1||dT<6))ok=false;if(!(c.dir<0&&ZN[x.zB.z].ge))for(const o of T.opp){if(o.hid)continue;const q=o.s-x.s1;if(q>0&&q<Math.max(10,o.v*5)&&(o.v>1||q<8)||q<=0&&o.s+LEN>x.s0)ok=false}if(!ok)stopAt(Math.max(.05,e-L+1.5))}
         if(e<=0){c.k='p';c.path=c.off.p;c.d=-e;c.left=c.off.left;c.off=null;c.x=x}}}}
   else if(c.k==='p'){for(const[a,b,v]of c.path.lim)if(c.d+L>a-4&&c.d<b)lim=Math.min(lim,v);else if(c.d<a)lim=Math.min(lim,Math.sqrt(v*v+4*(a-c.d)));lim=Math.min(lim,9.5);for(const t of c.path.stops){const d=t.d-c.d-L;if(t.x.ph!=='cross'||t.x.tt>t.x.dur-1&&d>5)stopAt(d)}
+    // nicht mehr knapp vor der Bahn auf das Gleis rollen
+    if(G.v>1&&!(c.stall>0)&&(c.p[0]-G.px)**2+(c.p[2]-G.pz)**2<4900){const q=ahead(c,L+3.5),w=(q[0]-G.px)*G.fx+(q[2]-G.pz)*G.fz;if(w>-LEN&&w<G.v*4.2+5&&T.near(q)<1.6&&T.near(c.p)>1.7){lim=0;gap=0}}
     if(c.stall>0){const q=T.near(c.p);if(q<1.4||c.sd){c.sd=1;c.stall-=dt;lim=0}}
     if(c.d>=c.path.n){if(c.path.join){const j=c.path.join;c.k='m';c.dir=j.dir;c.s=j.s+j.dir*(c.d-c.path.n);c.path=null;c.x=null;c.off=null}else c.dead=1}}
-  else if(c.k==='e'){lim=2.6;if(c.st===0){if(G.s>c.s-c.at){c.st=1}else lim=0}else if(c.st===1){lim=c.v<.1&&T.tail(c)?0:2;if(c.u<3.75){c.st=2;c.w=rand(9,14)}}else if(c.st===2){c.w-=dt;lim=0;if(c.w<=0)c.st=3}
+  else if(c.k==='e'){lim=2.6;if(c.st===0){if(G.s>c.s-Math.max(c.at,G.v*G.v/2+26)){c.st=1}else lim=0}else if(c.st===1){lim=c.v<.1&&T.tail(c)?0:2;if(c.u<3.75){c.st=2;c.w=rand(9,14)}}else if(c.st===2){c.w-=dt;lim=0;if(c.w<=0&&(G.v<.5||G.s<c.s-G.v*G.v/2-26||G.s-LEN>c.s+4))c.st=3}
     if(c.st===1||c.st===3){gap=99}else gap=0;const mv=c.v*dt;if(c.st!==2&&c.st)c.u=Math.max(1.55,c.u-mv*.34);c.yaw=c.st===0?0:clamp((c.u-1.55)*.5,0,.3);if(c.st===3&&c.u<1.56){c.k='m';c.dir=1;c.x=null;c.ev=0;c.vm=1.05}}
   if(c.crash>0){c.crash-=dt;lim=0;gap=0;if(c.crash<=0)c.dead=1}
   // Verklemmte Autos lösen sich nach einer Weile
   if(c.v<.2&&by&&by.L&&by.v<.2){c.w2=(c.w2||0)+dt;if(c.w2>14){c.gh=3;c.w2=0}}else c.w2=0;if(c.gh>0)c.gh-=dt;
+  // Steht ein Auto lange einer Bahn im Weg, räumt es das Gleis; hilft das nicht, verschwindet es
+  if(c.v<.2&&c.weg>0&&!c.stall&&c.k!=='e'){c.bl=(c.bl||0)+dt;if(c.bl>16&&!(c.frei>0)){c.frei=c.gh=5}if(c.bl>40)c.dead=1}else if(!c.weg)c.bl=0;c.weg=Math.max(0,(c.weg||0)-dt);if(c.frei>0){c.frei-=dt;lim=Math.max(3,Math.min(6,lim));gap=Math.max(gap,6)}
   const vt=Math.min(lim,Math.sqrt(2*2.4*Math.max(0,gap-1.3)));c.br=vt<c.v-.3||c.v<.3;c.v+=clamp(vt-c.v,-6.5*dt,2.1*dt);if(c.v<.02)c.v=0;const m=c.v*dt;if(c.k==='m'||c.k==='e')c.s+=m*(c.k==='e'?1:c.dir);else c.d+=m;c.by=by;place(c)}
 /* Fußgänger. Alle leben in Streckenkoordinaten (s, x) */
 const yOf=(s,x)=>{const u=Math.abs(x-CX),z=W.zi[clamp(Math.round(s),0,W.N)],n=z?W.zo[z-1].z:'';if(n==='park'||n==='ende')return 0;for(const q of W.st)if(s>q.es&&s<q.ee&&u>2.85&&u<5.8)return .26;return u>Q('KB',s,x>CX?1:-1)?gh(n):0};
@@ -69,7 +78,7 @@ function oppStep(o,dt,O){const e=W.so-4;if(o.hid){o.wait-=dt;if(o.wait<=0){if(Ma
   if(o.w>0){o.w-=dt;if(o.w<=0)o.at=null;return}if(!o.tg||o.tg.es+2>o.s+.5){let b=null;for(const q of W.st)if(q.es+2<o.s-.6&&(!b||q.es>b.es))b=q;o.tg=b||{es:40,end:1}}
   let d=o.s-(o.tg.es+2),gap=1e9,lim=99;const os=o.s-(o.tg.es+2);for(const z of T.opp)if(z!==o&&!z.hid&&z.s<o.s)gap=Math.min(gap,o.s-z.s-LEN-9);for(let s=o.s-22;s<o.s+LEN;s+=5)lim=Math.min(lim,W.V[clamp(s|0,0,W.N)]);
   for(const x of W.xs){const q=o.s-x.s1-1.2;if(q>-.6&&x.ph!=='main'&&(o.v*o.v/2.6<q+2||q<4))gap=Math.min(gap,Math.max(0,q))}
-  for(let k=1;k<Math.min(34,o.v*2.4+8);k+=1.5){const q=P(clamp(o.s-k,0,W.N),-GA,0);if(O.some(b=>b[3]!=='own'&&!b[3].at0&&b[3]!==o&&b[2]<1.2&&(b[0]-q[0])**2+(b[1]-q[2])**2<(b[2]+1.2)**2)){gap=Math.min(gap,k-2.5);break}}
+  for(let k=1;k<Math.min(34,o.v*2.4+8);k+=1.5){const q=P(clamp(o.s-k,0,W.N),-GA,0);const hit=O.find(b=>b[3]!=='own'&&!b[3].at0&&b[3]!==o&&b[2]<1.2&&(b[0]-q[0])**2+(b[1]-q[2])**2<(b[2]+1.2)**2);if(hit){if(hit[3].L&&o.v<.3)hit[3].weg=.6;gap=Math.min(gap,k-2.5);break}}
   const dd=Math.min(d,gap),vt=Math.min(lim/3.6*.93,Math.sqrt(1.7*Math.max(0,dd-.05))),aT=clamp((vt-o.v)/.4,-1.7,1);o.a+=clamp(aT-o.a,-3*dt,1.4*dt);o.v=Math.max(0,o.v+o.a*dt);if(gap<.3)o.v=Math.max(0,o.v-3*dt);if(d>.1&&gap>1)o.v=Math.max(o.v,Math.min(.25,o.v+.3*dt));o.s-=o.v*dt;
   if(os<=.05||os<.6&&o.v<.12){o.v=o.a=0;o.at=o.tg.end?null:o.tg;o.w=o.tg.end?1e9:15;o.tg=null}}
 
@@ -84,7 +93,7 @@ function traffic(){const K=DICHTE[opt.ver];T={cars:[],peds:[],opp:[],ob:99,tick:
 function trafficStep(dt){T.tick++;for(const x of W.xs)if(Math.abs(x.sc-G.s)<700)lights1(x,dt);const O=T.O=obstacles(),K=T.K;for(const e of T.ev)if(e.s-G.s<260&&!e.in){e.in=1;T.cars.push(e)}
   for(const c of T.cars)carStep(c,dt,O);for(const o of T.opp)oppStep(o,dt,O);for(const p of T.peds)pedStep(p,dt);
   // Hindernis auf dem eigenen Gleis
-  {let b=99;const n=O.filter(o=>o[3]!=='own'&&(o[3].L||o[3].k&&o[3].k!=='w')&&(o[0]-G.px)**2+(o[1]-G.pz)**2<14000);const mx=Math.min(95,G.v*G.v/2+28);for(let d=0;d<mx&&b===99;d+=1.2){const q=P(Math.min(W.N,G.s+d),0,0);for(const o of n)if((o[0]-q[0])**2+(o[1]-q[2])**2<(o[2]+1.18)**2){b=d;T.obj=o[3];break}}T.ob=b;
+  {let b=99;const n=O.filter(o=>o[3]!=='own'&&(o[3].L||o[3].k&&o[3].k!=='w')&&(o[0]-G.px)**2+(o[1]-G.pz)**2<14000);const mx=Math.min(95,G.v*G.v/2+28);for(let d=0;d<mx&&b===99;d+=1.2){const q=P(Math.min(W.N,G.s+d),0,0);for(const o of n)if((o[0]-q[0])**2+(o[1]-q[2])**2<(o[2]+1.18)**2){b=d;T.obj=o[3];break}}T.ob=b;if(b<14&&G.v<.3&&!G.door&&T.obj&&T.obj.L)T.obj.weg=.6;
    if(b<=1.3&&T.obj.L&&G.v>0){const c=T.obj,rel=G.v-Math.max(0,c.v*(c.n*G.fx-c.c*G.fz*-1>0?1:0)*.9);if(G.v>1.2&&rel>1&&!c.crash){c.crash=7;c.v=0;G.v*=.35;G.jolt=1;snd.crash();force('Zusammenstoß mit einem Auto',40)}else if(!c.crash){G.v=Math.min(G.v,c.v)}else G.v=0}}
   // Nachschub
   const s=G.s,far=s+Math.min(430,W.sight[clamp((s+40)|0,0,W.N)]+70);T.cars=T.cars.filter(c=>{if(c.dead)return false;const q=(c.p[0]-G.px)**2+(c.p[2]-G.pz)**2;if(c.k==='m'&&(c.s<s-150||c.s>s+480))return false;return q<520*520||c.k==='e'});

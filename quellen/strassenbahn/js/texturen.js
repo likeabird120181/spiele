@@ -1,9 +1,9 @@
 'use strict';
 /* ───── Texturen (512², gezeichnet) ───── */
-const TX={w:0,con:1,asp:2,cob:3,pav:4,grs:5,bal:6,roof:7,brick:8,rock:9,wood:10,metal:11,wat:12,leaf:13,glow:14,lack:15,atl:16,win:17,nm:18,fac:22,shop:29,eg:37,pos:38,N:39};
+const TX={w:0,con:1,asp:2,cob:3,pav:4,grs:5,bal:6,roof:7,brick:8,rock:9,wood:10,metal:11,wat:12,leaf:13,glow:14,lack:15,atl:16,win:17,blech:18,kraut:19,fac:22,shop:29,eg:37,pos:38,nm:39,N:46};
 const ATL=['7','H','15','20','25','30','40','50','60','P','zebra','A','TAXI','warn','noparc','bike','exit','tick','cross','stopp','arr','cafe'];
 const cell=k=>{const i=Math.max(0,ATL.indexOf(String(k))),x=i%8,y=i>>3;return[x/8+.004,y/8+.004,x/8+.121,y/8+.121]};
-const NAMES=()=>[...W.st.map(q=>q.n),'>Waldfrieden','>Betriebshof','#HAUPTBAHNHOF','#STADTTHEATER','#RATHAUS'];
+const NAMES=()=>[...W.st.map(q=>q.n),'>'+LINIE.ziel,'>Betriebshof',...W.lm.filter(m=>m.t).map(m=>'#'+m.t)];
 const nameUV=n=>{const i=NAMES().indexOf(n),v=i%4/4;return[TX.nm+(i>>2),[.004,v+.004,.996,v+.246]]};
 const SHOPS=[['Bäckerei Krume','#7a3e1c','#f6e3bd'],['Café Linde','#234a3a','#f2e6c8'],['Apotheke','#f4f4f0','#c0202a'],['Buchladen','#1f3a5c','#f3ead2'],['Blumen Rosa','#7d2f55','#fbe9ee'],['Optik Klar','#e9eef0','#174a63'],['Friseur Schnitt','#2b2b2e','#f0c14a'],['Eisdiele Venezia','#c8443a','#fff6e2'],['Spielwaren','#f0b323','#7a1f1f'],['Fahrrad Kette','#33424a','#f28a2a'],['Metzgerei Holz','#8a1f24','#fff'],['Kino Lichtburg','#101018','#ffd35a'],['Weinhandlung','#3d1a2a','#e8cfa0'],['Schuhhaus Pfad','#d9cbb2','#3a2a1c'],['Musikhaus','#27305e','#f0e4ff'],['Markt am Eck','#2f7a3a','#fff']];
 let tex=null;
@@ -27,17 +27,24 @@ function textures(){
   fill('#a8a49c');for(let i=0;i<420;i++){const X=r()*S,Y=r()*S,q=18+r()*60,g=110+r()*110|0;for(const[a,b]of[[0,0],[S,0],[-S,0],[0,S],[0,-S]])poly([0,1,2,3,4,5].map(k=>{const w=k+r()*.6;return[X+a+Math.cos(w)*q*(.6+.4*Math.sin(i+k)),Y+b+Math.sin(w)*q*.7]}),`rgba(${g},${g},${g},.3)`)}spk(9000,70,210,3);up(TX.rock);
   for(let i=0;i<8;i++){const g=190+r()*50|0;R(i*64,0,64,S,`rgb(${g},${g*.82|0},${g*.6|0})`);for(let k=0;k<26;k++)R(i*64+r()*58,r()*S,1+r()*2,60+r()*260,`rgba(90,54,24,${r()*.22})`);R(i*64+61,0,3,S,'#4a2f18')}up(TX.wood);
   fill('#c9ccce');for(let i=0;i<S;i++)R(0,i,S,1,`rgba(${r()<.5?255:60},${r()<.5?255:70},255,${r()*.07})`);for(const a of[0,256]){R(a,0,4,S,'#8a9092');R(0,a,S,4,'#8a9092')}up(TX.metal);
+  // Trapezblech für Container und Hallen
+  for(let i=0;i<16;i++){const g=x.createLinearGradient(i*32,0,i*32+32,0);g.addColorStop(0,'#fff');g.addColorStop(.36,'#f2f2f2');g.addColorStop(.46,'#8c8c8c');g.addColorStop(.86,'#a8a8a8');g.addColorStop(1,'#fff');x.fillStyle=g;x.fillRect(i*32,0,33,S)}spk(3000,90,200,3,.2);blot(8,30,90,'rgba(90,50,30,.16)');R(0,0,S,10,'#0004');R(0,S-12,S,12,'#0005');up(TX.blech);
   fill('#8fb0b8');for(let i=0;i<900;i++){const X=r()*S,Y=r()*S,l=20+r()*80;x.fillStyle=r()<.5?'rgba(220,240,240,.16)':'rgba(20,60,80,.16)';for(const a of[0,-S]){x.beginPath();x.ellipse(X+a,Y,l,2+r()*4,0,0,7);x.fill()}}up(TX.wat);
   // Laub: Büschel aus Blättern, dazwischen durchsichtig
   x.clearRect(0,0,S,S);{for(let k=0;k<4;k++)for(let i=0;i<150;i++){const a=r()*6.28,q=Math.sqrt(r())*112,X=k%2*256+128+Math.cos(a)*q,Y=(k>>1)*256+128+Math.sin(a)*q,g=120+r()*120|0;x.save();x.translate(X,Y);x.rotate(r()*6.28);x.fillStyle=`rgb(${g},${g},${g*.86|0})`;x.beginPath();x.ellipse(0,0,15,8,0,0,7);x.fill();x.strokeStyle='rgba(0,0,0,.25)';x.lineWidth=1.5;x.beginPath();x.moveTo(-13,0);x.lineTo(13,0);x.stroke();x.restore()}
    const d=x.getImageData(0,0,S,S).data;for(let i=0;i<d.length;i+=4)if(d[i+3]<128){d[i]=d[i+1]=d[i+2]=150;d[i+3]=0}else d[i+3]=255;gl.texSubImage3D(gl.TEXTURE_2D_ARRAY,0,0,0,TX.leaf,S,S,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(d.buffer))}
+  // Kraut: Grasbüschel, Farn, Wiesenblumen, hohes Gras
+  x.clearRect(0,0,S,S);{const halm=(X,Y,l,a,w,f)=>{x.strokeStyle=f;x.lineWidth=w;x.lineCap='round';x.beginPath();x.moveTo(X,Y);x.quadraticCurveTo(X+Math.sin(a)*l*.35,Y-l*.6,X+Math.sin(a)*l,Y-Math.cos(a)*l);x.stroke();return[X+Math.sin(a)*l,Y-Math.cos(a)*l]},g=()=>{const v=130+r()*120|0;return`rgb(${v*.95|0},${v},${v*.8|0})`};
+   for(const[X0,Y0,n,l0,l1,sp]of[[0,256,70,90,215,.75],[0,512,44,120,190,.7],[256,512,80,150,240,.42]])for(let i=0;i<n;i++){const a=(r()-.5)*2*sp,p=halm(X0+128+(r()-.5)*90,Y0-1,(l0+r()*(l1-l0)),a,5+r()*4,g());if(Y0===512&&X0===0&&i%4===0){cc(clamp(p[0],X0+14,X0+240),Math.max(p[1],Y0-240),13,'#fff');cc(clamp(p[0],X0+14,X0+240),Math.max(p[1],Y0-240),5,'#d8b040')}}
+   for(let i=0;i<9;i++){const a=(i-4)*.27,l=205-Math.abs(i-4)*13;for(let k=0;k<17;k++){const t=k/17,px=384+Math.sin(a)*l*t,py=255-Math.cos(a)*l*t+Math.abs(i-4)*t*t*22,q=30*(1-t)*(t<.12?.3:1)+4;for(const e of[-1,1])halm(px,py,q,a+e*1.15,6,g())}}
+   const d=x.getImageData(0,0,S,S).data;for(let i=0;i<d.length;i+=4)if(d[i+3]<110){d[i]=d[i+1]=d[i+2]=170;d[i+3]=0}else d[i+3]=255;gl.texSubImage3D(gl.TEXTURE_2D_ARRAY,0,0,0,TX.kraut,S,S,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(d.buffer))}
   {const g=x.createRadialGradient(256,256,8,256,256,256);g.addColorStop(0,'#fff');g.addColorStop(.12,'#aaa');g.addColorStop(.4,'#2b2b2b');g.addColorStop(1,'#000');fill(g);up(TX.glow)}
   // Fahrzeugfenster mit Innenraum
   vg(0,0,S,S,'#d8cfb8','#5c5850');R(0,18,S,20,'#fffdf2');for(let i=0;i<4;i++){rr(i*128+10,330,96,190,18,'#2c3a58');rr(i*128+18,340,80,60,12,'#40557c');R(i*128+116,0,7,S,'#e0b52a')}
   [[56,'#7a2f2a','#e0b090'],[190,'#33405a','#c89070'],[330,'#8a7a5a','#8a5a3c'],[452,'#2f5a48','#ecc4a4']].forEach(([X,j,h],i)=>{const Y=230+i%2*50;rr(X-42,Y+38,84,240,30,j);x.fillStyle=h;x.beginPath();x.ellipse(X,Y,25,32,0,0,7);x.fill();x.fillStyle=['#2a1e18','#6a4424','#181414','#a08050'][i];x.beginPath();x.ellipse(X,Y-14,27,23,0,3.1,6.3);x.fill()});up(TX.win);
   // Schilder
   fill('#fff');x.textAlign='center';x.textBaseline='middle';ATL.forEach((k,i)=>{const X=i%8*64,Y=(i>>3)*64,cx=X+32,cy=Y+32,tx=(t,f,z=34)=>{x.fillStyle=f;x.font=`800 ${z}px ${FN}`;x.fillText(t,cx,cy+3,58)},bg=f=>R(X,Y,64,64,f);
-    if(k==='7'){bg(LINIE.c);tx(k,'#1a1500',52)}else if(k==='H'){bg('#1f7a3a');cc(cx,cy,30,'#ffd800');x.lineWidth=5;x.strokeStyle='#1f7a3a';x.beginPath();x.arc(cx,cy,26,0,7);x.stroke();tx('H','#1f7a3a',38)}
+    if(k==='7'){bg(LINIE.c);tx(LINIE.id,'#1a1500',52)}else if(k==='H'){bg('#1f7a3a');cc(cx,cy,30,'#ffd800');x.lineWidth=5;x.strokeStyle='#1f7a3a';x.beginPath();x.arc(cx,cy,26,0,7);x.stroke();tx('H','#1f7a3a',38)}
     else if(+k){bg('#111');rr(X+3,Y+3,58,58,3,'#fbfaf4');tx(k,'#111',38)}else if(k==='P'){bg('#1452a8');tx('P','#fff',52)}else if(k==='A'){bg('#fff');tx('A','#c0202a',60)}else if(k==='TAXI'){bg('#ffe04a');tx('TAXI','#111',24)}
     else if(k==='zebra'){bg('#1452a8');poly([[cx,Y+8],[X+58,Y+56],[X+6,Y+56]],'#fff');cc(cx+1,Y+25,4,'#111');ln(cx,Y+30,cx-2,Y+41,'#111',5);ln(cx-2,Y+41,cx-8,Y+52,'#111',4);ln(cx-2,Y+41,cx+7,Y+52,'#111',4)}
     else if(k==='warn'){for(let a=-64;a<64;a+=32){x.save();x.beginPath();x.rect(X,Y,64,64);x.clip();if(a===-64)bg('#ffc21f');poly([[X+a,Y+64],[X+a+64,Y],[X+a+80,Y],[X+a+16,Y+64]],'#181818');x.restore()}}
@@ -45,8 +52,8 @@ function textures(){
     else if(k==='bike'){bg('#1452a8');for(const a of[-14,14]){x.strokeStyle='#fff';x.lineWidth=4;x.beginPath();x.arc(cx+a,cy+8,11,0,7);x.stroke()}ln(cx-14,cy+8,cx-4,cy-10,'#fff',4);ln(cx-4,cy-10,cx+14,cy+8,'#fff',4);ln(cx-14,cy+8,cx+4,cy+6,'#fff',4)}
     else if(k==='tick'){bg('#e8e6df');R(X+8,Y+6,48,20,'#28506e');for(let q=0;q<4;q++)R(X+10,Y+32+q*7,44-q*6,4,'#444')}else{bg('#e9e4d6');cc(cx,cy,24,'#b03a2e')}});up(TX.atl);
   // Namen: je Schicht vier Streifen
-  const NM=NAMES();for(let l=0;l<4;l++){fill('#fff');for(let k=0;k<4;k++){const n=NM[l*4+k];if(!n)continue;const Y=k*128,t=n.replace(/^[>#]/,'');let z=n[0]==='#'?70:74,ax='center';if(n[0]==='>'){R(0,Y,S,128,'#0a0a0a');x.fillStyle='#ffb21e'}else if(n[0]==='#'){R(0,Y,S,128,'#d8d0be');x.fillStyle='#2a2620'}else{R(0,Y,S,128,'#fdfcf6');R(0,Y+104,S,24,LINIE.c);x.fillStyle='#15181a'}
-    const f=n[0]==='>'?'7  '+t:t;do x.font=`800 ${z--}px ${FN}`;while(x.measureText(f).width>476);x.textAlign=ax;x.fillText(f,256,Y+(n[0]==='>'||n[0]==='#'?70:58))}up(TX.nm+l)}
+  const NM=NAMES();for(let l=0;l<7;l++){fill('#fff');for(let k=0;k<4;k++){const n=NM[l*4+k];if(!n)continue;const Y=k*128,t=n.replace(/^[>#]/,'');let z=n[0]==='#'?70:74,ax='center';if(n[0]==='>'){R(0,Y,S,128,'#0a0a0a');x.fillStyle='#ffb21e'}else if(n[0]==='#'){R(0,Y,S,128,'#d8d0be');x.fillStyle='#2a2620'}else{R(0,Y,S,128,'#fdfcf6');R(0,Y+104,S,24,LINIE.c);x.fillStyle='#15181a'}
+    const f=n[0]==='>'?LINIE.id+'  '+t:t;do x.font=`800 ${z--}px ${FN}`;while(x.measureText(f).width>476);x.textAlign=ax;x.fillText(f,256,Y+(n[0]==='>'||n[0]==='#'?70:58))}up(TX.nm+l)}
   /* Fassaden: 4 Fensterachsen (je 2,3 m) × 2 Geschosse (je 3,3 m) */
   const win=(X,Y,w,h,o={})=>{const{fr:F='#f4f1ea',n=2,tr=.3,cu=1,arc=0}=o,lit=r()<.42,b=5,ps=[];
     x.save();if(arc){x.beginPath();x.moveTo(X-1,Y+h+1);x.lineTo(X-1,Y+arc);x.quadraticCurveTo(X+w/2,Y-arc*.8,X+w+1,Y+arc);x.lineTo(X+w+1,Y+h+1);x.clip()}

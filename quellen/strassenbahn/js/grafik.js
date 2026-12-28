@@ -27,14 +27,16 @@ float on=Y>21.5&&x.a<.5?nig:0.,em=max(I.z,on);vec3 ec=Y>28.5&&Y!=37.?b*1.2:vec3(
 float f=1.-exp(-d*d*fk);k=mix(k,haz,f*(1.-.7*em));o=vec4(k,1.)*tint.a;}`;
 const P1=prog(V1,F1(0)),P1L=prog(V1,F1(1));
 /* Schattenkarte der Sonne und weiche Bodenschatten unter Fahrzeugen */
-const PS=prog(`in vec3 p;in vec2 t;in vec4 c;uniform mat4 M,VP;out vec2 T;flat out float Y;void main(){T=t;Y=floor(c.a*255.+.5);gl_Position=VP*M*vec4(p,1.);}`,`in vec2 T;flat in float Y;uniform sampler2DArray tx;out vec4 o;void main(){if(Y==13.&&texture(tx,vec3(T,Y)).a<.42)discard;o=vec4(1.);}`);
+const PS=prog(`in vec3 p;in vec2 t;in vec4 c;uniform mat4 M,VP;out vec2 T;flat out float Y;void main(){T=t;Y=floor(c.a*255.+.5);gl_Position=VP*M*vec4(p,1.);}`,`in vec2 T;flat in float Y;uniform sampler2DArray tx;out vec4 o;void main(){if((Y==13.||Y==19.)&&texture(tx,vec3(T,Y)).a<.42)discard;o=vec4(1.);}`);
 const PB=prog(`in vec3 p;uniform mat4 M,VP;out vec2 T;void main(){T=p.xz;gl_Position=VP*M*vec4(p,1.);}`,`in vec2 T;uniform float k;out vec4 o;void main(){vec2 a=abs(T);float s=smoothstep(1.,.45,a.x)*smoothstep(1.,.72,a.y);o=vec4(vec3(1.-k*s),1.);}`);
 const P2=prog(`in vec3 p;out vec2 q;void main(){q=p.xy;gl_Position=vec4(p.xy,.99999,1.);}`,
 `in vec2 q;uniform vec3 r,u,f,top,haz;uniform vec2 as;uniform float nig,cl;out vec4 o;
 float h(float n){return fract(sin(n)*43758.5);}float h2(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}
 float ns(vec2 p){vec2 i=floor(p),g=fract(p);g=g*g*(3.-2.*g);return mix(mix(h2(i),h2(i+vec2(1,0)),g.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),g.x),g.y);}
+float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*ns(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s;}
 void main(){vec3 d=normalize(f+r*q.x*as.x+u*q.y*as.y);float y=max(d.y,0.);vec3 k=mix(haz,top,pow(clamp(y*1.7,0.,1.),.6));
-vec2 c=d.xz/(y+.12)*1.6;float n=ns(c)*.6+ns(c*2.3)*.3+ns(c*5.)*.1;k=mix(k,mix(vec3(1.),haz,.25)*(1.-nig*.85),smoothstep(.62-cl*.35,.95-cl*.2,n)*.75*smoothstep(0.,.15,y));
+vec2 c=d.xz/(y+.16)*1.5;float n=fb(c),m=fb(c+vec2(.16,.13));float cv=smoothstep(.54-cl*.34,.76-cl*.12,n)*smoothstep(.01,.17,y),lit=clamp(.72+(n-m)*3.2,0.,1.);
+vec3 cc=mix(mix(haz*.74,top*.6+vec3(.22),.35),vec3(1.06,1.03,.98),lit)*(1.-nig*.86);k=mix(k,cc,cv*.9);
 if(nig>.5&&y>.05)k+=step(.9965,h2(floor(d.xy*260.)+floor(d.z*90.)))*.6;
 float a=atan(d.x,-d.z)*38.;float i=floor(a),b=.018+.05*h(i)*h(i*3.1)+.012*ns(vec2(a*.12,1.));if(d.y<b&&d.y>-.3){vec3 s=mix(haz*.72,top*.5,.25);float g=step(.35,fract(a*5.))*step(.4,fract(d.y*150.))*step(.55,h2(vec2(floor(a*5.),floor(d.y*150.))));k=mix(s,vec3(1.,.8,.45),g*nig*.7*step(0.,d.y));}
 o=vec4(k,1.);}`);
@@ -45,7 +47,7 @@ const PV='in vec3 p;out vec2 q;void main(){q=p.xy*.5+.5;gl_Position=vec4(p.xy,0.
 const Q1=prog(PV,`in vec2 q;uniform sampler2D a;uniform vec2 d;uniform float m;out vec4 o;void main(){vec3 c=vec3(0.);if(m<.5){for(int i=0;i<4;i++)c+=min(texture(a,q+d*vec2(i%2==0?-1.:1.,i<2?-1.:1.)).rgb,vec3(6.));c*=.25;float l=max(c.r,max(c.g,c.b));c*=smoothstep(.75,1.5,l);}
 else{c=texture(a,q).rgb*.227;c+=(texture(a,q+d*1.385).rgb+texture(a,q-d*1.385).rgb)*.316;c+=(texture(a,q+d*3.231).rgb+texture(a,q-d*3.231).rgb)*.0703;}o=vec4(c,1.);}`);
 const Q2=prog(PV,`in vec2 q;uniform sampler2D a,b,c;uniform float bl,tm;out vec4 o;void main(){vec3 k=texture(a,q).rgb+(texture(b,q).rgb*.5+texture(c,q).rgb*.75)*bl;
-k=max(k,0.);k=mix(k,k*k*(3.-2.*min(k,1.)),.12*step(k,vec3(1.)));k=1.-exp(-k*1.72);k=pow(k,vec3(.93,.95,.97));float l=dot(k,vec3(.3,.59,.11));k=mix(vec3(l),k,1.13);
+k=max(k,0.);k=mix(k,k*k*(3.-2.*min(k,1.)),.12*step(k,vec3(1.)));k=1.-exp(-k*1.86);k=pow(k,vec3(.93,.95,.97));float l=dot(k,vec3(.3,.59,.11));k=mix(vec3(l),k,1.13);
 vec2 v=q-.5;k*=1.-dot(v,v)*.42;k+=(fract(sin(dot(gl_FragCoord.xy+tm,vec2(12.98,78.23)))*43758.5)-.5)*.016;o=vec4(k,1.);}`);
 let FB=null;const HDR=gl.getExtension('EXT_color_buffer_float');
 function target(w,h,ms,z){const f=gl.createFramebuffer(),fm=HDR?gl.R11F_G11F_B10F:gl.RGBA8;gl.bindFramebuffer(gl.FRAMEBUFFER,f);let t=null,r=null,d=null;
@@ -68,6 +70,7 @@ const MAXV=65532,ibo=gl.createBuffer();{const a=new Uint16Array(MAXV/4*6);for(le
 const buf=new ArrayBuffer(MAXV*32),bf=new Float32Array(buf),bu=new Uint8Array(buf),bi=new Int8Array(buf);
 let nv=0,cr=255,cg=255,cb=255,ly=0,lL=0,lO=1,lE=0,ox=0,oy=0,oz=0,LAMPS=null,AOB=null,OUT=null;
 const col=(a,g,b)=>{if(g===undefined){cr=clamp(a[0],0,255);cg=clamp(a[1],0,255);cb=clamp(a[2],0,255)}else{cr=clamp(a,0,255);cg=clamp(g,0,255);cb=clamp(b,0,255)}},lay=(n,L=0,O=1,E=0)=>{ly=n;lL=L;lO=O;lE=E};
+let QO=null; // Himmelslicht an beiden Längskanten, für weiche Schatten an Hauswänden
 function vtx(q,nx,ny,nz,u,v,L){if(nv>=MAXV)return;const i=nv*8,j=nv*32;bf[i]=q[0]-ox;bf[i+1]=q[1]-oy;bf[i+2]=q[2]-oz;bf[i+3]=u;bf[i+4]=v;let O=lO;
   if(AOB!==null)O*=.62+.38*clamp((q[1]-AOB)/4.5,0,1);
   if(LAMPS)for(const l of LAMPS){const x=l[0]-q[0],y=l[1]-q[1],z=l[2]-q[2],d=x*x+y*y+z*z;if(d<900){const m=Math.sqrt(d),c=Math.abs(nx*x+ny*y+nz*z)/m;L+=l[3]*(.3+.7*c)*34/(26+d)*(1-d/900)}}
@@ -76,7 +79,7 @@ function quad(a,b,c,d,u0=0,v0=0,u1=1,v1=1,La=lL,Lb=lL,Lc=Lb,Ld=La){if(OUT&&nv>MA
   if(Math.abs(x1)+Math.abs(y1)+Math.abs(z1)<1e-6){x1=c[0]-a[0];y1=c[1]-a[1];z1=c[2]-a[2]}
   if(Math.abs(x2)+Math.abs(y2)+Math.abs(z2)<1e-6){x2=c[0]-a[0];y2=c[1]-a[1];z2=c[2]-a[2]}
   let x=y1*z2-z1*y2,y=z1*x2-x1*z2,z=x1*y2-y1*x2;const m=Math.hypot(x,y,z)||1;x/=m;y/=m;z/=m;
-  vtx(a,x,y,z,u0,v0,La);vtx(b,x,y,z,u1,v0,Lb);vtx(c,x,y,z,u1,v1,Lc);vtx(d,x,y,z,u0,v1,Ld)}
+  if(QO)lO=QO[0];vtx(a,x,y,z,u0,v0,La);vtx(b,x,y,z,u1,v0,Lb);if(QO)lO=QO[1];vtx(c,x,y,z,u1,v1,Lc);vtx(d,x,y,z,u0,v1,Ld)}
 const mesh=()=>{nv=nv>>2<<2;const n=nv,vao=gl.createVertexArray(),b=gl.createBuffer();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Uint8Array(buf,0,n*32),gl.STATIC_DRAW);
   const A=(i,s,t,nr,o)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,s,t,nr,32,o)};A(0,3,gl.FLOAT,false,0);A(1,2,gl.FLOAT,false,12);A(2,4,gl.BYTE,true,20);A(3,4,gl.UNSIGNED_BYTE,true,24);A(4,4,gl.UNSIGNED_BYTE,true,28);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);gl.bindVertexArray(null);nv=0;return{vao,b,n:n/4*6,o:[ox,oy,oz]}};

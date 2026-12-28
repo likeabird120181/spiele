@@ -16,7 +16,7 @@ const snd={init(){if(ac){ac.resume();return}try{ac=new(window.AudioContext||wind
  say(x){if(!opt.ans||!('speechSynthesis'in window))return;try{const u=new SpeechSynthesisUtterance(x);u.lang='de-DE';u.rate=.95;speechSynthesis.speak(u)}catch{}}};
 
 /* ───── Spiel ───── */
-const opt={gr:0,wet:0,and:1,ver:1,ton:true,ans:true,halt:true};
+const opt={li:1,gr:0,wet:0,and:1,ver:1,ton:true,ans:true,halt:true};
 try{Object.assign(opt,JSON.parse(localStorage.getItem('tram-opt')||'{}'))}catch{}
 let G=null,paused=true,view=0,msgT=0,fin=false;
 const de=(n,d=0)=>n.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d}),clock=t=>{t=Math.floor(t+8*3600+5*60);const p=n=>String(n).padStart(2,'0');return p(t/3600|0)+':'+p((t/60|0)%60)+':'+p(t%60)};
@@ -63,7 +63,8 @@ function step(dt){const g=G;g.t+=dt;pos();tacc+=dt;if(tacc>=1/30){trafficStep(ta
     if(d<-3&&v===0&&g.miss!==g.idx&&!g.door&&d>-40){g.miss=g.idx;say('Zu weit gefahren. Die Türen bleiben zu, bitte weiterfahren.','bad',7)}
     if(d<-34){g.res.push({n:nq.n,miss:1,p:0});g.idx++;g.rough=0;say(`Haltestelle ${nq.n} ausgelassen`,'bad',6)}}
   else if(!fin){const d=W.ye-g.s;if(!g.yd){g.yd=1;g.pax=0;say('Durch die Wendeschleife bis zum Abstellplatz fahren.','',8)}if(v===0&&d<9){g.park=(g.park||0)+dt;if(g.park>1.3)finish()}else{g.park=0;if(v===0&&d<60&&!g.yh){g.yh=1;say(`Noch ${Math.round(d)} m bis zum Abstellplatz.`,'',5)}if(v>0)g.yh=0}if(g.s>W.ye+22)finish()}}
-function finish(){fin=true;paused=true;const r=G.res,n=W.st.length,sum=Math.max(0,Math.round(r.reduce((a,x)=>a+x.p,0)/n-G.pen/n*2)),km=(G.s-W.ys)/1000;let b=0;try{b=+localStorage.getItem('tram-best')||0;if(sum>b)localStorage.setItem('tram-best',sum)}catch{}
+const BEST=()=>'tram-best'+(LINIE.id==='7'?'':'-'+LINIE.id);
+function finish(){fin=true;paused=true;const r=G.res,n=W.st.length,sum=Math.max(0,Math.round(r.reduce((a,x)=>a+x.p,0)/n-G.pen/n*2)),km=(G.s-W.ys)/1000;let b=0;try{b=+localStorage.getItem(BEST())||0;if(sum>b)localStorage.setItem(BEST(),sum)}catch{}
   dialog(`<h2>${sum>=90?'Meisterhaft gefahren':sum>=75?'Gut gefahren':sum>=50?'Angekommen':'Holprige Fahrt'}</h2><div id="fig"><div><b>${sum}</b>von 100 Punkten</div><div><b>${de(G.en/km,1)}</b>kWh je km</div><div><b>${de(km,1)}</b>km gefahren</div><div><b>${G.pen?'−'+G.pen:'0'}</b>Abzug</div></div>
   <table><thead><tr><th>Haltestelle</th><th>Halteplatz</th><th>Zeit</th><th>Komfort</th><th>Punkte</th></tr></thead><tbody>${r.map(x=>x.miss?`<tr><td>${x.n}</td><td colspan="3">ausgelassen</td><td>0</td></tr>`:`<tr><td>${x.n}</td><td>${(x.e<0?'−':'+')+de(Math.abs(x.e),1)} m</td><td>${(x.late<0?'−':'+')+Math.round(Math.abs(x.late))} s</td><td>${x.co} / 30</td><td>${x.p}</td></tr>`).join('')}</tbody></table>${G.why.length?`<p>Abzüge: ${G.why.join('; ')}.</p>`:''}<div class="row"><button class="go" data-d="again">Noch einmal</button><button data-d="menu">Zum Anfang</button></div>`)}
 function dialog(h){$('dlg').firstElementChild.innerHTML=h;$('dlg').hidden=false}
@@ -88,7 +89,7 @@ let CAMX=null;
 function frame3(){const w=cv.width,h=cv.height;if(!G)return;const c=P(Math.min(W.N,G.s+(view?0:34)),0,0);if(ENV[wet].sh)shadowPass(c);frameBegin(w,h,opt.gr?0:1);lights();
   const Tm=performance.now()/1000,vb=calm?0:Math.min(1,Math.abs(G.v)/14),bx=Math.sin(Tm*7.3)*.004*vb,by=(Math.sin(Tm*11.7)*.004+Math.sin(Tm*23)*.002)*vb+Math.sin(G.jolt*12)*G.jolt*.025;
   if(view===0){const s=G.s-.75,p=P(s,.08+bx,2.18+by),f0=fr(s),hd=Math.atan2(f0.n,f0.c),q=P(Math.min(W.N,s+11),0,0),z=Math.atan2(q[0]-p[0],-(q[2]-p[2]));let d=z-hd;d-=Math.round(d/6.2832)*6.2832;G.lk=(G.lk||0)+(clamp(d*.75,-.5,.5)-(G.lk||0))*.09;const a=hd+G.lk,gr=(at(W.Y,Math.min(W.N,s+8))-at(W.Y,s))/8;scene({p,f:[Math.sin(a),-.085+gr+clamp(G.a,-2,2)*.012,-Math.cos(a)],roll:0,s:G.s,w:1,objs:objs(0)},0,0,w,h,w>h?1.02:1.2,.18)}
-  else{const s=clamp(G.s-LEN*.42,10,W.N-10),f=fr(s),T0=[f.x,f.y+1.8,f.z],a=Math.atan2(f.n,f.c),k=[[2.75,8.2,3.1],[-2.55,9,4.2],[.42,23,7]][view-1],b=a+k[0],want=[T0[0]+Math.sin(b)*k[1],T0[1]+k[2]-1.6,T0[2]-Math.cos(b)*k[1]];if(view===1){const q=P(Math.min(W.N-5,G.s+9),ux(1,W.zi[G.s|0]&&ZN[W.zo[W.zi[G.s|0]-1].z].ge?4.6:3.4),2.3);want.splice(0,3,...q)}if(view===2){const q=P(Math.max(5,G.s-LEN-13),1,5.4);want.splice(0,3,...q)}
+  else{const s=clamp(G.s-LEN*.42,10,W.N-10),f=fr(s),T0=[f.x,f.y+1.8,f.z],a=Math.atan2(f.n,f.c),k=[[2.75,8.2,3.1],[-2.55,9,4.2],[.42,23,7]][view-1],b=a+k[0],want=[T0[0]+Math.sin(b)*k[1],T0[1]+k[2]-1.6,T0[2]-Math.cos(b)*k[1]];if(view===1){const q=P(Math.min(W.N-5,G.s+9),ux(1,W.zi[G.s|0]&&W.zo[W.zi[G.s|0]-1].Z.ge?4.6:3.4),2.3);want.splice(0,3,...q)}if(view===2){const q=P(Math.max(5,G.s-LEN-13),1,5.4);want.splice(0,3,...q)}
     if(view===3){const q=P(Math.min(W.N-5,G.s+24),ux(1,2.4),6.2);want.splice(0,3,...q)}
     CAMX=CAMX&&CAMX.v===view&&Math.hypot(CAMX[0]-want[0],CAMX[2]-want[2])<25?Object.assign(CAMX.map((v,i)=>mix(v,want[i],.12)),{v:view}):Object.assign([...want],{v:view});const t=view===2?P(Math.min(W.N,G.s+6),-.4,1.6):P(G.s-(view===3?9:7),0,1.5);scene({p:[...CAMX],f:sub(t,CAMX),s:G.s,w:view===2?1:-1,objs:objs(1)},0,0,w,h,.95,.15)}
   const mo=$('mon');if(!mo.hidden){const v=$('view').getBoundingClientRect(),r=mo.getBoundingClientRect(),k=w/v.width,s=G.s+.8,p=P(s,1.95,2.5);glows=[];scene({p,f:sub(P(s-26,1.7,1.1),p),s,w:-1,objs:objs(1)},Math.round((r.left-v.left)*k),Math.round((v.bottom-r.bottom)*k),Math.round(r.width*k),Math.round(r.height*k),.72,.15)}

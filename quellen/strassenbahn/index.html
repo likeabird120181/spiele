@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
-<title>Straßenbahn Linie 7</title>
-<meta name="claude:search" content="Straßenbahn-Simulator aus der Sicht des Fahrers, für Tablets mit Touch-Bedienung und für den PC. Eine erfundene Linie von rund vier Kilometern mit zwölf Haltestellen führt durch Vorstadt, Park, Allee, Altstadt und Fußgängerzone, über eine Flussbrücke bis zur Wendeschleife. Mit Autos, Ampeln, Fußgängern, Klingel, Fahrplan und Wertung, bei Tag, Nacht, Regen oder Schnee. 3D-Ansicht mit Pult, Tacho und Streckenband. Auch: Tram-Simulator, streetcar driver simulator.">
+<title>Straßenbahn-Simulator</title>
+<meta name="claude:search" content="Straßenbahn-Simulator aus der Sicht des Fahrers, für Tablets mit Touch-Bedienung und für den PC. Drei erfundene Linien von je rund vier Kilometern: Linie 4 zu Hafen, Münster und Stadion, Linie 7 durch Park, Altstadt und über den Fluss, Linie 9 am Schloss vorbei durch den Bergwald zum Kloster. Mit Autos, Ampeln, Fußgängern, Klingel, Fahrplan und Wertung, bei Tag, Nacht, Regen oder Schnee. 3D-Ansicht mit Pult, Tacho und Streckenband. Auch: Tram-Simulator, streetcar driver simulator.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="stil.css">
@@ -20,8 +20,8 @@
  <div id="lev"><div id="lvl"></div><div id="trk" role="slider" tabindex="0" aria-label="Fahr-Brems-Hebel" aria-orientation="vertical" aria-valuemin="-6" aria-valuemax="5" aria-valuenow="-5"><i></i><div id="knob"></div></div></div>
 </div>
 <div class="ov" id="menu">
- <div id="mapw"><canvas id="map" role="img" aria-label="Stadtplan mit dem Verlauf der Linie 7"></canvas></div>
- <div id="sheet"><div id="kopf"><h1><span class="bul">7</span>Straßenbahn</h1><p id="fakt"></p></div><div id="opts" class="opt"></div>
+ <div id="mapw"><canvas id="map" role="img" aria-label="Stadtplan mit dem Verlauf der Linie"></canvas></div>
+ <div id="sheet"><div id="kopf"><h1><span class="bul">7</span>Straßenbahn</h1><div id="lin" role="group" aria-label="Linie wählen"></div></div><p id="fakt"></p><div id="opts" class="opt"></div>
   <div class="row"><button class="go" id="go">Dienst beginnen</button><button id="hlp">Bedienung</button><button id="ful">Vollbild</button></div></div>
 </div>
 <div class="ov" id="dlg" hidden><div></div></div>
@@ -29,6 +29,7 @@
 <script src="js/grafik.js"></script>
 <script src="js/texturen.js"></script>
 <script src="js/stadt.js"></script>
+<script src="js/bauten.js"></script>
 <script src="js/wagen.js"></script>
 <script src="js/verkehr.js"></script>
 <script src="js/spiel.js"></script>
