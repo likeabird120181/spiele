@@ -20,25 +20,25 @@ const say=(x,c='',d=5)=>{const m=$('msg');m.textContent=x;m.className=c;m.hidden
 function start(){wet=opt.wet;load(route());document.documentElement.style.setProperty('--ln',W.L.c);const r=Math.random,n=W.ha.length;
   G={s:W.ys,v:0,a:0,j:0,t:0,n:-5,tr:0,br:1,idx:0,door:0,dt:0,side:W.ha[0].k==='m'?-1:1,pax:0,exT:0,zb:0,zt:'',res:[],e:0,en:0,rough:0,over:false,sv:0,sig:null,ann:-1,sifa:0,vmaxed:0,auf:0,delay:W.ha.map(()=>0),per:[],opp:[],pen:0,why:[],jolt:0,slip:0,arrd:0,back:0,miss:0,jt:[]};
   if(n>3){const i=1+Math.floor(r()*(n-2));G.delay[i]=30+r()*45}
-  for(const c of W.cr){c.tr=null;c.lock=c.said=0;c.last=undefined}G.held=0;G.hw=110;leadPlan();for(let i=0;i<4;i++){const o={};putOpp(o,G.s+900+i*(1500+r()*700));G.opp.push(o)}
+  for(const c of W.cr){c.tr=null;c.lock=c.said=c.done=0;c.last=undefined}G.held=0;G.hw=110;leadPlan();for(let i=0;i<4;i++){const o={};putOpp(o,G.s+900+i*(1500+r()*700));G.opp.push(o)}
   document.body.classList.remove('mn');people();fin=false;paused=false;view=0;setN(-5);$('menu').hidden=true;$('dlg').hidden=true;$('hl').textContent=W.L.id;$('sf').hidden=!opt.sifa;stream(G.s,true);
   say(`Bei Grün aus der Abstellanlage zum ersten Halt ${W.ha[0].n} fahren.`,'',8);snd.init();try{navigator.wakeLock?.request('screen').catch(()=>{})}catch{}}
 function people(q=W.ha[G.idx]){const last=q===W.ha[W.ha.length-1],n=last?0:[7,14,24][opt.and],sd=q.k==='m'?-1:1;G.per=[];G.pst=q.gi;for(let i=0;i<n;i++){const p=spot(q,sd);if(q.pass)p.on=3;G.per.push({...p,q:q.gi})}}
 /* Züge auf den Zweiggleisen der Verzweigungen: einer fährt über die Brücke oder durch den Trog bis zum Haltsignal, einer fährt davon */
-function branch(dt){for(const j of W.jn){const m=(j.s0+j.s1)/2,d=Math.abs(m-G.s);if(d<620&&!j.on){j.on=1;const nAway=j.sg>0,q=(t,away)=>{if(j.v==='x'&&(t==='F'))return;G.jt.push({j,t,away,w:away?86+LEN:j.JL+50+Math.random()*30,v:away?0:12,go:away?170+Math.random()*130:560})};if(Math.random()<.85)q('F',!nAway);if(Math.random()<.6)q('N',nAway)}else if(d>900&&j.on){j.on=0;G.jt=G.jt.filter(t=>t.j!==j)}}
+function branch(dt){for(const j of W.jn){const m=(j.s0+j.s1)/2,d=Math.abs(m-G.s);if(d<620&&!j.on){j.on=1;const nAway=j.sg>0,q=(t,away)=>{if(LEV(j)&&t==='F')return;G.jt.push({j,t,away,w:away?86+LEN:j.JL+50+Math.random()*30,v:away?0:12,go:away?170+Math.random()*130:560})};if(Math.random()<.85)q('F',!nAway);if(Math.random()<.6)q('N',nAway)}else if(d>900&&j.on){j.on=0;G.jt=G.jt.filter(t=>t.j!==j)}}
   for(const t of G.jt){const e=t.j.dU>0?t.j.s0:t.j.s1;if(Math.abs(e-G.s)<t.go+t.j.JL)t.st=1;if(!t.st)continue;const D=t.w-84,vt=t.away?13:Math.min(12,Math.sqrt(1.3*Math.max(0,D)));t.v=t.away?Math.min(vt,t.v+.8*dt):vt;t.w+=(t.away?1:-1)*t.v*dt}G.jt=G.jt.filter(t=>t.w<t.j.JL+200)}
 /* Kreuzungen: ein Zug der anderen Linie quert vor uns, wenn er planmäßig dran ist. Wer pünktlich fährt, hat freie Fahrt, wer zu früh oder zu spät kommt, wartet unter Umständen */
 const oppX=o=>{const c=o.c;if(!c)return null;const j=c.j;return s=>{const w=jw(j,s);return w<=0?opp(s):jx(j,jF(j,w))}},oppLim=o=>{const c=o.c;return c?s=>jw(c.j,s)<c.j.JL+50:null};
-const brk=()=>G.v>1?G.v*G.v/.9+50:0,taken=c=>G.s+brk()>c.p&&G.s-LEN<c.c;
+const brk=()=>G.v>1?G.v*G.v/.9+50:0,taken=c=>!c.free&&G.s+brk()>c.p&&G.s-LEN<c.c;
 function cross(){for(const c of W.cr){const j=c.j,t=G.t,past=G.s-LEN>=c.c;let o=c.tr;
-    if(!o){if(past||c.p-G.s>1500)continue;const n=[-52,22,112,202].map(d=>c.t+(c.o?d+(d<0?10:3):d)).find(x=>x>t-(x<c.t?2:35)&&x>(c.last??-1e9));if(n===undefined||n-t>150)continue;
+    if(!o){if(past||c.p-G.s>1500)continue;const n=[-52,22,112,202].map(d=>c.t+(c.o?d+(d<0?10:3):d)).find(x=>x>t-(x<c.t?2:35)&&x>(c.last??-1e9));if(!c.free&&(n===undefined||n-t>150)||c.free&&c.done)continue;
       const lo=c.o?c.h:c.q.os,F=G.opp.filter(z=>!z.hid&&!z.c&&z.s>=lo&&z.s<lo+700&&Math.abs(z.s-G.s)>(c.o?380:600)).sort((a,b)=>a.s-b.s)[0];
       if(F)o=F;else if((c.o||lo-G.s>600)&&lo<W.N-400&&!G.opp.some(z=>!z.hid&&z.s>lo-LEN-30&&z.s<lo+LEN+60)){o={x:1,s:lo,v:0,a:0,w:c.o?0:20,at:c.o?null:c.q,tg:null,hid:0};G.opp.push(o)}else continue;
       o.c=c;o.go=0;o.L=j.o[0];c.tr=o;c.n=n}
     const front=o.s,tail=o.s+LEN,ready=o.s<c.h+1&&o.v<.1&&(c.o||c.h!==c.q.os||o.at&&o.w<=2);
-    if(!o.go){if(!past&&c.n<t-(c.n<c.t?4:45)){const m=[22,112,202].map(d=>c.t+d).find(x=>x>t);c.n=m??1e9}
-      const ld=G.ldoor,occ=!past&&ready&&[0,6,12,18,24,30,36,42].some(d=>{const l=lead(t+d);return l>c.p-20&&l-LEN<c.c+20}),fr0=c.o?!G.opp.some(z=>z!==o&&!z.hid&&z.s<o.s&&z.s>c.q.os-LEN-60):!G.opp.some(z=>z!==o&&!z.hid&&z.s<o.s&&z.s+LEN>j.s0-20);
-      G.ldoor=ld;if(ready&&!occ&&fr0&&!taken(c)&&(past||t>=c.n)){o.go=1;c.lock=1;c.last=t}}
+    if(!o.go){if(c.free)c.n=(c.j.s0+c.j.s1)/2-G.s<(c.o?430:470)?0:1e9;else if(!past&&c.n<t-(c.n<c.t?4:45)){const m=[22,112,202].map(d=>c.t+d).find(x=>x>t);c.n=m??1e9}
+      const ld=G.ldoor,occ=!c.free&&!past&&ready&&[0,6,12,18,24,30,36,42].some(d=>{const l=lead(t+d);return l>c.p-20&&l-LEN<c.c+20}),fr0=c.o?!G.opp.some(z=>z!==o&&!z.hid&&z.s<o.s&&z.s>c.q.os-LEN-60):!G.opp.some(z=>z!==o&&!z.hid&&z.s<o.s&&z.s+LEN>j.s0-20);
+      G.ldoor=ld;if(ready&&!occ&&fr0&&!taken(c)&&(past||t>=c.n)){o.go=1;c.done=1;c.lock=c.free?0:1;c.last=t}}
     else{if(c.lock&&(c.o?tail<j.s0+45:tail<j.s1-120))c.lock=0;if(c.lock&&!c.said&&G.sig?.x?.includes(c)&&c.p-G.s<420){c.said=1;say(`Signal zeigt Halt: Ein Zug der ${j.o[0].id} kreuzt vor dir.`,'',7)}}
     if(o.go&&!c.lock&&(c.o?tail<j.s0:front<j.s1-j.JL-LEN-50)){c.tr=null;c.said=0;o.c=null;o.go=0;if(!c.o){if(o.x)G.opp.splice(G.opp.indexOf(o),1);else putOpp(o,Math.max(...G.opp.filter(z=>z!==o).map(z=>z.s),G.s+1100)+900)}}}}
 const busy=()=>G.door<1||G.exT<1.5||G.per.some(p=>p.q===W.ha[G.idx]?.gi&&(p.on===1||p.on===2&&(p.w>0||Math.abs(p.x)<2.5)));
@@ -110,12 +110,12 @@ function dialog(h){$('dlg').firstElementChild.innerHTML=h;$('dlg').hidden=false}
 /* ───── Bild je Zeitpunkt ───── */
 const RED=[1,.12,.08],YEL=[1,.72,.08],GRN=[.1,1,.45];
 function objs(own){return()=>{const J=[0,1,0];if(G){drawTrain(G.s,0,1,own===0,G.door,G.side);if(G.lead-LEN>G.s&&G.lead-G.s<1200&&G.lead<W.N-195)drawTrain(G.lead,0,1,false,G.ldoor?1:0,W.st[G.ldoor-1]?.k==='m'?-1:1);
-    const dim=[.62,.62,.64,1];if(G.s<700){drawTrain(178,sideR,1,false,0,0,dim,zero,null,'leer');drawTrain(64,sideL,-1,false,0,0,dim,zero,null,'leer')}if(G.s>W.N-1000){drawTrain(W.N-37,sideR,1,false,0,0,dim,zero,null,'leer');drawTrain(W.N-150,sideL,-1,false,0,0,dim,zero,null,'leer')}for(const o of G.opp)if(!o.hid&&Math.abs(o.s-G.s)<900)drawTrain(o.s,oppX(o)||opp,-1,false,o.at&&o.w>2.5&&o.w<20.5?1:0,W.st.find(q=>Math.abs(o.s-q.os)<8)?.k==='m'?-1:1,undefined,zero,oppLim(o),o.L||null);
+    const dim=[.62,.62,.64,1];if(G.s<700){drawTrain(178,sideR,1,false,0,0,dim,zero,null,'leer');drawTrain(64,sideL,-1,false,0,0,dim,zero,null,'leer')}if(G.s>W.N-1000){drawTrain(W.N-37,sideR,1,false,0,0,dim,zero,null,'leer');drawTrain(W.N-150,sideL,-1,false,0,0,dim,zero,null,'leer')}for(const o of G.opp)if(!o.hid&&Math.abs(o.s-G.s)<900)drawTrain(o.s,oppX(o)||opp,-1,false,o.at&&o.w>2.5&&o.w<20.5?1:0,W.st.find(q=>Math.abs(o.s-q.os)<8)?.k==='m'?-1:1,undefined,base,oppLim(o),o.L||null);
     drawFolk(G.per,G.s);
-    for(const t of G.jt){const j=t.j,o=s=>jx(j,(t.t==='N'?jN:jF)(j,jw(j,s))),h=t.t==='F'?s=>jY(j,jw(j,s)):zero;drawTrain(js(j,t.w),o,(t.away?1:-1)*j.dU,false,0,0,[.92,.92,.95,1],h,s=>{const w=jw(j,s);return w>66&&w<j.JL+50},j.o[0])}}
+    for(const t of G.jt){const j=t.j,o=s=>jx(j,(t.t==='N'?jN:jF)(j,jw(j,s))),h=t.t==='F'?s=>jY(j,jw(j,s)):base;drawTrain(js(j,t.w),o,(t.away?1:-1)*j.dU,false,0,0,[.92,.92,.95,1],h,s=>{const w=jw(j,s);return w>66&&w<j.JL+50},j.o[0])}}
   for(const g of W.sg){if(Math.abs(g.s-(G?G.s:0))>950)continue;const f=fr(g.s-.0),O=W.T[g.s]===2,X=O?2.35:1.86;[[2.88,RED,g.r],[2.57,YEL,g.y],[2.26,GRN,!g.r&&!g.y]].forEach(([y,c,on])=>{model([f.c,0,f.n],J,[-f.n,0,f.c],pt(f,X,y),.115);draw(M.dot,1,0,on?[...c,1]:[c[0]*.09,c[1]*.09,c[2]*.09,1])})}}}
 function lights(){glows=[];if(!G)return;for(const g of W.sg){const d=g.s-G.s;if(d<-5||d>950)continue;const X=W.T[g.s]===2?2.35:1.86;glows.push([P(g.s-.1,X,g.r?2.88:g.y?2.57:2.26),.5,(g.r?RED:g.y?YEL:GRN).map(v=>v*.7)])}
-  for(const o of G.opp)if(!o.hid&&o.s>G.s-5&&o.s-G.s<900&&(!o.c||oppLim(o)(o.s)))for(const x of[-.93,.93])glows.push([P(o.s-.3,(oppX(o)||opp)(o.s)+x,1.05),1.1,[1,.95,.8]]);for(const t of G.jt){if(t.away)continue;const j=t.j,w=t.w-.4;if(w>66&&w<j.JL+40){const s=js(j,w),z=(t.t==='N'?jN:jF)(j,w),y=t.t==='F'?jY(j,w):0;if(Math.abs(s-G.s)<500)for(const x of[-.85,.85])glows.push([P(s,jx(j,z)+x,y+1.08),.8,[1,.95,.8]])}}if(G.lead-LEN>G.s&&G.lead<W.N-195)for(const x of[-.93,.93])glows.push([P(G.lead-LEN-.3,x,1.05),.45,[.8,.06,.04]])}
+  for(const o of G.opp)if(!o.hid&&o.s>G.s-5&&o.s-G.s<900&&(!o.c||oppLim(o)(o.s)))for(const x of[-.93,.93])glows.push([P(o.s-.3,(oppX(o)||opp)(o.s)+x,base(o.s)+1.05),1.1,[1,.95,.8]]);for(const t of G.jt){if(t.away)continue;const j=t.j,w=t.w-.4;if(w>66&&w<j.JL+40){const s=js(j,w),z=(t.t==='N'?jN:jF)(j,w),y=t.t==='F'?jY(j,w):base(s);if(Math.abs(s-G.s)<500)for(const x of[-.85,.85])glows.push([P(s,jx(j,z)+x,y+1.08),.8,[1,.95,.8]])}}if(G.lead-LEN>G.s&&G.lead<W.N-195)for(const x of[-.93,.93])glows.push([P(G.lead-LEN-.3,x,1.05),.45,[.8,.06,.04]])}
 let shake=0;
 function frame3(){const w=cv.width,h=cv.height;frameBegin(w,h,opt.gr?0:1);lights();
   if(!G)return;

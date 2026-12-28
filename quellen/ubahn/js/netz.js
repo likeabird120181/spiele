@@ -111,7 +111,9 @@ const farEnd=(e,s,x)=>e.A===s&&e.ea===x?[e.B,e.eb]:[e.A,e.ea],other=x=>x==='a'?'
 for(const s in BHF){const dir=(e,x)=>{const p=e.A===s&&e.ea===x?e.pl:[...e.pl].reverse(),a=p[1][0]-p[0][0],b=p[1][1]-p[0][1],l=Math.hypot(a,b)||1;return[a/l,b/l]},mean=x=>(ENDS[s+x]||[]).map(e=>dir(e,x)).reduce((a,b)=>[a[0]+b[0],a[1]+b[1]],[0,0]);
   for(const x of['a','b']){const E=ENDS[s+x];if(!E||E.length<2)continue;const o=mean(other(x)),m=mean(x),h=ENDS[s+other(x)]?[m[0]-o[0],m[1]-o[1]]:m,an=e=>{const d=dir(e,x);return Math.atan2(h[0]*d[1]-h[1]*d[0],h[0]*d[0]+h[1]*d[1])};E.sort((a,b)=>an(a)-an(b))}}
 /* Bauform der Verzweigungen: o Überwerfung (Brücke), u Unterwerfung (Trog), x niveaugleiche Kreuzung */
-const JV={'Hauptbahnhofa':'ox','Hauptbahnhofb':'uo','Gartenstadta':'x','Gartenstadtb':'o','Messegeländeb':'x','Universitäta':'o','Universitätb':'x','Klinikuma':'u','Klinikumb':'o','Technikparkb':'x','Südringa':'o','Südringb':'x','Alter Hafena':'x','Gerberviertela':'u','Gerberviertelb':'o','Güterbahnhofa':'x'},JLEN={o:350,u:240,x:180};
+const JV={'Hauptbahnhofa':'ox','Hauptbahnhofb':'uo','Gartenstadta':'x','Gartenstadtb':'o','Messegeländeb':'x','Universitäta':'o','Universitätb':'x','Klinikuma':'u','Klinikumb':'o','Technikparkb':'x','Südringa':'o','Südringb':'x','Alter Hafena':'x','Gerberviertela':'u','Gerberviertelb':'o','Güterbahnhofa':'x'},JLEN={o:350,u:240,x:180,b:486,t:486};
+// b und t: unser Gleis selbst fährt über die Brücke oder durch die Unterführung, das Zweiggleis quert auf der alten Höhe
+const OWN=j=>j.v==='b'||j.v==='t',LEV=j=>j.v==='x'||OWN(j);
 function splits(s,x,e){const E=ENDS[s+x]||[],m=E.indexOf(e),v=JV[s+x]||'o',ids=a=>a.map(q=>q.L);if(E.length<2)return[];
   if(E.length===2)return[{sg:m?-1:1,v:v[0],o:ids([E[1-m]]),me:[e.L]}];
   return m===2?[{sg:-1,v:v[0],o:ids([E[0],E[1]]),me:[e.L]}]:[{sg:1,v:v[0],o:ids([E[2]]),me:ids([E[0],E[1]])},{sg:m?-1:1,v:v[1],o:ids([E[1-m]]),me:[e.L]}]}
@@ -132,7 +134,7 @@ function blur(a,w){const n=a.length,p=new Float64Array(n+1),o=new Float64Array(n
 const TT={R:0,T:1,O:2,V:2,H:2,S:3,Y:4,J:5,B:6,F:7,U:8},twin=t=>t===1||t===8;
 function world(R){
   const els=[],st=[],jn=[],ed=[];let s=0;const add=(l,r,g,t,v,x)=>{const e={s,l,r,g,t,v,...x};els.push(e);s+=l;return e};
-  const jadd=(J,dU,at0,v)=>{const l=JLEN[J.v],e=add(l,0,0,'J',Math.min(v,60));jn.push({...J,dU,s0:e.s,s1:e.s+l,JL:l,at:at0})};
+  const jadd=(J0,dU,at0,v)=>{const J=dU*J0.sg>0&&J0.v!=='x'?{...J0,v:J0.v==='o'?'b':'t'}:J0,l=JLEN[J.v],s0=s,V=Math.min(v,60);if(OWN(J)){const g=J.v==='b'?38:-38,q=[[80,0],[150,g],[70,0],[150,-g],[36,0]];for(const[d,h]of dU>0?q:q.reverse().map(e=>[e[0],-e[1]]))add(d,0,h,'J',V)}else add(l,0,0,'J',V);jn.push({...J,dU,s0,s1:s0+l,JL:l,at:at0})};
   add(YARD,0,0,'Y',25);add(90,-220,20,'R',40);add(90,220,20,'R',40);add(70,0,0,'R',40);
   R.p.forEach((n,i)=>{const q=BHF[n],nx=R.p[i+1],E=nx&&between(n,nx),pv=i&&between(R.p[i-1],n),v=(E||pv).L.v;st.push({n,k:q.k,c:q.c,q,es:s,p0:s+15,p1:s+145,os:s+17,stop:s+143,gi:i,pass:i>0&&!!nx&&(R.x||[]).includes(i)});add(SL,0,0,'S',v);
     if(!E)return;const fw=E.A===n&&E.ea===exitEnd(n,nx),x0=fw?E.ea:E.eb,x1=fw?E.eb:E.ea,a=splits(n,x0,E),b=splits(nx,x1,E).reverse(),s0=s;
@@ -151,15 +153,17 @@ function world(R){
   const W={R,L:{id:R.id,c:R.c,nm:R.nm},N,ys:170,ye:N-36,els,st,ha:st.filter(q=>!q.pass),jn,ed,K:blur(k,50),V,T,OF:blur(of,60),GH:blur(g2,130),col:co,hb};
   const G=blur(g,70),X=W.X=new Float64Array(N+1),Y=W.Y=new Float64Array(N+1),Z=W.Z=new Float64Array(N+1),H=W.H=new Float64Array(N+1);W.G=G;
   for(let i=1;i<=N;i++){H[i]=H[i-1]+W.K[i-1];const h=(H[i]+H[i-1])/2;X[i]=X[i-1]+Math.sin(h);Z[i]=Z[i-1]-Math.cos(h);Y[i]=Y[i-1]+G[i-1]}
+  // B: Höhe der übrigen Gleise über unserem, wo wir selbst auf der Brücke oder im Trog fahren
+  const B=W.B=new Float32Array(N+1);for(const j of jn)if(OWN(j))for(let i=j.s0;i<=j.s1;i++)B[i]=Y[j.s0]-Y[i];
   // Signale: Einfahrt, Ausfahrt, dazwischen Blocksignale, nie mitten in einer Verzweigung
   const ha=W.ha;ha.forEach((q,i)=>q.hi=i);
   const sg=[{s:185,t:'y'},{s:st[0].es-40,t:'e'},{s:N-30,t:'z'}],free=x=>{const j=jn.find(j=>x>j.s0-6&&x<j.s1+6);return j?(x-j.s0<j.s1-x?j.s0-8:j.s1+8):x};
   st.forEach((q,i)=>{if(i){const a=st[i-1].es+150,b=q.es-40,n=Math.floor((b-a)/520);let l=a;for(let m=1;m<n;m++){const x=free(Math.round((a+(b-a)*m/n)/5)*5);if(x-l>260&&b-x>260){sg.push({s:x,t:'b'});l=x}}sg.push({s:b,t:'e'})}sg.push(q.pass?{s:q.es+150,t:'b'}:{s:q.es+150,t:'a',i:q.hi})});
   // Kreuzungen, auf denen ein Zug vom Zweiggleis unser Gleis quert. p = deckendes Signal, h = Halteplatz des querenden Zuges, c = Ende des Gefahrraums
-  const cr=W.cr=jn.filter(j=>j.v==='x'&&j.dU*j.sg>0).map(j=>{const o=j.dU>0,q=o?st.filter(q=>q.es<j.s0).pop():st.find(q=>q.es>j.s0),hp=o?j.s0+j.JL+48:j.s1+12;
-    return{j,q,o,h:!o&&hp+LEN>q.es?q.os:hp,c:o?j.s0+122:j.s1-48,p:o?(q.pass?q.es-40:q.es+150):j.s0-10}});
-  for(const c of cr)if(!c.o){for(let i=sg.length-1;i>=0;i--)if(sg[i].t==='b'&&Math.abs(sg[i].s-c.p)<250)sg.splice(i,1);sg.push({s:c.p,t:'k'})}
-  W.sg=sg.sort((a,b)=>a.s-b.s);for(const g of W.sg){const l=cr.filter(c=>c.p===g.s);if(l.length)g.x=l}
+  const cr=W.cr=jn.filter(j=>LEV(j)&&j.dU*j.sg>0).map(j=>{const o=j.dU>0,q=o?st.filter(q=>q.es<j.s0).pop():st.find(q=>q.es>j.s0),hp=o?j.s0+j.JL+48:j.s1+12;
+    return{j,q,o,free:OWN(j),h:!o&&hp+LEN>q.es?q.os:hp,c:o?j.s0+122:j.s1-48,p:OWN(j)?j.s0:o?(q.pass?q.es-40:q.es+150):j.s0-10}});
+  for(const c of cr)if(!c.o&&!c.free){for(let i=sg.length-1;i>=0;i--)if(sg[i].t==='b'&&Math.abs(sg[i].s-c.p)<250)sg.splice(i,1);sg.push({s:c.p,t:'k'})}
+  W.sg=sg.sort((a,b)=>a.s-b.s);for(const g of W.sg){const l=cr.filter(c=>!c.free&&c.p===g.s);if(l.length)g.x=l}
   // Fahrplan aus idealer Fahrt
   const cap=new Float64Array(N+1);for(let i=0;i<=N;i++){let m=99;for(let j=Math.max(0,i-LEN);j<=i;j+=6)m=Math.min(m,V[j]);cap[i]=m/3.6}
   W.dep=[];W.arr=[];W.run=[];
@@ -172,6 +176,6 @@ function world(R){
    N zweigt neben uns ab, F muss auf die andere Seite: über die Brücke, durch den Trog oder niveaugleich */
 const jw=(j,s)=>j.dU>0?s-j.s0:j.s1-s,js=(j,w)=>j.dU>0?j.s0+w:j.s1-w,jx=(j,Z)=>j.dU*j.sg*Z-2.1;
 const jbend=(j,w)=>w>j.JL?.0024*(w-j.JL)**2:0;
-const jN=(j,w)=>j.v==='x'?2.1+4.6*S01(15,80,w)+4.2*S01(75,170,w)+jbend(j,w):2.1+4.7*S01(10,75,w)+2.2*S01(j.JL-130,j.JL-5,w)+jbend(j,w);
-const jF=(j,w)=>j.v==='x'?-2.1+8.7*S01(20,150,w)+jbend(j,w):-2.1-4.7*S01(10,75,w)+(j.v==='o'?14.4*S01(195,325,w)+jbend(j,w):-jbend(j,w));
+const jN=(j,w)=>OWN(j)?2.1+4.7*S01(6,60,w)+4.1*S01(170,290,w)+jbend(j,w):j.v==='x'?2.1+4.6*S01(15,80,w)+4.2*S01(75,170,w)+jbend(j,w):2.1+4.7*S01(10,75,w)+2.2*S01(j.JL-130,j.JL-5,w)+jbend(j,w);
+const jF=(j,w)=>OWN(j)?-2.1+8.7*S01(195,335,w)+jbend(j,w):j.v==='x'?-2.1+8.7*S01(20,150,w)+jbend(j,w):-2.1-4.7*S01(10,75,w)+(j.v==='o'?14.4*S01(195,325,w)+jbend(j,w):-jbend(j,w));
 const jY=(j,w)=>j.v==='o'?5.7*S01(60,222,w):j.v==='u'?-5.7*S01(58,236,w):0;

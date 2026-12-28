@@ -2,7 +2,9 @@
 /* ───── Strecke in 50-m-Stücken bauen ───── */
 let W=null,chunks=new Map(),wet=0;
 const at=(A,s)=>{s=clamp(s,0,W.N-1e-6);const i=s|0,f=s-i;return A[i]+(A[i+1]-A[i])*f};
-const fr=s=>{const h=at(W.H,s);return{x:at(W.X,s),y:at(W.Y,s),z:at(W.Z,s),c:Math.cos(h),n:Math.sin(h),k:clamp(at(W.K,s)*20,-.1,.1)}};
+let YB=0; // 1: Höhen gelten für die übrigen Gleise statt für unseres
+const base=s=>at(W.B,s);
+const fr=s=>{const h=at(W.H,s);return{x:at(W.X,s),y:at(W.Y,s)+(YB?at(W.B,s):0),z:at(W.Z,s),c:Math.cos(h),n:Math.sin(h),k:clamp(at(W.K,s)*20,-.1,.1)}};
 const pt=(f,x,y)=>[f.x+f.c*x,f.y+y,f.z+f.n*x];
 const P=(s,x,y)=>pt(fr(s),x,y);
 function sweep(pr,a,b,step,us=4,vs=4,Lf=null,cant=null){let f0=fr(a),p0=typeof pr==='function'?pr(a):pr;const base=Math.floor(a/us)*us;
@@ -171,38 +173,46 @@ function fittings(s,e,x,Lf,ci){lay(TX.w,.2,0);for(const[y,h,c]of[[1.35,.06,[34,3
 const TL=(x,y)=>(u,E=[255,244,214])=>{lay(TX.w,1,0,1);col(E);box(u,1.3,x-.06,x+.06,y,y+.14);lay(TX.w,.5,0);col(70,74,76);box(u,1.5,x-.1,x+.1,y+.14,y+.2)};
 /* ───── Verzweigung mit Weichen und Überwerfungsbauwerk ───── */
 function wallHoles(s,z,y,ho,X){const zs=[...new Set([...z,...ho.flatMap(h=>[h[0],h[1]])])].filter(v=>v>=z[0]&&v<=z[1]).sort((a,b)=>a-b),ys=[...new Set([...y,...ho.flatMap(h=>[h[2],h[3]])])].filter(v=>v>=y[0]&&v<=y[1]).sort((a,b)=>a-b),F=fr(s);for(let i=0;i<zs.length-1;i++)for(let j=0;j<ys.length-1;j++){const m=(zs[i]+zs[i+1])/2,n=(ys[j]+ys[j+1])/2;if(ho.some(h=>m>h[0]&&m<h[1]&&n>h[2]&&n<h[3]))continue;quad(pt(F,X(zs[i]),ys[j+1]),pt(F,X(zs[i+1]),ys[j+1]),pt(F,X(zs[i+1]),ys[j]),pt(F,X(zs[i]),ys[j]),zs[i]/4,-ys[j+1]/4,zs[i+1]/4,-ys[j]/4)}}
-const jzl=(j,w)=>j.v==='x'?-4.3:-(4.3+4.7*S01(6,66,w)),jzr=(j,w)=>j.v==='x'?4.3+4.6*S01(6,72,w)+4.2*S01(66,160,w):4.3+4.7*S01(4,64,w)+2.2*S01(j.JL-140,j.JL-12,w);
-const jyc=(j,w)=>j.v==='o'?4.5+6.1*S01(24,170,w):4.5+1.3*S01(4,60,w);
-function junction(j,a,b){const X=Z=>jx(j,Z),w=s=>jw(j,s),L=.4,Lf=s=>.3+.16*Math.cos(s/10*6.2832),big=j.v==='o',cw=[206,204,196];
+const jzl=(j,w)=>LEV(j)?-4.3:-(4.3+4.7*S01(6,66,w)),jzr=(j,w)=>OWN(j)?4.3+4.6*S01(0,52,w)+4.2*S01(160,280,w):j.v==='x'?4.3+4.6*S01(6,72,w)+4.2*S01(66,160,w):4.3+4.7*S01(4,64,w)+2.2*S01(j.JL-140,j.JL-12,w);
+const jyc=(j,w)=>j.v==='b'?4.5+6.1*S01(30,180,w)*(1-S01(350,486,w)):j.v==='o'?4.5+6.1*S01(24,170,w):4.5+1.3*S01(4,60,w);
+// ruft f für jeden Abschnitt von a bis b auf, in dem ok gilt (auf 0,5 m genau)
+function spans(a,b,ok,f){let e=null;for(let s=a;s<=b+1e-6;s+=.5){const k=ok(s);if(k&&e===null)e=s;if(e!==null&&(!k||s>=b-1e-6)){const z=k?b:s-.5;if(z>e)f(e,z);e=null}}}
+function junction(j,a,b){const X=Z=>jx(j,Z),w=s=>jw(j,s),L=.4,Lf=s=>.3+.16*Math.cos(s/10*6.2832),big=j.v==='o'||j.v==='b',own=OWN(j),hO=s=>-base(s),cw=[206,204,196];
   const nX=s=>X(jN(j,w(s))),fX=s=>X(jF(j,w(s))),fY=s=>jY(j,w(s)),zl=s=>jzl(j,w(s)),zr=s=>jzr(j,w(s)),yc=s=>jyc(j,w(s)),fb=s=>j.v==='u'?fY(s)-.4:-.4;
   const rise=s=>(yc(s)-4.5)*.2;
   lay(TX.con,L,0);col(cw);for(const[z,g]of[[zl,fb],[zr,()=>-.4]])sweep(s=>[[X(z(s)),g(s),.55],[X(z(s)),g(s)+1,1],[X(z(s)),yc(s),.8]],a,b,5,5,4.9,Lf);
   col(178,176,170);sweep(s=>{const p=[],l=zl(s),r=zr(s),y=yc(s),n=big?8:2;for(let i=0;i<=n;i++)p.push([X(mix(l,r,i/n)),y+rise(s)*Math.sin(i/n*Math.PI),i%n?1:.7]);return p},a,b,5,5,5,Lf);
   lay(TX.con,L*.9,0);col(104,100,95);
   if(j.v==='u'){sweep(s=>[[X(-4.55),-.38,.7],[X(zr(s)),-.38,.7]],a,b,5,4,4,Lf);sweep(s=>[[X(zl(s)),fY(s)-.4,.6],[X(-4.55),fY(s)-.4,.6]],a,b,5,4,4,Lf);col(cw);sweep(s=>w(s)>60?[[X(-4.55),fY(s)-.4,.5],[X(-4.55),.55]]:[[X(-4.55),-.4],[X(-4.55),-.39]],a,b,5,5,5,Lf);lay(TX.w,L*1.4,0);col(230,186,50);sweep(s=>{const y=w(s)>60?1:-.39;return[[X(-4.55)-.03,y],[X(-4.55)-.03,y+.07],[X(-4.55)+.03,y+.07]]},a,b,5,4,4,Lf);for(let s=Math.ceil(a/2.5)*2.5;s<b;s+=2.5)if(w(s)>62)box(s,.05,X(-4.55)-.02,X(-4.55)+.02,.55,1.04)}
+  else if(j.v==='t'){const cv=s=>Math.abs(w(s)-265)<=46,op=s=>hO(s)<-.12;for(const[p,q]of[[zl,()=>-.1],[()=>4.2,zr]])sweep(s=>[[X(p(s)),-.38,.7],[X(q(s)),-.38,.7]],a,b,5,4,4,Lf);
+    spans(a,b,s=>!op(s),(e,f)=>sweep([[-2.2,-.38],[2.1,-.38]],e,f,5,4,4,Lf));
+    spans(a,b,op,(e,f)=>{lay(TX.con,L*.6,0);col(120,116,110);sweep(s=>[[-2,hO(s)-.38,.6],[2,hO(s)-.38,.6]],e,f,5,4,4,Lf);lay(TX.con,L,0);col(cw);for(const g of[-1,1])sweep(s=>[[g*2,hO(s)-.4,.6],[g*2,Math.min(hO(s)+1,-.4)],[g*2,-.36,1.1]],e,f,5,5,5,Lf);lay(TX.w,L*1.2,0);col(HX(W.L.c));for(const g of[-1,1])spans(e,f,s=>hO(s)<-3.2,(m,n)=>sweep(s=>[[g*1.98,hO(s)+2.45],[g*1.98,hO(s)+2.6]],m,n,5,4,4,Lf))});
+    spans(a,b,s=>op(s)&&!cv(s),(e,f)=>{lay(TX.con,L*1.1,0);col(196,192,182);for(const g of[-1,1])sweep([[g*2,-.4],[g*2,.35],[g*2.2,.35],[g*2.2,-.4]],e,f,5,5,5,Lf);lay(TX.w,L*1.4,0);col(232,190,56);for(const g of[-1,1])sweep([[g*2.08,.95],[g*2.08,1.03]],e,f,5,4,4,Lf);for(let s=Math.ceil(e/2.5)*2.5;s<f;s+=2.5)for(const g of[-1,1])box(s,.05,g*2.08-.025,g*2.08+.025,.35,.98)});
+    spans(a,b,cv,(e,f)=>{lay(TX.con,L*.9,0);col(104,100,95);sweep([[-2.2,-.38],[2.2,-.38]],e,f,5,4,4,Lf);col(170,166,158);sweep([[-2,-.74,.7],[0,-.74],[2,-.74,.7]],e,f,5,5,5,Lf);for(let s=Math.ceil(e/5)*5;s<f;s+=5){lay(TX.w,1,0,1);col(255,240,206);const h=hO(s)+3.1;for(const g of[-1,1])box(s,.9,g*1.94-.04,g*1.94+.04,h,h+.14)}});
+    for(const W0 of[219,311]){const s=js(j,W0);if(s>=a+.3&&s<b-.3){lay(TX.con,L*1.3,0);col(214,210,200);box(s,.5,-2.2,2.2,-.78,.35);lay(TX.w,L*1.4,0);col(232,190,56);box(s,.06,-2.1,2.1,.95,1.03);for(const x of[-1.4,0,1.4])box(s,.05,x-.025,x+.025,.35,.98);lay(TX.atl,L*1.4,0,.15);col(255,255,255);for(let k=-3;k<=3;k++)sign(s-.27,k*.56,-.5,.56,.5,'warn')}}}
   else sweep(s=>[[X(zl(s)),-.38,.7],[X(0),-.38],[X(zr(s)),-.38,.7]],a,b,5,4,4,Lf);
   lay(TX.w,L*1.25,0);for(const[z,g,c]of[[zr,-1,HX(j.o[0].c)],[zl,1,HX(W.L.c)]]){col(c);sweep(s=>[[X(z(s)+g*.02),2.45],[X(z(s)+g*.02),2.72]],a,b,5,4,4,Lf)}
   // Gleise und Weichen
-  lay(TX.w,L,0);track(a,b,zero,true,Lf);track(a,b,opp,true,Lf);track(a,b,nX,true,Lf,1,.015);
-  if(!big)track(a,b,fX,true,Lf,1,.02,fY);
-  else{const D=s=>fY(s)>.12;track(a,b,fX,true,Lf,1,.02,fY);lay(TX.con,L*1.1,0);col(196,192,182);
+  lay(TX.w,L,0);track(a,b,zero,true,Lf,0,0,own?hO:zero);track(a,b,opp,true,Lf);track(a,b,nX,true,Lf,1,.015);track(a,b,fX,true,Lf,1,.02,fY);
+  if(big)spans(a,b,s=>(own?hO(s):fY(s))>.12,(a,b)=>{const D=()=>true,fY=own?hO:s=>jY(j,w(s)),fX=own?zero:s=>X(jF(j,w(s)));lay(TX.con,L*1.1,0);col(196,192,182);
     sweep(s=>{const y=fY(s),x=fX(s),bt=y<4.6?-.4:y-1.15;return D(s)?[[x-2,bt,.5],[x-2,y-.3],[x-2,y+.45],[x-1.75,y+.45],[x-1.75,y-.35]]:[[x-1.7,-.38],[x-1.7,-.38],[x-1.7,-.38],[x-1.7,-.38],[x-1.7,-.38]]},a,b,5,5,5,Lf);sweep(s=>{const y=fY(s),x=fX(s),bt=y<4.6?-.4:y-1.15;return D(s)?[[x+2,bt,.5],[x+2,y-.3],[x+2,y+.45],[x+1.75,y+.45],[x+1.75,y-.35]]:[[x+1.7,-.38],[x+1.7,-.38],[x+1.7,-.38],[x+1.7,-.38],[x+1.7,-.38]]},a,b,5,5,5,Lf);
     lay(TX.con,L*.55,0);col(168,164,156);sweep(s=>{const y=fY(s),x=fX(s);return y>=4.6?[[x-2,y-1.15],[x+2,y-1.15]]:[[x-1.7,-.38],[x+1.7,-.38]]},a,b,5,5,5,Lf);sweep(s=>{const y=fY(s),x=fX(s);return D(s)?[[x-1.75,y-.36],[x+1.75,y-.36]]:[[x-1.7,-.38],[x+1.7,-.38]]},a,b,5,5,5,Lf);
     // Geländer, Portalrahmen und Querträger unter der Brücke
-    lay(TX.w,L*1.3,0);col(232,190,56);for(const d of[-1.88,1.88])sweep(s=>D(s)&&fY(s)>1?[[fX(s)+d,fY(s)+1.05],[fX(s)+d,fY(s)+1.12]]:[[fX(s)+d,fY(s)+.4],[fX(s)+d,fY(s)+.41]],a,b,5,4,4,Lf);for(let s=Math.ceil(a/2.5)*2.5;s<b;s+=2.5)if(fY(s)>1)for(const d of[-1.88,1.88])box(s,.05,fX(s)+d-.025,fX(s)+d+.025,fY(s)+.45,fY(s)+1.1);
-    for(let s=Math.ceil(a/20)*20;s<b;s+=20){const W0=w(s);if(W0>186&&W0<j.JL-6&&s+.6<b){const zc=jF(j,W0);lay(TX.con,L*1.1,0);col(188,184,174);const l=Math.min(-4.75,zc-2.2),r=Math.max(4.75,zc+2.2),q=(z0,z1,y0,y1)=>box(s,1,Math.min(X(z0),X(z1)),Math.max(X(z0),X(z1)),y0,y1);q(l,r,3.95,4.56);q(l-.35,l+.35,-.4,4);q(4.45,5.05,-.4,4);if(r>5.2&&jN(j,W0)+1.7<r-.3)q(r-.6,r,-.4,4);lay(TX.atl,L,0,.1);col(255,255,255);for(const z of[-4.75,4.75])sign(s-.52*1,X(z),1,.55,.55,'warn')}}}
+    lay(TX.w,L*1.3,0);col(232,190,56);spans(a,b,s=>fY(s)>1,(e,f)=>{for(const d of[-1.88,1.88])sweep(s=>[[fX(s)+d,fY(s)+1.05],[fX(s)+d,fY(s)+1.12]],e,f,5,4,4,Lf)});for(let s=Math.ceil(a/2.5)*2.5;s<b;s+=2.5)if(fY(s)>1)for(const d of[-1.88,1.88])box(s,.05,fX(s)+d-.025,fX(s)+d+.025,fY(s)+.45,fY(s)+1.1);
+    if(own)for(let s=Math.ceil(a/20)*20;s<b;s+=20){if(fY(s)<5.35||s+.6>b||s-.6<a)continue;const m=(X(jF(j,w(s)))+nX(s))/2,t=fY(s)-1.15;lay(TX.con,L*1.1,0);col(188,184,174);box(s,1,X(zl(s)),Math.max(m+.3,2),t-.45,t);box(s,1,m-.3,m+.3,-.4,t-.4);lay(TX.atl,L,0,.1);col(255,255,255);sign(s-.52,m,1,.55,.55,'warn')}
+    else for(let s=Math.ceil(a/20)*20;s<b;s+=20){const W0=w(s);if(W0>186&&W0<j.JL-6&&s+.6<b){const zc=jF(j,W0);lay(TX.con,L*1.1,0);col(188,184,174);const l=Math.min(-4.75,zc-2.2),r=Math.max(4.75,zc+2.2),q=(z0,z1,y0,y1)=>box(s,1,Math.min(X(z0),X(z1)),Math.max(X(z0),X(z1)),y0,y1);q(l,r,3.95,4.56);q(l-.35,l+.35,-.4,4);q(4.45,5.05,-.4,4);if(r>5.2&&jN(j,W0)+1.7<r-.3)q(r-.6,r,-.4,4);lay(TX.atl,L,0,.1);col(255,255,255);for(const z of[-4.75,4.75])sign(s-.52*1,X(z),1,.55,.55,'warn')}}})
   // Rippen, Strahler, Leuchten
   for(let s=Math.ceil(a/10)*10;s<b;s+=10){const u=w(s),l=zl(s),r=zr(s),y=yc(s);if(s-.3<a||s+.8>b)continue;lay(TX.con,L*1.15,0);col(222,220,212);for(const[z,g,bt]of[[l,1,fb(s)],[r,-1,-.4]])box(s,.5,Math.min(X(z),X(z+g*.35)),Math.max(X(z),X(z+g*.35)),bt,y);if(big&&s%20===0){const n=8;for(let k=0;k<n;k++){const A=mix(l,r,k/n),B=mix(l,r,(k+1)/n),ya=y+rise(s)*Math.sin(k/n*Math.PI)-.3,yb=y+rise(s)*Math.sin((k+1)/n*Math.PI)-.3;quad(P(s-.25,X(A),ya),P(s+.25,X(A),ya),P(s+.25,X(B),yb),P(s-.25,X(B),yb));quad(P(s-.25,X(A),ya),P(s-.25,X(B),yb),P(s-.25,X(B),yb+.4),P(s-.25,X(A),ya+.4))}}
     if(s%20===0)for(const[z,g]of[[l,1],[r,-1]]){lay(TX.w,1,0,1);col(255,246,222);const X0=X(z+g*.4),yy=y>7?6.4:3.2;box(s+.5,.9,X0-.08,X0+.08,yy,yy+.22);if(big&&u>120){col(255,214,150);box(s+.5,.5,X(z+g*.4)-.1,X(z+g*.4)+.1,9,9.25)}}}
   // Weichenantriebe, Weichenlaternen, Merkpfähle
-  for(const[W1,x]of[[14,nX],[16,j.v==='x'?fX:fX]]){const s=js(j,W1);if(s>=a+1&&s<b-1){lay(TX.metal,L*1.3,0);col(214,170,60);box(s,.9,x(s)+1.05,x(s)+1.5,-.3,.02);lay(TX.w,L,0);col(170,172,170);box(s,.06,x(s)-.75,x(s)+1.1,-.13,-.07);lay(TX.w,1,0,1);col(140,190,255);box(s+.6,.1,x(s)+1.2,x(s)+1.34,.02,.2)}}
+  for(const[W1,x]of[[14,nX],[OWN(j)?200:16,fX]]){const s=js(j,W1);if(s>=a+1&&s<b-1){lay(TX.metal,L*1.3,0);col(214,170,60);box(s,.9,x(s)+1.05,x(s)+1.5,-.3,.02);lay(TX.w,L,0);col(170,172,170);box(s,.06,x(s)-.75,x(s)+1.1,-.13,-.07);lay(TX.w,1,0,1);col(140,190,255);box(s+.6,.1,x(s)+1.2,x(s)+1.34,.02,.2)}}
   // Richtungstafeln vor der Weiche
   if(j.dU>0){const s=js(j,3);if(s>=a&&s<b){const y=3.72,pa=(x,ids,ar)=>{const l=[...ids.map(q=>q.id==='*'?'*':q.id),ar],w0=l.length*.5;lay(TX.w,.6,0);col(16,34,70);box(s+.06,.08,x-w0/2-.05,x+w0/2+.05,y-.05,y+.55);l.forEach((k,i)=>{lay(TX.atl,1,0,.9);col(255,255,255);sign(s,x-w0/2+.25+i*.5,y,.5,.5,k)})};const me=j.me.map(q=>q.id),ot=j.o.map(q=>q.id),t=j.sg*1;pa(t>0?-1.1:.2,j.me,'↑');pa(t>0?.75:-1.65,j.o,j.sg>0?'→':'←')}}
   // Stirnwand mit Öffnungen
-  const E=js(j,j.JL);if(E===a||E===b){const n=jN(j,j.JL),f=jF(j,j.JL),y=jY(j,j.JL);lay(TX.con,L,0);col(196,194,186);const ho=[[-4.3,4.3,-.4,4.5]];if(j.v==='x')ho.push([4.5,13.1,-.4,4.5]);else ho.push([n-2.2,n+2.2,-.4,4.5],[f-2.2,f+2.2,y-.4,y+4.4]);wallHoles(E-j.dU*.02,[jzl(j,j.JL),jzr(j,j.JL)],[Math.min(-.4,y-.4),jyc(j,j.JL)+rise(E)+.1],ho,X);if(big){lay(TX.w,1,0,.7);col(255,220,150);const F=fr(E-j.dU*.05);for(const h of ho)for(const z of[h[0]+.1,h[1]-.1])quad(pt(F,X(z-.05),h[3]),pt(F,X(z+.05),h[3]),pt(F,X(z+.05),h[3]-1),pt(F,X(z-.05),h[3]-1))}}}
+  const E=js(j,j.JL);if(E===a||E===b){const n=jN(j,j.JL),f=jF(j,j.JL),y=jY(j,j.JL);lay(TX.con,L,0);col(196,194,186);const ho=[[-4.3,4.3,-.4,4.5]];if(LEV(j))ho.push([4.5,13.1,-.4,4.5]);else ho.push([n-2.2,n+2.2,-.4,4.5],[f-2.2,f+2.2,y-.4,y+4.4]);wallHoles(E-j.dU*.02,[jzl(j,j.JL),jzr(j,j.JL)],[Math.min(-.4,y-.4),jyc(j,j.JL)+rise(E)+.1],ho,X);if(big){lay(TX.w,1,0,.7);col(255,220,150);const F=fr(E-j.dU*.05);for(const h of ho)for(const z of[h[0]+.1,h[1]-.1])quad(pt(F,X(z-.05),h[3]),pt(F,X(z+.05),h[3]),pt(F,X(z+.05),h[3]-1),pt(F,X(z-.05),h[3]-1))}}}
 /* Die abzweigenden Tunnel laufen hinter der Stirnwand noch ein Stück weiter */
 function stubs(j,a0,b0){const p=j.dU>0?[j.s1,j.s1+55]:[j.s0-55,j.s0],a=Math.max(a0,p[0]),b=Math.min(b0,p[1]);if(b<=a)return;const X=Z=>jx(j,Z),w=s=>jw(j,s),nX=s=>X(jN(j,w(s))),fX=s=>X(jF(j,w(s))),fY=s=>jY(j,w(s)),Lf=lamp,H0=()=>0,bx=(l,r,y)=>{lay(TX.con,.2,0);col(200,196,188);sweep(s=>[[l(s),y(s)-.4,.6],[l(s),y(s)+4.4,.8],[r(s),y(s)+4.4,.8],[r(s),y(s)-.4,.6]],a,b,5,5,4.9,Lf);col(92,90,86);sweep(s=>[[l(s),y(s)-.38],[r(s),y(s)-.38]],a,b,5,4,4,Lf)};
-  if(j.v==='x')bx(s=>X(jF(j,w(s))-2.1),s=>X(jN(j,w(s))+2.3),H0);else{bx(s=>nX(s)-2.2,s=>nX(s)+2.2,H0);bx(s=>fX(s)-2.2,s=>fX(s)+2.2,fY)}
+  if(LEV(j))bx(s=>X(jF(j,w(s))-2.1),s=>X(jN(j,w(s))+2.3),H0);else{bx(s=>nX(s)-2.2,s=>nX(s)+2.2,H0);bx(s=>fX(s)-2.2,s=>fX(s)+2.2,fY)}
   track(a,b,nX,true,Lf,1);track(a,b,fX,true,Lf,1,.02,fY);for(let s=Math.ceil(a/20)*20;s<b-1;s+=20)if(s-1>a){TL(nX(s)-2.1,2.6)(s);TL(fX(s)+2.1,fY(s)+2.6)(s)}
   const E=j.dU>0?p[1]:p[0];if(E===a||E===b){lay(TX.w,0,0);col(4,5,6);const F=fr(E-j.dU*.05);for(const[x,y]of[[nX(E),0],[fX(E),fY(E)]])quad(pt(F,x-2.6,y+4.6),pt(F,x+2.6,y+4.6),pt(F,x+2.6,y-.6),pt(F,x-2.6,y-.6))}}
 
@@ -230,7 +240,7 @@ function build(ci){const a=ci*50,b=Math.min(W.N,a+50),f=fr(a),r=rng(ci*77+W.R.se
         lay(TX.con,.2,0);col(92,90,86);sweep(z=>[[o(z)+1.9,-.38],[o(z)-1.9,-.38]],s,e,5,4,4,Lf);track(s,e,o,true,Lf);lay(TX.con,.2,0);col(170,168,160);sweep(z=>[[o(z)+sg*1.75,-.38],[o(z)+sg*1.75,.3],[o(z)+sg*2.6,.3]],s,e,5,4,4,Lf);lay(TX.w,.2,0);col(226,184,50);sweep(z=>[[o(z)+sg*1.75,.305],[o(z)+sg*1.84,.305]],s,e,5,4,4,Lf);for(const[y,c]of[[1.2,[36,38,40]],[1.38,[70,46,34]],[1.55,[36,38,40]]]){col(c);sweep(z=>[[o(z)+sg*2.88,y],[o(z)+sg*2.78,y+.04],[o(z)+sg*2.88,y+.09]],s,e,5,4,4,Lf)}
         for(let x=Math.ceil(s/20)*20;x<e;x+=20)if(x-1>=s&&x+1<e)TL(o(x)-sg*2.56,2.75)(x,sea?[190,232,255]:undefined)}
       for(let x=Math.ceil(s/50)*50;x<e;x+=50)if(x+2<e){lay(TX.atl,.5,0,.85);col(255,255,255);sign(x+1,2.74,1.9,.4,.4,'exit',1);sign(x+1.42,2.74,1.9,.4,.4,(x/50|0)%2?'→':'←',1)}}
-    else if(t===5)junction(j0,s,e);
+    else if(t===5){YB=1;junction(j0,s,e);YB=0}
     else if(t===2)openRun(s,e,r,ci);
     else if(t===4)yard(s,e);
     else station(W.st[stAt(s)]||W.st[0],s,e);

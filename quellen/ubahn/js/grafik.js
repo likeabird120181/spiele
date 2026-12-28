@@ -7,7 +7,7 @@ const prog=(v,f)=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER
 const P1=prog(`in vec3 p;in vec2 t;in vec4 n;in vec4 c;in vec4 l;uniform mat4 M,VP;uniform vec2 lo;out vec3 w,N,C,I;out vec2 T;flat out float Y;
 void main(){vec4 q=M*vec4(p,1.);w=q.xyz;N=mat3(M)*n.xyz;C=c.rgb;I=vec3(l.x*2.*lo.x,l.y*lo.y,l.z);T=t;Y=floor(c.a*255.+.5);gl_Position=VP*q;}`,
 `in vec3 w,N,C,I;in vec2 T;flat in float Y;uniform sampler2DArray tx;uniform vec3 hp,hd,sun,suc,sky,haz;uniform float hi,nig,fk,hq,tm;uniform vec4 tint;out vec4 o;
-void main(){vec2 tc=T;bool wat=Y==21.;if(wat)tc+=vec2(sin(tm*.5+T.y*5.)*.05+tm*.012,cos(tm*.4+T.x*4.)*.05);vec4 x=texture(tx,vec3(tc,Y));vec3 b=x.rgb*C*tint.rgb;float d=length(w);vec3 v=w/max(d,.001),n=normalize(N);if(dot(n,w)>0.)n=-n;vec3 g=n;
+void main(){vec2 tc=T;bool wat=Y==21.;if(wat)tc+=vec2(sin(tm*.5+T.y*5.)*.05+tm*.012,cos(tm*.4+T.x*4.)*.05);vec4 x=texture(tx,vec3(tc,Y));vec3 b=x.rgb*C*tint.rgb;float d=length(w);vec3 v=w/max(d,.001),n=N/max(length(N),1e-4);if(dot(N,N)<1e-6)n=-v;if(dot(n,w)>0.)n=-n;vec3 g=n;
 // Glanz je Werkstoff und Relief aus der Texturhelligkeit
 float gs=Y==6.?.55:Y==16.?.75:Y==4.?.4:Y==17.?.5:Y==20.?.45:Y==5.?.25:Y==18.?.6:wat?.9:Y==9.?.2:0.;vec3 rf=vec3(0.);
 if(hq>.5&&Y>.5&&d<70.){vec3 dx=dFdx(w),dy=dFdy(w),p1=cross(dy,g),p2=cross(g,dx);float dt=dot(dx,p1);if(abs(dt)>1e-9){float h=dot(x.rgb,vec3(.33));vec3 gr=(dFdx(h)*p1+dFdy(h)*p2)/dt;float gl=length(gr);gr*=min(1.,14./max(gl,.001));n=normalize(n-gr*.02*exp(-d*.045)*(gs>.5?.35:1.));
@@ -18,7 +18,7 @@ li+=vec3(1.,.95,.84)*cn*(.25+.75*max(dot(n,-q),0.));
 vec3 sp=vec3(1.,.96,.88)*gs*(pow(max(dot(n,-v),0.),22.)*cn*.7+pow(max(reflect(v,n).y,0.),14.)*I.x*.35)+rf;
 if(wat)sp+=mix(sky,haz,.6)*pow(1.-clamp(-dot(v,n),0.,1.),2.)*I.y*.8+suc*pow(max(dot(reflect(v,n),sun),0.),60.)*1.5;
 float em=max(I.z,(1.-x.a)*nig*I.y);vec3 k=mix(b*(li+.018)+sp,b*(1.2+1.3*step(.99,I.z))+x.rgb*(1.-x.a)*.8,em);
-float f=1.-exp(-d*d*mix(9e-6,fk,I.y));k=mix(k,mix(vec3(.014,.016,.018),haz,I.y),f*(1.-.75*I.z));o=vec4(k,1.)*tint.a;}`);
+float f=1.-exp(-d*d*mix(9e-6,fk,I.y));k=mix(k,mix(vec3(.014,.016,.018),haz,I.y),f*(1.-.75*I.z));o=vec4(clamp(k,0.,40.),1.)*tint.a;}`);
 const P2=prog(`in vec3 p;out vec2 q;void main(){q=p.xy;gl_Position=vec4(p.xy,.99999,1.);}`,
 `in vec2 q;uniform vec3 r,u,f,top,haz;uniform vec2 as;uniform float nig,cl;out vec4 o;
 float h(float n){return fract(sin(n)*43758.5);}float h2(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}
@@ -62,7 +62,7 @@ function vtx(q,nx,ny,nz,u,v,L){if(nv>=MAXV)return;const i=nv*8,j=nv*32;bf[i]=q[0
   bi[j+20]=nx*127;bi[j+21]=ny*127;bi[j+22]=nz*127;bu[j+24]=cr;bu[j+25]=cg;bu[j+26]=cb;bu[j+27]=ly;bu[j+28]=clamp(L*127,0,255);bu[j+29]=lO*255;bu[j+30]=lE*255;nv++}
 function quad(a,b,c,d,u0=0,v0=0,u1=1,v1=1,La=lL,Lb=lL,Lc=Lb,Ld=La){let x1=b[0]-a[0],y1=b[1]-a[1],z1=b[2]-a[2],x2=d[0]-a[0],y2=d[1]-a[1],z2=d[2]-a[2];
   if(Math.abs(x1)+Math.abs(y1)+Math.abs(z1)<1e-6){x1=c[0]-a[0];y1=c[1]-a[1];z1=c[2]-a[2]}
-  let x=y1*z2-z1*y2,y=z1*x2-x1*z2,z=x1*y2-y1*x2;const m=Math.hypot(x,y,z)||1;x/=m;y/=m;z/=m;
+  let x=y1*z2-z1*y2,y=z1*x2-x1*z2,z=x1*y2-y1*x2;if(Math.abs(x)+Math.abs(y)+Math.abs(z)<1e-9){x2=c[0]-b[0];y2=c[1]-b[1];z2=c[2]-b[2];x=y1*z2-z1*y2;y=z1*x2-x1*z2;z=x1*y2-y1*x2}const m=Math.hypot(x,y,z)||1;x/=m;y/=m;z/=m;
   vtx(a,x,y,z,u0,v0,La);vtx(b,x,y,z,u1,v0,Lb);vtx(c,x,y,z,u1,v1,Lc);vtx(d,x,y,z,u0,v1,Ld)}
 const mesh=()=>{nv=nv>>2<<2;const n=nv,vao=gl.createVertexArray(),b=gl.createBuffer();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Uint8Array(buf,0,n*32),gl.STATIC_DRAW);
   const A=(i,s,t,nr,o)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,s,t,nr,32,o)};A(0,3,gl.FLOAT,false,0);A(1,2,gl.FLOAT,false,12);A(2,4,gl.BYTE,true,20);A(3,4,gl.UNSIGNED_BYTE,true,24);A(4,4,gl.UNSIGNED_BYTE,true,28);
