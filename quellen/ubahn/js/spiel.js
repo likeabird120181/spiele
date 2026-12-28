@@ -14,6 +14,8 @@ const snd={init(){if(ac){ac.resume();return}try{ac=new(window.AudioContext||wind
 /* ───── Spiel ───── */
 const opt={gr:0,own:[],li:0,rev:false,wet:0,and:1,ton:true,ans:true,sifa:false,halt:false};
 try{Object.assign(opt,JSON.parse(localStorage.getItem('ubahn-opt')||'{}'))}catch{}
+// Am PC mit Maus und echter Grafikkarte ist die Stufe „PC“ voreingestellt, danach gilt die eigene Wahl
+if(!opt.pcg&&matchMedia('(hover:hover) and (pointer:fine)').matches){const e=gl.getExtension('WEBGL_debug_renderer_info'),n=String(gl.getParameter(e?e.UNMASKED_RENDERER_WEBGL:gl.RENDERER));if(!/swiftshader|llvmpipe|software|basic render/i.test(n)){if(opt.gr===0)opt.gr=2;opt.pcg=1}}
 let G=null,paused=true,view=0,msgT=0,fin=false;
 const de=(n,d=0)=>n.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d}),clock=t=>{t=Math.floor(t+7*3600+12*60);const p=n=>String(n).padStart(2,'0');return p(t/3600|0)+':'+p((t/60|0)%60)+':'+p(t%60)};
 const say=(x,c='',d=5)=>{const m=$('msg');m.textContent=x;m.className=c;m.hidden=false;msgT=d};
@@ -117,7 +119,7 @@ function objs(own){return()=>{const J=[0,1,0];if(G){drawTrain(G.s,0,1,own===0,G.
 function lights(){glows=[];if(!G)return;for(const g of W.sg){const d=g.s-G.s;if(d<-5||d>950)continue;const X=W.T[g.s]===2?2.35:1.86;glows.push([P(g.s-.1,X,g.r?2.88:g.y?2.57:2.26),.5,(g.r?RED:g.y?YEL:GRN).map(v=>v*.7)])}
   for(const o of G.opp)if(!o.hid&&o.s>G.s-5&&o.s-G.s<900&&(!o.c||oppLim(o)(o.s)))for(const x of[-.93,.93])glows.push([P(o.s-.3,(oppX(o)||opp)(o.s)+x,base(o.s)+1.05),1.1,[1,.95,.8]]);for(const t of G.jt){if(t.away)continue;const j=t.j,w=t.w-.4;if(w>66&&w<j.JL+40){const s=js(j,w),z=(t.t==='N'?jN:jF)(j,w),y=t.t==='F'?jY(j,w):base(s);if(Math.abs(s-G.s)<500)for(const x of[-.85,.85])glows.push([P(s,jx(j,z)+x,y+1.08),.8,[1,.95,.8]])}}if(G.lead-LEN>G.s&&G.lead<W.N-195)for(const x of[-.93,.93])glows.push([P(G.lead-LEN-.3,x,1.05),.45,[.8,.06,.04]])}
 let shake=0;
-function frame3(){const w=cv.width,h=cv.height;frameBegin(w,h,opt.gr?0:1);lights();
+function frame3(){const w=cv.width,h=cv.height;frameBegin(w,h,stufe());lights();
   if(!G)return;
   const T=performance.now()/1000,vb=calm?0:Math.min(1,Math.abs(G.v)/22),bx=Math.sin(T*7.3)*.006*vb,by=(Math.sin(T*11.7)*.006+Math.sin(T*23)*.003)*vb+Math.sin(G.jolt*12)*G.jolt*.02;
   if(view===0){const s=G.s-.9,k=fr(s).k,p=P(s,.05+bx,2.35+by),q=P(s+16,.03,1.98+by*.5);const f=sub(q,p);f[1]-=clamp(G.a,-1.5,1.5)*-.18;scene({p,f,roll:k*.8,s:G.s,w:1,objs:objs(0),roof:0},0,0,w,h,w>h?1.02:1.25,.2)}
@@ -163,8 +165,8 @@ function hud(){const last=G.idx>=W.ha.length,q=last?{n:'Abstellanlage',stop:W.ye
   $('zl').disabled=!(G.zb&&G.v===0);$('zl').className=G.zb?'on':'';$('sf').className=G.sifa>30?'on':'';
   const mo=!(view===0&&G.v===0&&at0);if($('mon').hidden!==mo)$('mon').hidden=mo}
 let lt=0,acc=0,fc=0,slow=0,scl=1;
-function size(){const r=$('view').getBoundingClientRect(),d=Math.min(devicePixelRatio||1,opt.gr?1.15:1.5)*scl,w=Math.max(2,Math.round(r.width*d)),h=Math.max(2,Math.round(r.height*d));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}}
+function size(){const r=$('view').getBoundingClientRect(),d=Math.min(devicePixelRatio||1,[1.15,1.5,2][stufe()])*scl,w=Math.max(2,Math.round(r.width*d)),h=Math.max(2,Math.round(r.height*d));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}}
 function loop(t){requestAnimationFrame(loop);const dt=Math.min(.1,(t-lt)/1000);lt=t;if(document.hidden)return;
   if(G&&!paused){acc+=dt;while(acc>1/60){acc-=1/60;if(!paused)step(1/60)}if(msgT>0&&(msgT-=dt)<=0)$('msg').hidden=true;
-    slow+=(dt-slow)*.03;if(++fc%120===0){if(slow>.03&&scl>.55)scl*=.85;else if(slow<.0185&&scl<1)scl=Math.min(1,scl*1.08)}}
+    slow+=(dt-slow)*.03;if(++fc%120===0){if(slow>.03&&scl>(stufe()>1?.6:.55))scl*=.85;else if(slow>.03&&stufe()>1){pcOff=true;scl=1;say('Die Grafikstufe PC ist für dieses Gerät zu schwer. Es geht mit „Hoch“ weiter.','',7)}else if(slow<.0185&&scl<1)scl=Math.min(1,scl*1.08)}}
   if(!G||self.halt3d)return;size();stream(G.s,false);frame3();if(G){if(fc%3===0||paused){tacho();band()}if(fc%6===0||paused)hud()}if(fc%4===0||paused)snd.run(!paused)}

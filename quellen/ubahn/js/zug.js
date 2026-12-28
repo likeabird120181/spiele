@@ -44,7 +44,7 @@ let menuFolk=[];
 let CARSET={};
 function cars(L){const leer=L==='leer',key=!L||leer||L===W.L?'*':L.id,ck=leer?'leer':key;if(CARSET[ck])return CARSET[ck];const wl=()=>{if(leer){lay(TX.w,1,1);col(46,54,60)}else{lay(TX.win,1,1,.62);col(255,240,214)}};const kx=ox,ky=oy,kz=oz;ox=oy=oz=0;const lc=HX(key==='*'?W.L.c:L.c);
   /* Wagen: k 0 Mittelwagen, 1 Kopf mit weißem Licht, 2 Kopf Gegenzug, 3 Schluss mit rotem Licht */
-  const car=k=>{nv=0;const zf=k?-CAR/2+.75:-CAR/2+.25,zb=CAR/2-.25,q=(p,c,L=1,E=0,t=TX.w,z0=zf,z1=zb)=>{lay(t,L,1,E);col(c);for(let i=0;i<p.length-1;i++)for(const s of[-1,1]){const a=p[i],b=p[i+1];quad([s*a[0],a[1],z0],[s*a[0],a[1],z1],[s*b[0],b[1],z1],[s*b[0],b[1],z0],0,0,(z1-z0)/4,.5)}},
+  const car=k=>{nv=0;lG=leer?.25:.4;const zf=k?-CAR/2+.75:-CAR/2+.25,zb=CAR/2-.25,q=(p,c,L=1,E=0,t=TX.w,z0=zf,z1=zb)=>{lay(t,L,1,E);col(c);for(let i=0;i<p.length-1;i++)for(const s of[-1,1]){const a=p[i],b=p[i+1];quad([s*a[0],a[1],z0],[s*a[0],a[1],z1],[s*b[0],b[1],z1],[s*b[0],b[1],z0],0,0,(z1-z0)/4,.5)}},
     wh=[238,240,238],dk=mulc(lc,.55);
     q([[1.18,.3],[1.36,.92]],[52,56,58],.8);q([[1.36,.92],[1.44,1.08],[1.45,1.32]],lc);q([[1.452,1.32],[1.452,1.38]],[250,250,248]);q([[1.45,1.38],[1.45,2.72]],wh);q([[1.45,2.72],[1.43,2.92]],lc);q([[1.43,2.92],[1.34,3.16],[1.12,3.36],[.7,3.47],[0,3.5]],[168,174,176],1,0,TX.metal);
     for(const s of[-1,1]){for(const z of[-6,0,6]){lay(TX.w,1,1);col(dk);quad([s*1.456,2.9,z-.78],[s*1.456,2.9,z+.78],[s*1.456,1,z+.78],[s*1.456,1,z-.78]);col(lc);for(const d of[-.375,.375])quad([s*1.464,2.86,z+d-.35],[s*1.464,2.86,z+d+.35],[s*1.464,1.03,z+d+.35],[s*1.464,1.03,z+d-.35]);wl();for(const d of[-.375,.375])quad([s*1.47,2.62,z+d-.25],[s*1.47,2.62,z+d+.25],[s*1.47,1.42,z+d+.25],[s*1.47,1.42,z+d-.25],.2+d*.4,.03,.36+d*.4,.98);lay(TX.w,1,1);col(240,196,60);for(const d of[-.06,.06])lb(Math.min(s*1.47,s*1.5),Math.max(s*1.47,s*1.5),1.5,2.2,z+d-.015,z+d+.015);lay(TX.w,1,1,1);col(255,170,60);lb(Math.min(s*1.44,s*1.49),Math.max(s*1.44,s*1.49),2.95,3.02,z-.08,z+.08)}
@@ -61,7 +61,7 @@ function cars(L){const leer=L==='leer',key=!L||leer||L===W.L?'*':L.id,ck=leer?'l
       lay(TX.w,1,1,.35);col(150,176,190);quad([-.95,2.62,F+.375],[-.2,2.62,F+.375],[-.5,1.62,F+.045],[-1.02,1.62,F+.045]);lay(TX.w,1,1);col(20,22,24);tube([.1,1.52,F-.02],[.62,2.4,F+.3],.018,.014);lay(TX.w,1,1);col(30,32,34);lb(-.3,.3,.5,.82,F-.35,F+.1);
       if(key==='*'){lay(TX.ST+(k===1?W.st.length-1:0),1,1,1);col(255,255,255)}else{lay(TX.w,1,1,1);col(24,30,36)}quad([.62,3.06,F+.55],[-.7,3.06,F+.55],[-.7,2.8,F+.43],[.62,2.8,F+.43],.02,.01,.98,.165);lay(TX.atl,1,1,1);{const c=cell(key);quad([.98,3.06,F+.55],[.68,3.06,F+.55],[.68,2.8,F+.43],[.98,2.8,F+.43],...c)}
       for(const s of[-1,1]){lay(TX.w,1,1);col(18,20,22);quad([s*.5,1.24,F-.015],[s*1.14,1.24,F-.015],[s*1.14,.94,F-.015],[s*.5,.94,F-.015]);for(const[x,c,E]of[[.68,k===3?[90,20,16]:[255,250,232],k===3?.4:1],[.98,k===3?[255,40,26]:[255,246,220],1]]){lay(TX.w,1,1,E);col(c);for(let i=0;i<8;i++){const u=i/8*6.283,v=(i+1)/8*6.283,Y=1.09;quad([s*x,Y,F-.03],[s*x,Y,F-.03],[s*x+Math.cos(v)*.11,Y+Math.sin(v)*.11,F-.03],[s*x+Math.cos(u)*.11,Y+Math.sin(u)*.11,F-.03])}}}}
-    return mesh()};
+    lG=0;return mesh()};
   const r={mid:car(0),front:car(1),back:car(2),tail:car(3)};ox=kx;oy=ky;oz=kz;return CARSET[ck]=r}
 function models(){for(const k in M)for(const m of[M[k]].flat(2))free(m);for(const k in CARSET)for(const n in CARSET[k])free(CARSET[k][n]);CARSET={};M={};
   
@@ -77,32 +77,53 @@ const ENV=[{n:0,top:[.25,.5,.82],haz:[.74,.84,.92],sky:[.52,.57,.64],suc:[.62,.5
 const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],nor=a=>{const l=Math.hypot(...a)||1;return[a[0]/l,a[1]/l,a[2]/l]},crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const mm=new Float32Array(16),vp=new Float32Array(16);let eye=[0,0,0],lo=[1,1];
 const model=(r,u,b,o,s=1)=>{mm[0]=r[0]*s;mm[1]=r[1]*s;mm[2]=r[2]*s;mm[4]=u[0]*s;mm[5]=u[1]*s;mm[6]=u[2]*s;mm[8]=b[0]*s;mm[9]=b[1]*s;mm[10]=b[2]*s;mm[12]=o[0]-eye[0];mm[13]=o[1]-eye[1];mm[14]=o[2]-eye[2];mm[15]=1};
-const draw=(m,L=1,O=1,t=[1,1,1,1])=>{gl.uniformMatrix4fv(P1.u.M,false,mm);gl.uniform2f(P1.u.lo,L,O);gl.uniform4fv(P1.u.tint,t);gl.bindVertexArray(m.vao);gl.drawElements(gl.TRIANGLES,m.n,gl.UNSIGNED_SHORT,0)};
+let schatten=false;
+const draw=(m,L=1,O=1,t=[1,1,1,1])=>{if(schatten){if(t[3]===1){gl.uniformMatrix4fv(PS.u.M,false,mm);gl.bindVertexArray(m.vao);gl.drawElements(gl.TRIANGLES,m.n,gl.UNSIGNED_SHORT,0)}return}gl.uniformMatrix4fv(P1.u.M,false,mm);gl.uniform2f(P1.u.lo,L,O);gl.uniform4fv(P1.u.tint,t);gl.bindVertexArray(m.vao);gl.drawElements(gl.TRIANGLES,m.n,gl.UNSIGNED_SHORT,0)};
 const lightAt=s=>{const t=W.T[clamp(Math.round(s),0,W.N)];return t===2?[.25,1]:t===3?[.95,0]:t===4?[.5,0]:t===5?[.42,0]:[lamp(s)+.05,0]};
 function drawTrain(front,off,dir,first,open,side,tint,hy=zero,lim=null,ln=null){const C=cars(ln); // front = Position der Spitze, dir ±1 in Streckenrichtung
   for(let i=first?1:0;i<CARS;i++){const s=front-dir*(CAR*(i+.5));if(s<10||s>W.N-10||lim&&!lim(s))continue;const o=off||zero,A=P(s+dir*6.2,o(s+dir*6.2),hy(s+dir*6.2)),B=P(s-dir*6.2,o(s-dir*6.2),hy(s-dir*6.2)),f=nor(sub(A,B)),k=fr(s).k*dir;let r=nor(crs(f,[0,1,0]));r=nor([r[0],r[1]-k,r[2]]);const u=crs(r,f),c=[(A[0]+B[0])/2,(A[1]+B[1])/2,(A[2]+B[2])/2];
     const[L,O]=lightAt(s),last=i===CARS-1;if(last)model(r.map(v=>-v),u,f,c);else model(r,u,f.map(v=>-v),c);draw(i===0?(dir<0?C.back:C.front):last?C.tail:C.mid,L,O,tint);
     if(open>.3){const l=side<0!==last;model(l?r:r.map(v=>-v),u,l?f.map(v=>-v):f,c);draw(M.gap,1,1)}}}
+/* ───── Grafikstufe PC ───── */
+// Lampen in der Nähe der Kamera als Lichtquellen: [Ort, Stärke, Farbe]
+function lampen(s0,dir){const L=[],W1=[1,.93,.8],add=(s,x,y,i,c=W1)=>{const d=(s-s0)*dir;if(d<-26||L.length>15)return;L.push([P(s,x,y),i*clamp((170-d)/40,0,1),c])};
+  for(let k=-3;k<34&&L.length<16;k++){const s=(Math.round(s0/10)+k*dir)*10;if(s<10||s>W.N-10)continue;const t=W.T[s],o=opp(s),z=s%20===0;
+    if(t===0||t===6||t===7){if(!z)continue;const c=t===6?[1,.78,.5]:t===7?[.85,.93,1]:W.col[s]%2?[.88,.95,1]:W1;add(s,1.95,2.95,1.5,c);if(o>=DIV)add(s,o-0+(-1.95),2.95,1.5,c)}
+    else if(twin(t)){if(z){add(s,-2.45,2.8,1.6,t===8?[.6,.88,1]:W1)}}
+    else if(t===4)add(s,2.2,4.4,.9),add(s,-6.4,4.4,.9);
+    else if(t===5){if(!z)continue;const j=W.jn.find(j=>s>=j.s0&&s<j.s1);if(!j)continue;const w=jw(j,s),b=base(s),big=jyc(j,w)>7;for(const[q,g]of[[jzl(j,w),1],[jzr(j,w),-1]])add(s,jx(j,q+g*.6),b+(big?6.4:3.2),big?2.6:1.8)}
+    else if(t===3){const q=W.st[stAt(s)];if(!q)continue;const h=hall(q),m=(h[0]+h[1])/2,y=q.q.d==='h'?4.4:4.3;if(q.k==='m')add(s,m+(k%2?1.6:-1.6),y,.34);else add(s,k%2?3.6:-7.4,y,.34)}}
+  return L}
+function pcScene(cam,vis,E,r,u,f,px,py,A,B,vx,vy,vw,vh){const L=lampen(cam.s,cam.w);PF.n=L.length;PF.so=0;PF.p.fill(0);const main=!cam.roof;if(main)PF.vp=new Float32Array(64);
+  L.forEach(([p,i,c],k)=>{const d=sub(p,eye);PF.p.set([...d,i],k*4);PF.q.set(c,k*3);if(main)PF.vp.set([d[0]*r[0]+d[1]*r[1]+d[2]*r[2],d[0]*u[0]+d[1]*u[1]+d[2]*u[2],d[0]*f[0]+d[1]*f[1]+d[2]*f[2],i],k*4)});
+  if(main){PF.pr=[px,py,A,B];PF.mr=[2,2,2,2];PF.du=W.T[clamp(cam.s|0,0,W.N)]===2?.004:W.T[clamp(cam.s|0,0,W.N)]===3?.006:.03}else{cam.roof2=1;PF.mr=[vx/FB.w,vy/FB.h,(vx+vw)/FB.w,(vy+vh)/FB.h]}
+  if(wet||!main||!vis.some(m=>m.open))return;
+  // Sonnenschatten: Kamera folgt dem Blick, auf Bildpunkte gerastet, damit nichts flimmert
+  const S=75,D=nor([.5,.75,.35]),R=nor(crs(D,[0,1,0])),V=crs(R,D),c=[eye[0]+f[0]*S*.8,eye[1]+f[1]*S*.3,eye[2]+f[2]*S*.8],q=2*S/2048,dt=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],sn=v=>Math.round(dt(c,v)/q)*q-dt(eye,v),X=sn(R),Y=sn(V),Z=dt(sub(c,eye),D),F=260;
+  const m=PF.SV=new Float32Array(16);for(let i=0;i<3;i++){m[i*4]=R[i]/S;m[i*4+1]=V[i]/S;m[i*4+2]=-D[i]/F}m[12]=-X/S;m[13]=-Y/S;m[14]=Z/F;m[15]=1;
+  const sh=shadowMap();gl.bindFramebuffer(gl.FRAMEBUFFER,sh.f);gl.disable(gl.SCISSOR_TEST);gl.viewport(0,0,2048,2048);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(PS.p);gl.uniformMatrix4fv(PS.u.SV,false,m);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(2,4);schatten=true;for(const k of vis)if(k.open){model([1,0,0],[0,1,0],[0,0,1],k.o);draw(k)}cam.objs();schatten=false;gl.disable(gl.POLYGON_OFFSET_FILL);
+  gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,sh.t);gl.activeTexture(gl.TEXTURE0);gl.bindFramebuffer(gl.FRAMEBUFFER,FB.m.f);gl.viewport(vx,vy,vw,vh);gl.enable(gl.SCISSOR_TEST);PF.so=1}
 let DPR=1;
 function scene(cam,vx,vy,vw,vh,fov,near){
-  const E=ENV[wet],hq=opt.gr?0:1,f=nor(cam.f);let r=nor(crs(f,[0,1,0]));if(cam.roll)r=nor([r[0],r[1]-cam.roll,r[2]]);const u=crs(r,f),t=1/Math.tan(fov/2),as=vw/vh,F=1700,A=(F+near)/(near-F),B=2*F*near/(near-F);eye=cam.p;
+  const E=ENV[wet],hq=stufe()?1:0,f=nor(cam.f);let r=nor(crs(f,[0,1,0]));if(cam.roll)r=nor([r[0],r[1]-cam.roll,r[2]]);const u=crs(r,f),t=1/Math.tan(fov/2),as=vw/vh,F=1700,A=(F+near)/(near-F),B=2*F*near/(near-F);eye=cam.p;
   for(let i=0;i<3;i++){vp[i*4]=r[i]*t/as;vp[i*4+1]=u[i]*t;vp[i*4+2]=-f[i]*-A*-1*-1;vp[i*4+3]=f[i]}for(let i=0;i<3;i++)vp[i*4+2]=-f[i]*A;vp[12]=vp[13]=vp[15]=0;vp[14]=B;
   gl.viewport(vx,vy,vw,vh);gl.scissor(vx,vy,vw,vh);gl.enable(gl.SCISSOR_TEST);gl.clearColor(.012,.014,.015,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
   let any=false,end=null;const vis=[];for(const[ci,m]of chunks){const d=sub(m.o,eye),z=d[0]*f[0]+d[1]*f[1]+d[2]*f[2];if(m.open)any=true;if(z>-70||m.open&&z>-250)vis.push(m);if(cam.w>0?(!end||m.a>end.a):(!end||m.a<end.a))end=m}
-  gl.useProgram(P1.p);const U=P1.u;gl.uniformMatrix4fv(U.VP,false,vp);gl.uniform1f(U.nig,E.n);gl.uniform1f(U.hq,hq);gl.uniform1f(U.tm,performance.now()/1000%1000);gl.uniform1f(U.fk,E.fk);gl.uniform3fv(U.sun,nor([.5,.75,.35]));gl.uniform3fv(U.suc,E.suc);gl.uniform3fv(U.sky,E.sky);gl.uniform3fv(U.haz,E.haz);
-  const hs=G?G.s:cam.s,h0=P(hs,0,1.2),h1=P(hs+18,0,1);gl.uniform3fv(U.hp,sub(h0,eye));gl.uniform3fv(U.hd,nor(sub(h1,h0)));gl.uniform1f(U.hi,G?1.05*(W.T[clamp(hs|0,0,W.N)]===2?(E.n===1?1.7:E.n?.4:.15):W.T[clamp(hs+10|0,0,W.N)]===3||W.T[clamp(hs|0,0,W.N)]===3?.4:1):0);gl.bindTexture(gl.TEXTURE_2D_ARRAY,tex);
+  const pc=FB.hq>1;if(pc)pcScene(cam,vis,E,r,u,f,as/t,1/t,A,B,vx,vy,vw,vh);
+  gl.useProgram(P1.p);const U=P1.u;if(pc){gl.uniform1i(U.ln,PF.n);gl.uniform4fv(U['lp[0]'],PF.p);gl.uniform3fv(U['lq[0]'],PF.q);gl.uniform1i(U.sm,4);gl.uniform1f(U.so,PF.so);gl.uniform1f(U.nass,wet===2?1:0);if(PF.SV)gl.uniformMatrix4fv(U.SV,false,PF.SV)}gl.uniformMatrix4fv(U.VP,false,vp);gl.uniform1f(U.nig,E.n);gl.uniform1f(U.hq,hq);gl.uniform1f(U.tm,performance.now()/1000%1000);gl.uniform1f(U.fk,E.fk);gl.uniform3fv(U.sun,nor([.5,.75,.35]));gl.uniform3fv(U.suc,E.suc);gl.uniform3fv(U.sky,E.sky);gl.uniform3fv(U.haz,E.haz);
+  const hs=G?G.s:cam.s,h0=P(hs,0,1.2),h1=P(hs+18,0,1);gl.uniform3fv(U.hp,sub(h0,eye));gl.uniform3fv(U.hd,nor(sub(h1,h0)));const HI=G?1.05*(W.T[clamp(hs|0,0,W.N)]===2?(E.n===1?1.7:E.n?.4:.15):W.T[clamp(hs+10|0,0,W.N)]===3||W.T[clamp(hs|0,0,W.N)]===3?.4:1):0;gl.uniform1f(U.hi,HI);if(pc&&!cam.roof2){const V=d=>[r[0]*d[0]+r[1]*d[1]+r[2]*d[2],u[0]*d[0]+u[1]*d[1]+u[2]*d[2],f[0]*d[0]+f[1]*d[1]+f[2]*d[2]];PF.hp=V(sub(h0,eye));PF.hd=V(nor(sub(h1,h0)));PF.hi=HI}gl.bindTexture(gl.TEXTURE_2D_ARRAY,tex);
   const I=[1,0,0],J=[0,1,0],K=[0,0,1];vis.sort((a,b)=>cam.w*(a.a-b.a));for(const m of vis){model(I,J,K,m.o);draw(m)}
   cam.objs();
   if(end&&W.T[end.a]!==2){const s=cam.w>0?end.a+49.5:end.a+.5,q=fr(s);const op=W.T[clamp(cam.s|0,0,W.N)]===2,cx=op?-5:0;model([q.c,0,q.n],J,[-q.n,0,q.c],[q.x+q.c*cx,q.y+(op?.5:0),q.z+q.n*cx],op?.18:1);draw(M.cap,0,0)}
   if(any){gl.useProgram(P2.p);const V=P2.u;gl.uniform3fv(V.r,r);gl.uniform3fv(V.u,u);gl.uniform3fv(V.f,f);gl.uniform3fv(V.top,E.top);gl.uniform3fv(V.haz,E.haz);gl.uniform2f(V.as,as/t,1/t);gl.uniform1f(V.nig,E.n>.5?1:0);gl.uniform1f(V.cl,E.cl);gl.depthFunc(gl.LEQUAL);gl.bindVertexArray(skb);gl.drawArrays(gl.TRIANGLES,0,3);gl.depthFunc(gl.LESS)}
-  gl.useProgram(P1.p);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);for(const g of glows){const d=sub(g[0],eye),l=Math.hypot(...d);if(l>1100)continue;model(r,u,f.map(v=>-v),g[0],g[1]*(1+l*.006));draw(M.glow,1,0,[g[2][0],g[2][1],g[2][2],1])}gl.depthMask(true);
-  if(wet>1&&W.T[clamp(cam.s|0,0,W.N)]===2&&!(cam.roof)){gl.useProgram(P3.p);const V=P3.u,T=performance.now()/1000,v=G?G.v:0;gl.uniformMatrix4fv(V.VP,false,vp);const sp=wet===2?14:2.2,md=(a,b)=>((a%b)+b)%b;gl.uniform3f(V.mv,md(-eye[0]+(wet===3?Math.sin(T)*.8:0),30),md(-eye[1]-T*sp,18),md(-eye[2],30));gl.uniform2f(V.z,f[0]*v,f[2]*v);gl.uniform1f(V.sn,wet===3?1:0);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.uniform4f(V.c,.82,.88,.95,wet===3?.85:.3);gl.bindVertexArray(pvb);gl.drawArrays(wet===3?gl.POINTS:gl.LINES,0,NP*2)}
+  gl.useProgram(P1.p);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.ONE,gl.ONE,gl.ZERO,gl.ONE);gl.depthMask(false);for(const g of glows){const d=sub(g[0],eye),l=Math.hypot(...d);if(l>1100)continue;model(r,u,f.map(v=>-v),g[0],g[1]*(1+l*.006));draw(M.glow,1,0,[g[2][0],g[2][1],g[2][2],1])}gl.depthMask(true);
+  if(wet>1&&W.T[clamp(cam.s|0,0,W.N)]===2&&!(cam.roof)){gl.useProgram(P3.p);const V=P3.u,T=performance.now()/1000,v=G?G.v:0;gl.uniformMatrix4fv(V.VP,false,vp);const sp=wet===2?14:2.2,md=(a,b)=>((a%b)+b)%b;gl.uniform3f(V.mv,md(-eye[0]+(wet===3?Math.sin(T)*.8:0),30),md(-eye[1]-T*sp,18),md(-eye[2],30));gl.uniform2f(V.z,f[0]*v,f[2]*v);gl.uniform1f(V.sn,wet===3?1:0);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);gl.uniform4f(V.c,.82,.88,.95,wet===3?.85:.3);gl.bindVertexArray(pvb);gl.drawArrays(wet===3?gl.POINTS:gl.LINES,0,NP*2)}
   gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST)}
 let glows=[];
 function stream(s,all){const a=Math.floor((s-190)/50),b=Math.floor((s+(W.T[clamp(s|0,0,W.N)]===2?1000:800))/50);for(const[k,m]of chunks)if(k<a-1||k>b+3){free(m);chunks.delete(k)}
   let n=0;for(let i=Math.max(0,a);i<=b&&i*50<W.N;i++)if(!chunks.has(i)){const m=build(i);m.open=false;for(let j=i*50;j<Math.min(W.N,i*50+50);j+=5)if(W.T[j]===2)m.open=true;chunks.set(i,m);if(!all&&++n>=1)break}}
 const rKey=R=>R.id+R.c+R.p.join()+'|'+(R.x||[]).join();
-function load(R){if(tex&&W&&rKey(W.R)===rKey(R)&&W.wet===wet)return;for(const m of chunks.values())free(m);chunks.clear();W=world(R);W.wet=wet;textures(W);models()}
+function load(R){if(tex&&W&&rKey(W.R)===rKey(R)&&W.wet===wet&&texKey.endsWith(texK()))return;for(const m of chunks.values())free(m);chunks.clear();W=world(R);W.wet=wet;textures(W);models()}
 /* Fahrstraße während der Fahrt ändern: bis zum nächsten Halt bleibt alles gleich */
 function reroute(R,from){const w=world(R);w.wet=wet;for(const[k,m]of chunks)if(k*50+50>from){free(m);chunks.delete(k)}W=w;textures(W);models()}
 

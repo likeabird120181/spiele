@@ -29,7 +29,7 @@ const snow=()=>wet===3;
 const zero=()=>0,opp=s=>at(W.OF,s);
 function track(a,b,o,slab,Lf,no3,dy=0,hy=zero){lay(slab?TX.slab:TX.bal,lL,lO);col(slab?[215,215,210]:snow()&&lO?[250,250,255]:[225,215,205]);
   sweep(s=>{const y=hy(s);return[[o(s)-1.7,y-.36,.6],[o(s)-1.35,y-.17-dy],[o(s)+1.35,y-.17-dy],[o(s)+1.7,y-.36,.6]]},a,b,5,2.8,3.4,Lf,o);lay(TX.w,lL,lO);
-  for(const x of[-.75,.75]){col(92,62,46);for(const d of[-.05,.05])sweep(s=>[[o(s)+x+d*1.4,hy(s)-.17,.6],[o(s)+x+d*.4,hy(s)-.12],[o(s)+x+d*.9,hy(s)-.01]],a,b,5,4,4,Lf,o);col(238,242,248);sweep(s=>[[o(s)+x-.045,hy(s),1.35],[o(s)+x+.045,hy(s),1.35]],a,b,5,4,4,Lf,o)}
+  for(const x of[-.75,.75]){col(92,62,46);for(const d of[-.05,.05])sweep(s=>[[o(s)+x+d*1.4,hy(s)-.17,.6],[o(s)+x+d*.4,hy(s)-.12],[o(s)+x+d*.9,hy(s)-.01]],a,b,5,4,4,Lf,o);col(238,242,248);lG=.95;sweep(s=>[[o(s)+x-.045,hy(s),1.35],[o(s)+x+.045,hy(s),1.35]],a,b,5,4,4,Lf,o);lG=0}
   if(no3)return;const t=o===zero||o.r?1:-1;col(150,146,128);sweep(s=>[[o(s)+t*1.42,hy(s)-.02],[o(s)+t*1.42,hy(s)+.2],[o(s)+t*1.62,hy(s)+.2]],a,b,5,4,4,Lf,o)}
 /* Schild auf einer Wand (ax ±1: rechte/linke Wand) oder quer zum Gleis (ax 0) */
 function sign(s,x,y,w,h,k,ax=0){const[u0,v0,u1,v1]=typeof k==='string'?cell(k):k;if(ax)quad(P(s+ax*w/2,x,y+h),P(s-ax*w/2,x,y+h),P(s-ax*w/2,x,y),P(s+ax*w/2,x,y),u0,v0,u1,v1);else{const F=fr(s);quad(pt(F,x-w/2,y+h),pt(F,x+w/2,y+h),pt(F,x+w/2,y),pt(F,x-w/2,y),u0,v0,u1,v1)}}
