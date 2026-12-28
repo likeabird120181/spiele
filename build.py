@@ -11,7 +11,6 @@ def ff(name,wt,f):
     return "@font-face{font-family:'%s';font-weight:%s;font-display:swap;src:url(data:font/woff2;base64,%s) format('woff2')}"%(name,wt,d)
 F={'sofia':ff('Sofia Sans','100 900','sofia-sans-latin-wght-normal.woff2')+ff('Sofia Sans Condensed','100 900','sofia-sans-condensed-latin-wght-normal.woff2'),
  'over':''.join(ff('Overpass',w,'overpass-latin-%s-normal.woff2'%w) for w in(400,600,800)),
- 'jersey':ff('Jersey 15','400','jersey-15-latin-400-normal.woff2'),
  'barlow':''.join(ff('Barlow',w,'barlow-latin-%s-normal.woff2'%w) for w in(400,500,600))+''.join(ff('Barlow Condensed',w,'barlow-condensed-latin-%s-normal.woff2'%w) for w in(500,600))}
 def putz(s,font):
     s=re.sub(r'<link[^>]*fonts\.googleapis[^>]*>','<style>@@F:%s@@</style>'%font,s,count=1)
@@ -28,15 +27,16 @@ def bahn(d):
         return '<script>'+t+'</script>'
     return re.sub(r'<script src="([a-z]+\.js)"></script>',js,s)
 G={'pendel':bahn('pendelbahn'),'gondel':bahn('seilbahn'),'sessel':bahn('sessellift')}
-def cockpit(d): # U-Bahn und Straßenbahn: index.html, stil.css, js/
-    D=Q+d+'/';s=putz(rd(D+'index.html'),'over')
+def ordner(d,font): # U-Bahn, Straßenbahn, Skigebiet: index.html, stil.css, js/
+    D=Q+d+'/';s=putz(rd(D+'index.html'),font)
+    s=re.sub(r'<script src="https://cdnjs[^"]*three[^"]*"></script>',lambda m:'<script>@@THREE@@</script>',s)
     s=one(s,'<link rel="stylesheet" href="stil.css">','<style>'+rd(D+'stil.css')+'</style>')
     def js(m):
         t=rd(D+m[1]);assert '</script' not in t
         return '<script>'+t+'</script>'
     return re.sub(r'<script src="(js/[a-z]+\.js)"></script>',js,s)
-G['ubahn']=cockpit('ubahn');G['tram']=cockpit('strassenbahn')
-G['berg']=putz(rd(Q+'pulverberg/index.html'),'jersey')
+G['ubahn']=ordner('ubahn','over');G['tram']=ordner('strassenbahn','over')
+G['berg']=ordner('pulverberg','barlow')
 s=putz(rd(Q+'stellwerk/index.html'),'barlow')
 s=one(s,'https://claude.ai/artifact/VY2wtpkQwUDWwz3UQWzz8A#','@@URL@@#stell-',0)
 s=one(s,'Im neuen Fenster öffnen oder auf dem zweiten Gerät dieses Stellwerk öffnen und dort „Nur anzeigen“ wählen.','Im neuen Fenster öffnen. Das geht nur im selben Browser auf demselben Gerät.')
