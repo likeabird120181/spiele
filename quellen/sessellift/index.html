@@ -74,6 +74,23 @@ dialog h3{font-weight:700;font-size:21px}dialog p{margin:0;max-width:70ch;line-h
 @media(max-width:640px){#top{flex-wrap:wrap;gap:5px 8px}#top button{padding:5px 9px;min-height:40px}#wet{font-size:14px}#desk{grid-template-columns:minmax(0,1fr);max-height:52dvh;overflow:auto}#fahr{order:-2}#cards{width:min(300px,calc(100% - 16px));right:8px;top:8px}#cards p{font-size:15px}#hint{font-size:15px;padding:7px 11px}}
 #rae{grid-column:1/-1}#raC{width:100%;height:132px;display:block;border-radius:6px;cursor:pointer}#raT,#raA{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:5px}#raT button{font-weight:500;font-size:15px;padding:5px 8px;min-height:44px}#raA button{font-size:15px;padding:5px 7px}#rae .go{background:var(--bl);color:#fff;border-color:#0b3a73}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ── Pult in Metalloptik: nur Oberfläche, keine Maße ── */
+#top{background:linear-gradient(#36424a,#1d2529);box-shadow:0 2px 8px rgba(8,16,24,.45)}
+#top button{background:linear-gradient(#4b5961,#333e45);box-shadow:inset 0 1px 0 rgba(255,255,255,.16)}#top button[aria-pressed=true]{background:linear-gradient(#fff,#dfe5e6);box-shadow:0 0 10px rgba(255,255,255,.35)}
+#desk{background:linear-gradient(#eef1ef,#c3cac9 14%,#b4bcbb);border-top-color:#fdfefd;box-shadow:0 -3px 10px rgba(8,16,24,.3);position:relative;z-index:2}
+#desk>section{background:linear-gradient(#f9faf9,#e4e8e6);border-color:#8f9997;box-shadow:inset 0 1px 0 #fff,0 2px 5px rgba(20,30,36,.28)}
+#desk button:not(#not):not(:disabled){box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 2px 4px rgba(20,30,36,.22)}
+#desk button:not(#not):not(.go):not(#bF):not(#bL):not(#bH):not([aria-pressed=true]){background:linear-gradient(#fff,#e9edeb)}
+#bF{background:linear-gradient(#1f9560,#0e6239)}#bL{background:linear-gradient(#ffdc4a,#e9b400)}#bH{background:linear-gradient(#e5383a,#b01418)}#bT.go,#cards .b button.go,#rae .go{background:linear-gradient(#2a7ad6,#0f4f9c)}
+#fahr .r button.on{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--ink),0 0 16px 5px rgba(60,200,130,.45)!important}
+#not{background:radial-gradient(circle at 36% 26%,#ff9a90,#ea3b35 26%,var(--red) 58%,#7d0609);box-shadow:0 5px 9px rgba(20,10,10,.45),inset 0 -5px 9px rgba(70,0,0,.5);text-shadow:0 1px 2px rgba(60,0,0,.7)}
+.lamps span::before{background:radial-gradient(circle at 35% 30%,#d6dcda,#848d8a);box-shadow:inset 0 0 2px #333}.lamps .on::before{background:radial-gradient(circle at 35% 30%,#c9ffe2,#22b76c 55%,#0d6b3b);box-shadow:0 0 8px 1px #35d98a}.lamps .bad::before{background:radial-gradient(circle at 35% 30%,#ffd0c8,var(--red) 55%,#7d0609);box-shadow:0 0 9px 2px #f0554c}
+#vb,#takt{background:linear-gradient(#8f9997,#c9d0ce);box-shadow:inset 0 1px 4px rgba(10,20,24,.5)}#vb i{box-shadow:inset 0 3px 3px rgba(255,255,255,.35)}
+#cards article,#hint{box-shadow:0 6px 18px rgba(8,20,32,.32)}#hint{background:rgba(255,255,255,.95)}#hint.bad{background:var(--red)}
+#sc::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 62%,rgba(12,26,44,.24))}
+dialog{box-shadow:0 20px 60px rgba(6,16,28,.5)}dialog::backdrop{background:rgba(14,30,48,.32)}
+dialog .h{min-height:118px;background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 720 120' preserveAspectRatio='xMaxYMax slice'><path fill='%23fff' fill-opacity='.16' d='M0 120V92l70-34 48 22 82-60 58 44 40-22 92 52 74-66 60 46 62-58 74 62 60-26v68z'/><path fill='%23fff' fill-opacity='.9' d='M300 120l84-46 40 18 78-68 26 20 22-12 88 62 82-30v56z'/><path fill='%23b9cbe0' d='M502 24l-34 60 22-10 8 24 20-38 22 22-14-40z'/><path stroke='%2322292d' stroke-width='2' d='M330 96L700 6'/><path fill='%2322292d' d='M556 41h2v9h-2zM544 50h26a3 3 0 013 3v13a3 3 0 01-3 3h-26a3 3 0 01-3-3V53a3 3 0 013-3z'/><path fill='%23dcecf8' d='M545 53h24v6h-24z'/></svg>"),linear-gradient(100deg,#0f4483 30%,#3f8cd6);background-size:cover;background-position:right bottom}dialog .h p{max-width:26ch;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+.st button{background:linear-gradient(#fff,#eaeff0);box-shadow:0 2px 6px rgba(20,30,36,.18)}
 </style></head><body>
 <div id="app">
 <header id="top"><h1>Schwarzeggbahn</h1><div id="clk" role="timer" aria-label="Uhrzeit">08:00</div>
@@ -108,7 +125,9 @@ dialog h3{font-weight:700;font-size:21px}dialog p{margin:0;max-width:70ch;line-h
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>if(!window.THREE)document.getElementById('hint').textContent='Die 3D-Bibliothek lädt nicht. Prüfe die Verbindung und lade die Seite neu.'</script>
 <script src="sim.js"></script>
+<script>const LAND={sx:31,sz:12,rx:21,rz:4,wx:13,wz:2,wald:300,sonne:[-34,52,50],piste:x=>78+34*Math.sin(x/95)+smooth(850,1100,x)*-40}</script>
 <script src="raeumung.js"></script>
+<script src="grafik.js"></script>
 <script src="welt.js"></script>
 <script src="pult.js"></script>
 </body></html>

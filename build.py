@@ -28,7 +28,14 @@ def bahn(d):
         return '<script>'+t+'</script>'
     return re.sub(r'<script src="([a-z]+\.js)"></script>',js,s)
 G={'pendel':bahn('pendelbahn'),'gondel':bahn('seilbahn'),'sessel':bahn('sessellift')}
-G['ubahn']=putz(rd(Q+'ubahn/index.html'),'over')
+def ubahn():
+    D=Q+'ubahn/';s=putz(rd(D+'index.html'),'over')
+    s=one(s,'<link rel="stylesheet" href="stil.css">','<style>'+rd(D+'stil.css')+'</style>')
+    def js(m):
+        t=rd(D+m[1]);assert '</script' not in t
+        return '<script>'+t+'</script>'
+    return re.sub(r'<script src="(js/[a-z]+\.js)"></script>',js,s)
+G['ubahn']=ubahn()
 G['berg']=putz(rd(Q+'pulverberg/index.html'),'jersey')
 s=putz(rd(Q+'stellwerk/index.html'),'barlow')
 s=one(s,'https://claude.ai/artifact/VY2wtpkQwUDWwz3UQWzz8A#','@@URL@@#stell-',0)
