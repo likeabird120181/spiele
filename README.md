@@ -1,6 +1,6 @@
 # Leitstand
 
-Portal mit sieben Simulatorspielen: Pendelbahn, Gondelbahn, Sesselbahn, Skigebiet, Stellwerk, U-Bahn und Zugdisposition (München Ost–Rosenheim, je eine Fassung für PC und Tablet).
+Portal mit acht Simulatorspielen: Pendelbahn, Gondelbahn, Sesselbahn, Skigebiet, Stellwerk, U-Bahn, Straßenbahn und Zugdisposition (München Ost–Rosenheim, je eine Fassung für PC und Tablet).
 Alles steckt in `index.html` und läuft nach dem ersten Öffnen auch offline. Spielstände bleiben im jeweiligen Browser.
 
 - `quellen/` enthält die einzelnen Spiele, das Portal, three.js (MIT) und die Schriften (OFL).
