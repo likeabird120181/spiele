@@ -132,8 +132,8 @@ function villa(h){hf=h;const r=rng(h.seed),w=h.w,D=h.dep,top=2.9+h.n*2.8-.2,c=h.
 
 /* ───── Bäume: Stamm fest, Krone aus Laubkarten ───── */
 function trunk(t){const[x,y,z]=t.p,h=t.h;lay(TX.w,0,.9);col(92,74,58);tube([x,y-.2,z],[x,y+h*.5,z],h*.022+.03,h*.013,6);if(!t.k)for(let i=0;i<4;i++){const a=i*1.7+t.seed;tube([x,y+h*(.32+i*.04),z],[x+Math.cos(a)*h*.17,y+h*.62,z+Math.sin(a)*h*.17],h*.01+.015,.02,4)}}
-function crown(t){const r=rng(t.seed),[x,y,z]=t.p,h=t.h,k=t.k,g=r(),c=snow()?[226,232,236]:k?[58+g*16,92+g*22,58]:[[104,140,56],[84,126,52],[128,150,62],[96,134,70]][t.seed%4],n=k?22:26,C=[x,y+h*(k?.5:.66),z];if(OUT&&nv>MAXV-600)OUT();
-  for(let i=0;i<n;i++){const b=k?0:Math.acos(1-2*(i+.5)/n),a=i*2.4+g*6;let d,q,sz;if(k){const v=i/n;q=[Math.cos(a)*h*.2*(1-v)*1.05,-h*.36+v*h*.86,Math.sin(a)*h*.2*(1-v)*1.05];d=nor([Math.cos(a),.35,Math.sin(a)]);sz=h*(.15-.09*v)}else{d=[Math.sin(b)*Math.cos(a),Math.cos(b),Math.sin(b)*Math.sin(a)];const e=.62+r()*.3;q=[d[0]*h*.3*e,d[1]*h*.29*e,d[2]*h*.3*e];sz=h*(.15+r()*.05)}
+function crown(t){const r=rng(t.seed),[x,y,z]=t.p,h=t.h,k=t.k,g=r(),c=snow()?[226,232,236]:k?[58+g*16,92+g*22,58]:[[104,140,56],[84,126,52],[128,150,62],[96,134,70]][t.seed%4],hi=opt.gr===2,n=hi?(k?46:62):k?22:26,C=[x,y+h*(k?.5:.66),z];if(OUT&&nv>MAXV-600)OUT();
+  for(let i=0;i<n;i++){const b=k?0:Math.acos(1-2*(i+.5)/n),a=i*2.4+g*6;let d,q,sz;if(k){const v=i/n;q=[Math.cos(a)*h*.2*(1-v)*1.05,-h*.36+v*h*.86,Math.sin(a)*h*.2*(1-v)*1.05];d=nor([Math.cos(a),.35,Math.sin(a)]);sz=h*(.15-.09*v)*(hi?.8:1)}else{d=[Math.sin(b)*Math.cos(a),Math.cos(b),Math.sin(b)*Math.sin(a)];const e=.62+r()*.3;q=[d[0]*h*.3*e,d[1]*h*.29*e,d[2]*h*.3*e];sz=h*(.15+r()*.05)*(hi?.74:1)}
     const f=nor([d[0]+(r()-.5)*1.1,d[1]+(r()-.5)*1.1,d[2]+(r()-.5)*1.1]);let u=nor(crs(f,[.1,1,.2]));const v=crs(f,u),o=.55+.45*clamp((q[1]/h+.3)/.55,0,1),j=.82+r()*.36;lay(TX.leaf,0,o);col(c[0]*j*(1.05+.0),c[1]*j,c[2]*j);const U=i%2*.5,V=(i>>1)%2*.5,m=nor([d[0],d[1]+.25,d[2]]);
     for(const[s,w,uu,vv]of[[-1,-1,U,V],[1,-1,U+.5,V],[1,1,U+.5,V+.5],[-1,1,U,V+.5]])vtx([C[0]+q[0]+(u[0]*s+v[0]*w)*sz,C[1]+q[1]+(u[1]*s+v[1]*w)*sz,C[2]+q[2]+(u[2]*s+v[2]*w)*sz],m[0],m[1],m[2],uu,vv,0)}}
 

@@ -18,11 +18,13 @@ const snd={init(){if(ac){ac.resume();return}try{ac=new(window.AudioContext||wind
 /* ───── Spiel ───── */
 const opt={li:1,ri:0,gr:0,wet:0,and:1,ver:1,ton:true,ans:true,halt:true};
 try{Object.assign(opt,JSON.parse(localStorage.getItem('tram-opt')||'{}'))}catch{}
+// Ohne eigene Wahl bekommt ein PC mit Grafikeinheit „Sehr hoch“, Tablet und Handy bleiben bei „Hoch“
+if(!opt.gw&&opt.gr!==1)opt.gr=!SOFT&&HDR&&matchMedia('(hover:hover) and (pointer:fine)').matches?2:0;
 let G=null,paused=true,view=0,msgT=0,fin=false;
 const de=(n,d=0)=>n.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d}),clock=t=>{t=Math.floor(t+8*3600+5*60);const p=n=>String(n).padStart(2,'0');return p(t/3600|0)+':'+p((t/60|0)%60)+':'+p(t%60)};
 const say=(x,c='',d=5)=>{const m=$('msg');m.textContent=x;m.className=c;m.hidden=false;msgT=d};
 function start(){wet=opt.wet;load();G={s:W.ys,sb:W.ys,v:0,a:0,t:0,n:-5,tr:0,br:1,idx:0,door:0,dt:0,pax:0,exT:0,zb:0,zt:'',res:[],en:0,rough:0,over:false,sig:null,ann:-1,per:[],pst:-1,pen:0,why:[],jolt:0,slip:0,held:0,miss:-1,kl:-99,sand:0,lim:15,wait:0};pos();
-  traffic();document.body.classList.remove('mn');people(0);fin=false;paused=false;view=0;setN(-5);$('cab').style.display='';$('cam').textContent='Außen';$('menu').hidden=true;$('dlg').hidden=true;stream(G.s,true);
+  traffic();document.body.classList.remove('mn');people(0);fin=false;paused=false;view=0;setN(-5);$('cab').style.display='';$('cam').textContent='Außen';$('wisch').style.display=HI()&&wet===2?'none':'';$('menu').hidden=true;$('dlg').hidden=true;stream(G.s,true);
   say(`Ausfahrt aus ${opt.ri?'der Wendeschleife':'dem Betriebshof'}. Erster Halt: ${W.st[0].n}.`,'',8);snd.init();try{navigator.wakeLock?.request('screen').catch(()=>{})}catch{}}
 const pos=()=>{const f=fr(G.s);G.px=f.x;G.pz=f.z;G.fx=f.n;G.fz=-f.c};
 const DOORS=[-2.4,2.6,-2.6,2.6,-2.6,2.4].map((z,i)=>-(CAR*((i>>1)+.5)+z)); // Türen, Abstand von der Zugspitze
@@ -78,7 +80,7 @@ function signals(){for(const x of W.xs){if(x.sc<G.s-70||x.sc>G.s+420)continue;
     const Z=(sd>0?x.zA:x.zB).Z;if(Z.auto){const c=colM(x),w=ux(sd,Q('KB',s,sd)+.35),Q0=pt(f,w,0);[[3.12,RED,c===0||c===3],[2.8,YEL,c===1||c===3],[2.48,GRN,c===2]].forEach(([y,col,on])=>lampDot([Q0[0]+b[0]*.125,Q0[1]+y,Q0[2]+b[2]*.125],r,UP,b,col,.105,on))}}
   for(const m of x.arms){const a=m.ax,d=m.d0+3.4,b=[a.n,0,-a.c],r=[-a.c,0,-a.n];const q=[a.x+a.n*d-a.c*4.1+b[0]*.12,a.y,a.z-a.c*d-a.n*4.1+b[2]*.12],c=colC(x);[[3.12,RED,c===0||c===3],[2.8,YEL,c===1||c===3],[2.48,GRN,c===2]].forEach(([y,col,on])=>lampDot([q[0],q[1]+y,q[2]],r,UP,b,col,.105,on))}}}
 function objs(own){return()=>{if(own)drawTram(G.s,0,1,G.door);if(opt.ri?G.s>W.N-430:G.s<330)for(const[s,o]of[[56,4.6],[60,-8.2],[52,8.6],[50,-12.2]])opt.ri?drawTram(W.m(s),-GA-o,-1):drawTram(s,o,1);for(const o of T.opp)if(!o.hid&&Math.abs(o.s-G.s)<520)drawTram(o.s,-GA,-1,o.at&&o.w>1.6&&o.w<13.6?1:0);
-  for(const c of T.cars)drawCar(c);for(const[i,m]of chunks)if(m.ok&&W.cs(i)<G.s+230)for(const c of W.C.p[i])if(!c.off&&(c.p[0]-eye[0])**2+(c.p[2]-eye[2])**2<230*230)drawCar(c);
+  for(const c of T.cars)drawCar(c);for(const[i,m]of chunks)if(m.ok&&W.cs(i)<G.s+(opt.gr===2?400:230))for(const c of W.C.p[i])if(!c.off&&(c.p[0]-eye[0])**2+(c.p[2]-eye[2])**2<(opt.gr===2?16e4:52900))drawCar(c);
   drawFolk(G.per.filter(p=>!p.hid&&p.p));drawFolk(T.peds.filter(p=>p.p).map(p=>(p.v0=p.v0??p.v,{p:p.p,h:p.h,v:p.vv,o:p.o,m:p.m,z:p.z})));signals()}}
 function lights(){glows=[];const E=ENV[wet].n,g=(p,s,c,y)=>glows.push([p,s,c,y]);for(const x of W.xs){if(x.sc<G.s||x.sc>G.s+330)continue;const s=x.s0-.4,go=tramGo(x);g(P(s-.16,ux(1,sigU(s,1)),go?2.62:3.2),.5,[.5,.5,.45],at(W.Y,s));if(x.zA.Z.auto){const c=colM(x);g(P(s-.16,ux(1,Q('KB',s,1)+.35),c===2?2.48:c===1?2.8:3.12),.55,(c===2?GRN:c===1?YEL:RED).map(v=>v*.5),at(W.Y,s))}}
   const L=(c,d,w,y,s,q)=>g([c.p[0]+c.n*d+c.c*w,c.p[1]+y,c.p[2]-c.c*d+c.n*w],s,q,c.p[1]);for(const c of T.cars){const h=c.L/2+.08,k=E>.9?1:E>.2?.6:.16;if((c.p[0]-G.px)**2+(c.p[2]-G.pz)**2>62000)continue;for(const w of[-.58,.58]){L(c,h,w,.72,.5+.5*k,[k,k*.95,k*.8]);const b=c.br?.75:.35*k;L(c,-h,w,.86,.34+(c.br?.12:0),[b,b*.05,b*.03])}
@@ -86,13 +88,13 @@ function lights(){glows=[];const E=ENV[wet].n,g=(p,s,c,y)=>glows.push([p,s,c,y])
   for(const o of T.opp)if(!o.hid&&Math.abs(o.s-G.s)<420)for(const x of[-.74,.74])g(P(clamp(o.s-.15,0,W.N),-GA+x,.84),E>.2?.7:.4,[.8,.76,.64].map(v=>v*(E>.2?1:.4)),at(W.Y,o.s));
   if(E>.9)for(const l of W.lpos){const d=(l[0]-G.px)**2+(l[2]-G.pz)**2;if(d<48000)g(l,l[3]<.8?.9:1.2,[.42,.33,.2],l[1]-6.5)}}
 let CAMX=null;
-function frame3(){const w=cv.width,h=cv.height;if(!G)return;const c=P(Math.min(W.N,G.s+(view?0:34)),0,0);if(ENV[wet].sh)shadowPass(c);frameBegin(w,h,opt.gr?0:1);lights();
+function frame3(){const w=cv.width,h=cv.height;if(!G)return;const c=P(Math.min(W.N,G.s+(view?0:34)),0,0);if(ENV[wet].sh)shadowPass(c);INSET=[2,2,2,2];CAMI=null;frameBegin(w,h,HI()?2:opt.gr===1?0:1);lights();
   const Tm=performance.now()/1000,vb=calm?0:Math.min(1,Math.abs(G.v)/14),bx=Math.sin(Tm*7.3)*.004*vb,by=(Math.sin(Tm*11.7)*.004+Math.sin(Tm*23)*.002)*vb+Math.sin(G.jolt*12)*G.jolt*.025;
   if(view===0){const s=G.s-.75,p=P(s,.08+bx,2.18+by),f0=fr(s),hd=Math.atan2(f0.n,f0.c),q=P(Math.min(W.N,s+11),0,0),z=Math.atan2(q[0]-p[0],-(q[2]-p[2]));let d=z-hd;d-=Math.round(d/6.2832)*6.2832;G.lk=(G.lk||0)+(clamp(d*.75,-.5,.5)-(G.lk||0))*.09;const a=hd+G.lk,gr=(at(W.Y,Math.min(W.N,s+8))-at(W.Y,s))/8;scene({p,f:[Math.sin(a),-.085+gr+clamp(G.a,-2,2)*.012,-Math.cos(a)],roll:0,s:G.s,w:1,objs:objs(0)},0,0,w,h,w>h?1.02:1.2,.18)}
   else{const s=clamp(G.s-LEN*.42,10,W.N-10),f=fr(s),T0=[f.x,f.y+1.8,f.z],a=Math.atan2(f.n,f.c),k=[[2.75,8.2,3.1],[-2.55,9,4.2],[.42,23,7]][view-1],b=a+k[0],want=[T0[0]+Math.sin(b)*k[1],T0[1]+k[2]-1.6,T0[2]-Math.cos(b)*k[1]];if(view===1){const q=P(Math.min(W.N-5,G.s+9),ux(1,W.zi[G.s|0]&&W.zo[W.zi[G.s|0]-1].Z.ge?4.6:3.4),2.3);want.splice(0,3,...q)}if(view===2){const q=P(Math.max(5,G.s-LEN-13),1,5.4);want.splice(0,3,...q)}
     if(view===3){const q=P(Math.min(W.N-5,G.s+24),ux(1,2.4),6.2);want.splice(0,3,...q)}
     CAMX=CAMX&&CAMX.v===view&&Math.hypot(CAMX[0]-want[0],CAMX[2]-want[2])<25?Object.assign(CAMX.map((v,i)=>mix(v,want[i],.12)),{v:view}):Object.assign([...want],{v:view});const t=view===2?P(Math.min(W.N,G.s+6),-.4,1.6):P(G.s-(view===3?9:7),0,1.5);scene({p:[...CAMX],f:sub(t,CAMX),s:G.s,w:view===2?1:-1,objs:objs(1)},0,0,w,h,.95,.15)}
-  const mo=$('mon');if(!mo.hidden){const v=$('view').getBoundingClientRect(),r=mo.getBoundingClientRect(),k=w/v.width,s=G.s+.8,p=P(s,1.95,2.5);glows=[];scene({p,f:sub(P(s-26,1.7,1.1),p),s,w:-1,objs:objs(1)},Math.round((r.left-v.left)*k),Math.round((v.bottom-r.bottom)*k),Math.round(r.width*k),Math.round(r.height*k),.72,.15)}
+  const mo=$('mon');if(!mo.hidden){const v=$('view').getBoundingClientRect(),r=mo.getBoundingClientRect(),k=w/v.width,s=G.s+.8,p=P(s,1.95,2.5);glows=[];INSET=[(r.left-v.left)/v.width,(v.bottom-r.bottom)/v.height,(r.right-v.left)/v.width,(v.bottom-r.top)/v.height];scene({p,f:sub(P(s-26,1.7,1.1),p),s,w:-1,objs:objs(1)},Math.round((r.left-v.left)*k),Math.round((v.bottom-r.bottom)*k),Math.round(r.width*k),Math.round(r.height*k),.72,.15)}
   frameEnd()}
 
 /* ───── Tacho und Streckenband ───── */
@@ -121,8 +123,9 @@ function hud(){const last=G.idx>=W.st.length,q=last?{n:opt.ri?'Abstellplatz':'We
   const L=(i,c,t)=>{const e=$(i);if(e.className!==c)e.className=c;if(t&&e.textContent!==t)e.textContent=t},x=G.sig,sd=x?x.s0-G.s:1e9,go=x&&tramGo(x);L('l1',sd<260?(go?'g':'r'):'',sd<260?(go?'Signal: Fahrt':'Signal: Halt'):'Signal');const o=T.ob<Math.max(80,T.bw+25);L('l2',o?(G.stp>G.s+T.ob-2||T.ob<16?'r':'y'):'',o?'Gleis belegt':'Gleis frei');L('l3',G.over?'r':'',`max. ${G.lim||0}`);L('l4',G.slip>0?'y':G.door?'y':'g',G.slip>0?(G.n>0?'Schleudern':'Gleitschutz'):G.door?'Türen offen':'Türen zu');
   const c=!last&&canDoor()&&!G.door;$('dr').className=G.door?'open':c?'rdy':'';$('dc').className=G.door&&G.dt>0&&!busy()?'rdy':'';$('dc').disabled=!G.door||G.dt<0;$('kl').className=o&&T.ob<45?'call':'';$('sa').className=G.sand>0?'open':G.slip>0?'rdy':'';$('zl').hidden=!G.zb;$('zl').disabled=G.v!==0;
   const mo=!(view===0&&G.door>0);if($('mon').hidden!==mo)$('mon').hidden=mo}
+/* Bildregler: zu langsam, dann erst weniger Bildpunkte, danach „Hoch“ statt „Sehr hoch“ */
 let lt=0,acc=0,fc=0,slow=0,scl=1;
-function size(){const r=$('view').getBoundingClientRect(),d=Math.min(devicePixelRatio||1,opt.gr?1.15:1.5)*scl,w=Math.max(2,Math.round(r.width*d)),h=Math.max(2,Math.round(r.height*d));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}}
+function size(){const r=$('view').getBoundingClientRect(),d=Math.min(devicePixelRatio||1,opt.gr===1?1.15:HI()?2:1.5)*scl,w=Math.max(2,Math.round(r.width*d)),h=Math.max(2,Math.round(r.height*d));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}}
 function loop(t){requestAnimationFrame(loop);const dt=Math.min(.1,(t-lt)/1000);lt=t;if(document.hidden)return;
-  if(G&&!paused&&!self.halt3d){acc+=dt;while(acc>1/60){acc-=1/60;if(!paused)step(1/60)}if(msgT>0&&(msgT-=dt)<=0)$('msg').hidden=true;slow+=(dt-slow)*.03;if(++fc%120===0){if(slow>.03&&scl>.55)scl*=.85;else if(slow<.0185&&scl<1)scl=Math.min(1,scl*1.08)}}
+  if(G&&!paused&&!self.halt3d){acc+=dt;while(acc>1/60){acc-=1/60;if(!paused)step(1/60)}if(msgT>0&&(msgT-=dt)<=0)$('msg').hidden=true;slow+=(dt-slow)*.03;if(++fc%(HI()?60:120)===0){if(slow>.03&&HI()&&scl<.75){sparen=true;scl=1}else if(slow>.03&&scl>.55)scl*=.85;else if(slow<.0185&&scl<1)scl=Math.min(1,scl*1.08)}}
   if(!G||self.halt3d)return;size();stream(G.s,false);frame3();if(G){if(fc%3===0||paused){tacho();band()}if(fc%6===0||paused)hud()}if(fc%3===0||paused)snd.run(!paused)}
