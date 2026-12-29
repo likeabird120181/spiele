@@ -116,10 +116,22 @@ const JV={'Hauptbahnhofa':'o','Hauptbahnhofb':'u','Gartenstadta':'x','Gartenstad
 const OWN=j=>j.v==='b'||j.v==='t',LEV=j=>j.v==='x'||OWN(j);
 /* Viergleisiger Hauptbahnhof: Gleise 1 und 2 für die U1, Gleise 3 und 4 für U2 und U3. An jedem Kopf bleibt eine Weichenverbindung */
 const HBF='Hauptbahnhof',grp=L=>L.id==='U1'?1:2;
-// Wer zweigt ab? Geradeaus liegt die Linie mit der kleinsten Nummer, alle anderen fahren über den Bogen der Weiche
-const bends=(s,x,e,g)=>s===HBF&&g!==grp(e.L)?true:e.L!==(ENDS[s+x]||[]).map(q=>q.L).filter(L=>s!==HBF||grp(L)===g).sort((a,b)=>LINES.indexOf(a)-LINES.indexOf(b))[0];
-function splits(s,x,e,g){const dv=bends(s,x,e,g);if(s===HBF){const E=ENDS[s+x],m=E.indexOf(e),o=E.filter(q=>q!==e&&(g!==grp(e.L)?grp(q.L)===g:g===1?q.L.id==='U3':grp(q.L)===2));return o.length?[{sg:E.indexOf(o[0])<m?-1:1,v:JV[s+x],o:o.map(q=>q.L),me:[e.L],dv}]:[]}
-  return split0(s,x,e).map(j=>({...j,dv}))}
+/* Abstellanlagen liegen fest im Netz. sg: Seite der Anschlussweichen, vom Bahnhof aus gesehen (+ rechts) · d Lage im Netzplan
+   An freien Linienenden liegen sie geradeaus, sonst zweigen sie über Weichen vom Bahnhofskopf ab. Im Hauptbahnhof liegen sie zwischen den Gleispaaren */
+const YARDS={'Flusswiesena':{d:[0,32]},'Kammwegb':{d:[36,0]},'Seebada':{d:[-34,0]},'Flughafenb':{d:[32,0]},'Rosenfelda':{d:[0,34]},'Containerhafena':{d:[0,34]},
+ 'Messegeländea':{sg:-1,d:[-24,26]},'Alter Hafenb':{sg:-1,d:[22,-26]},'Technikparka':{sg:-1,d:[4,36]},'Güterbahnhofb':{sg:1,d:[24,28]},'Alte Mühleb':{sg:1,d:[14,-32]},'Stadiona':{sg:-1,d:[4,34]},
+ 'Universitätb':{sg:-1,d:[4,-34]},'Südringb':{sg:1,d:[10,34]},'Hauptbahnhofa':{d:[-76,-21]},'Hauptbahnhofb':{d:[50,20]}};
+const YL={id:'Y',kz:'Abst.',nm:'Abstellanlage',c:'#5f8aa3'};
+/* Verzweigungen an einem Bahnhofskopf, vom Bahnhof nach außen gezählt. f 1: Weichen zweigen nach außen ab, −1: sie zweigen zum Bahnhof hin ab
+   Geradeaus liegt die Linie mit der kleinsten Nummer, alle anderen fahren über den Bogen (dv). e fehlt: Fahrt von oder zu der Abstellanlage */
+function splits(s,x,e,g){const hb=s===HBF,E=ENDS[s+x]||[],r=[],on=k=>E.filter(q=>grp(q.L)===k).map(q=>q.L),own=hb?on(g):E.map(q=>q.L),m=hb?((g===1)===(x==='b')?1:-1):YARDS[s+x]?.sg||1;
+  if(!e)return own.length?[{sg:-m,v:'x',o:own,me:[YL],dv:true,f:1,y:1}]:[];
+  if(YARDS[s+x])r.push({sg:m,v:'x',o:[YL],me:own,dv:false,f:1,y:1});
+  if(!hb){const dv=e.L!==[...own].sort((a,b)=>LINES.indexOf(a)-LINES.indexOf(b))[0];return[...r,...split0(s,x,e).map(j=>({...j,dv,f:1}))]}
+  // Zwischen den beiden Gleispaaren liegt an jedem Kopf eine Weichenverbindung in beide Richtungen: erst zweigt eine ab, dann mündet die andere ein
+  const X=g!==grp(e.L),t=X?3-g:g,ot=on(3-g);r.push({sg:X?-m:m,v:JV[s+x],o:X?own:ot,me:X?ot:own,dv:X,f:1},{sg:-m,v:'x',o:ot,me:own,dv:X,f:-1,nc:1});
+  if(t===2){const q=E.find(q=>q!==e&&grp(q.L)===2);r.push({sg:E.indexOf(q)<E.indexOf(e)?-1:1,v:JV[s+x],o:[q.L],me:[e.L],dv:e.L.id!=='U2',f:1})}
+  return r}
 function split0(s,x,e){const E=ENDS[s+x]||[],m=E.indexOf(e),v=JV[s+x]||'o',ids=a=>a.map(q=>q.L);if(E.length<2)return[];
   if(E.length===2)return[{sg:m?-1:1,v:v[0],o:ids([E[1-m]]),me:[e.L]}];
   return m===2?[{sg:-1,v:v[0],o:ids([E[0],E[1]]),me:[e.L]}]:[{sg:1,v:v[0],o:ids([E[2]]),me:ids([E[0],E[1]])},{sg:m?-1:1,v:v[1],o:ids([E[1-m]]),me:[e.L]}]}
@@ -131,6 +143,12 @@ const MAXH=36;
 function pathTo(p,to){const from=p[p.length-1],q=[],seen=new Set();if(from===to)return null;
   for(const x of p.length>1?[other(entryEnd(p[p.length-2],from))]:['a','b'])q.push([from,x,[]]);
   while(q.length){const[s,x,w]=q.shift();for(const e of ENDS[s+x]||[]){const[t,y]=farEnd(e,s,x),k=t+y,n=[...w,t];if(t===to)return n;if(seen.has(k))continue;seen.add(k);q.push([t,other(y),n])}}return null}
+/* Leerfahrt zur nächsten Abstellanlage, falls am Endbahnhof keine liegt: durchfahrene Bahnhöfe hinter dem Kopf x */
+function leer(s,x){const q=[[s,x,[]]],seen=new Set();while(q.length){const[a,h,w]=q.shift();if(YARDS[a+h])return w;for(const e of ENDS[a+h]||[]){const[t,y]=farEnd(e,a,h),k=t+other(y);if(!seen.has(k)){seen.add(k);q.push([t,other(y),[...w,t]])}}}return[]}
+// Hängt die Leerfahrten vorn (nur bei neuer Fahrt) und hinten an. l0, l1: Zahl der leer durchfahrenen Bahnhöfe
+function mitLeer(R,vorn=true){const p=R.p,n=p.length-1,A=vorn?leer(p[0],other(exitEnd(p[0],p[1]))).reverse():[],B=n?leer(p[n],other(entryEnd(p[n-1],p[n]))):[],l0=vorn?A.length:R.l0||0;
+  return{...R,p:[...A,...p,...B],x:[...A.map((_,i)=>i),...(R.x||[]).map(i=>i+A.length),...B.map((_,i)=>A.length+n+1+i)],l0,l1:B.length}}
+const BNR=Object.keys(BHF),linien=s=>LINES.filter(L=>L.p.includes(s));
 const validPath=p=>Array.isArray(p)&&p.length>1&&p.length<=MAXH&&p.every((s,i)=>BHF[s]&&(!i||between(p[i-1],s))&&(i<2||exitEnd(p[i-1],s)===other(entryEnd(p[i-2],p[i-1]))));
 
 const YARD=250,ZU=90,LEN=114,CARS=6,CAR=19,SL=160;
@@ -139,17 +157,19 @@ function blur(a,w){const n=a.length,p=new Float64Array(n+1),o=new Float64Array(n
 /* T: 0 Rechteck, 1 Röhre, 2 offen, 3 Station, 4 Abstellanlage, 5 Verzweigung, 6 Ziegel, 7 Fels, 8 Unterwasserröhre */
 const TT={R:0,T:1,O:2,V:2,H:2,S:3,Y:4,J:5,B:6,F:7,U:8},twin=t=>t===1||t===8;
 function world(R){
-  const els=[],st=[],jn=[],ed=[];let s=0;const add=(l,r,g,t,v,x)=>{const e={s,l,r,g,t,v,...x};els.push(e);s+=l;return e};
-  const jadd=(J0,dU,at0,v)=>{const J=dU*J0.sg>0&&J0.v!=='x'?{...J0,v:J0.v==='o'?'b':'t'}:J0,l=JLEN[J.v],s0=s,V=Math.min(v,60);if(OWN(J)){const g=J.v==='b'?38:-38,q=[[80,0],[150,g],[70,0],[150,-g],[36,0]];for(const[d,h]of dU>0?q:q.reverse().map(e=>[e[0],-e[1]]))add(d,0,h,'J',V)}else add(l,0,0,'J',V);jn.push({...J,dU,s0,s1:s0+l,JL:l,at:at0})};
-  add(YARD,0,0,'Y',25);add(ZU,0,0,'R',40);
-  R.p.forEach((n,i)=>{const q=BHF[n],nx=R.p[i+1],E=nx&&between(n,nx),pv=i&&between(R.p[i-1],n),v=(E||pv).L.v,g=n===HBF?grp((pv||E).L):0,ein=pv?entryEnd(R.p[i-1],n):other(exitEnd(n,nx));st.push({n,g,ein,nb:g?((g===1)===(ein==='a')?1:-1):0,k:q.k,c:q.c,q,es:s,p0:s+15,p1:s+145,os:s+17,stop:s+143,gi:i,pass:i>0&&!!nx&&(R.x||[]).includes(i)});add(SL,0,0,'S',v);
-    if(!E)return;const fw=E.A===n&&E.ea===exitEnd(n,nx),x0=fw?E.ea:E.eb,x1=fw?E.eb:E.ea,a=splits(n,x0,E,g),b=splits(nx,x1,E,grp(E.L)).reverse(),s0=s;
-    if(a.length){add(80,0,0,'R',v);a.forEach((j,k)=>{if(k)add(30,0,0,'R',v);jadd(j,1,n,v)});add(60,0,0,'R',v)}
-    for(const e of fw?E.se:[...E.se].reverse().map(e=>[e[0],-e[1],-e[2],e[3]]))add(e[0],e[1],e[2],e[3]||'R',curveV(e[1],v));
-    if(b.length){add(60,0,0,'R',v);b.forEach((j,k)=>{if(k)add(30,0,0,'R',v);jadd(j,-1,nx,v)});add(80,0,0,'R',v)}ed.push({a:s0,b:s,L:E.L})});
-  add(ZU,0,0,'R',40);add(YARD,0,0,'Y',25);
+  const els=[],st=[],jn=[],ed=[];let s=0;const add=(l,r,g,t,v,c=0)=>{const e={s,l,r,g,t,v,c};els.push(e);s+=l;return e};
+  const JM=v=>v==='x'?180:486,jadd=(J0,dir,at0,v)=>{const dU=dir*J0.f,J=dU*J0.sg>0&&J0.v!=='x'?{...J0,v:J0.v==='o'?'b':'t'}:J0,l=JLEN[J.v],pad=JM(J0.v)-l,V=J0.y&&!J0.dv?v:Math.min(v,60);if(pad&&dir<0)add(pad,0,0,'R',v);const s0=s;if(OWN(J)){const g=J.v==='b'?38:-38,q=[[80,0],[150,g],[70,0],[150,-g],[36,0]];for(const[d,h]of dU>0?q:q.reverse().map(e=>[e[0],-e[1]]))add(d,0,h,'J',V)}else add(l,0,0,'J',V);jn.push({...J,dU,s0,s1:s0+l,JL:l,at:at0});if(pad&&dir>0)add(pad,0,0,'R',v)};
+  // Kopf eines Bahnhofs: Verzweigungen in fester Reihenfolge, in beiden Richtungen gleich lang
+  const kopf=(l,dir,n,v,z)=>{if(!l.length)return;add(dir>0?80:z,0,0,'R',v);(dir>0?l:[...l].reverse()).forEach((j,k)=>{if(k)add(65,0,0,'R',v);jadd(j,dir,n,v)});add(dir>0?z:80,0,0,'R',v)};
+  add(YARD,0,0,'Y',25);
+  R.p.forEach((n,i)=>{const q=BHF[n],nx=R.p[i+1],E=nx&&between(n,nx),pv=i&&between(R.p[i-1],n),v=(E||pv).L.v,g=n===HBF?grp((pv||E).L):0,ein=pv?entryEnd(R.p[i-1],n):other(exitEnd(n,nx));const yx=i?other(ein):ein;if(!i){const l=splits(n,ein,null,g);if(l.length)kopf(l,-1,n,40,ZU);else add(ZU,0,0,'R',40)}st.push({n,g,ein,nb:g?((g===1)===(ein==='a')?1:-1):0,k:q.k,c:q.c,q,es:s,p0:s+15,p1:s+145,os:s+17,stop:s+143,gi:i,pass:(R.x||[]).includes(i)});add(SL,0,0,'S',v);
+    if(!E){const l=splits(n,yx,null,g);if(l.length)kopf(l,1,n,40,ZU);else add(ZU,0,0,'R',40);return}const fw=E.A===n&&E.ea===exitEnd(n,nx),x0=fw?E.ea:E.eb,x1=fw?E.eb:E.ea,a=splits(n,x0,E,g),b=splits(nx,x1,E,grp(E.L)),s0=s;
+    kopf(a,1,n,v,60);const ca=s;
+    (fw?E.se:[...E.se].reverse().map(e=>[e[0],-e[1],-e[2],e[3]])).forEach((e,k,q)=>add(e[0],e[1],e[2],e[3]||'R',curveV(e[1],v),(E.i*3+(fw?k:q.length-1-k))%4));const cb=s;
+    kopf(b,-1,nx,v,60);ed.push({a:s0,b:s,ca,cb,fw,E,L:E.L})});
+  add(YARD,0,0,'Y',25);
   const N=s,k=new Float64Array(N+1),g=new Float64Array(N+1),V=new Float32Array(N+1),T=new Uint8Array(N+1),of=new Float64Array(N+1).fill(-4.2),gh=new Float64Array(N+1),co=new Uint8Array(N+1),hb=new Uint8Array(N+1);
-  els.forEach((e,n)=>{for(let i=e.s;i<e.s+e.l;i++){k[i]=e.r?1/e.r:0;g[i]=e.g/1000;V[i]=e.v;T[i]=TT[e.t];gh[i]=e.t==='V'?-9:e.t==='H'?-2.6:-.4;co[i]=n%4;hb[i]=e.t==='H'?1:0;if(twin(T[i]))of[i]=-11.5}});V[N]=V[N-1];T[N]=T[N-1];gh[N]=gh[N-1];of[N]=of[N-1];
+  els.forEach((e,n)=>{for(let i=e.s;i<e.s+e.l;i++){k[i]=e.r?1/e.r:0;g[i]=e.g/1000;V[i]=e.v;T[i]=TT[e.t];gh[i]=e.t==='V'?-9:e.t==='H'?-2.6:-.4;co[i]=e.c;hb[i]=e.t==='H'?1:0;if(twin(T[i]))of[i]=-11.5}});V[N]=V[N-1];T[N]=T[N-1];gh[N]=gh[N-1];of[N]=of[N-1];
   for(const j of jn)if(j.dv)for(let w=0;w<=85;w++)V[Math.round(js(j,w))]=Math.min(V[Math.round(js(j,w))],45);
   for(const q of st){for(let i=0;i<15;i++){T[q.es+i]=T[q.es-1];T[q.es+SL-1-i]=T[q.es+SL]}
     if(T[q.es+3]===2)for(let i=0;i<15;i++)T[q.es+i]=0;if(T[q.es+SL-3]===2)for(let i=0;i<15;i++)T[q.es+SL-1-i]=0;
@@ -165,11 +185,11 @@ function world(R){
   // B: Höhe der übrigen Gleise über unserem, wo wir selbst auf der Brücke oder im Trog fahren
   const B=W.B=new Float32Array(N+1);for(const j of jn)if(OWN(j))for(let i=j.s0;i<=j.s1;i++)B[i]=Y[j.s0]-Y[i];
   // Signale: Einfahrt, Ausfahrt, dazwischen Blocksignale, nie mitten in einer Verzweigung
-  const ha=W.ha;ha.forEach((q,i)=>q.hi=i);
+  const ha=W.ha;ha.forEach((q,i)=>q.hi=i);W.zi=ha[ha.length-1].gi;
   const sg=[{s:185,t:'y'},{s:st[0].es-40,t:'e'},{s:N-30,t:'z'}],free=x=>{const j=jn.find(j=>x>j.s0-6&&x<j.s1+6);return j?(x-j.s0<j.s1-x?j.s0-8:j.s1+8):x};
   st.forEach((q,i)=>{if(i){const a=st[i-1].es+150,b=q.es-40,n=Math.floor((b-a)/520);let l=a;for(let m=1;m<n;m++){const x=free(Math.round((a+(b-a)*m/n)/5)*5);if(x-l>260&&b-x>260){sg.push({s:x,t:'b'});l=x}}sg.push({s:b,t:'e'})}sg.push(q.pass?{s:q.es+150,t:'b'}:{s:q.es+150,t:'a',i:q.hi})});
   // Kreuzungen, auf denen ein Zug vom Zweiggleis unser Gleis quert. p = deckendes Signal, h = Halteplatz des querenden Zuges, c = Ende des Gefahrraums
-  const cr=W.cr=jn.filter(j=>LEV(j)&&j.dU*j.sg>0).map(j=>{const o=j.dU>0,q=o?st.filter(q=>q.es<j.s0).pop():st.find(q=>q.es>j.s0),hp=o?j.s0+j.JL+48:j.s1+12;
+  const cr=W.cr=jn.filter(j=>!j.y&&!j.nc&&LEV(j)&&j.dU*j.sg>0).map(j=>{const o=j.dU>0,q=o?st.filter(q=>q.es<j.s0).pop():st.find(q=>q.es>j.s0),hp=o?j.s0+j.JL+48:j.s1+12;
     return{j,q,o,free:OWN(j),h:!o&&hp+LEN>q.es?q.os:hp,c:o?j.s0+122:j.s1-48,p:OWN(j)?j.s0:o?(q.pass?q.es-40:q.es+150):j.s0-10}});
   for(const c of cr)if(!c.o&&!c.free){for(let i=sg.length-1;i>=0;i--)if(sg[i].t==='b'&&Math.abs(sg[i].s-c.p)<250)sg.splice(i,1);sg.push({s:c.p,t:'k'})}
   W.sg=sg.sort((a,b)=>a.s-b.s);for(const g of W.sg){const l=cr.filter(c=>!c.free&&c.p===g.s);if(l.length)g.x=l}
