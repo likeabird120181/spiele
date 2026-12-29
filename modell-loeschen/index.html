@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Modelle löschen</title>
+<style>body{margin:0;background:#fff;color:#1d1d1f;font:18px/1.5 system-ui,sans-serif}main{max-width:560px;margin:auto;padding:32px 20px}h1{font-size:30px;line-height:1.1}button{display:block;width:100%;min-height:56px;margin:16px 0;border:0;border-radius:14px;background:#b3261e;color:#fff;font:600 18px system-ui,sans-serif}button.zwei{background:#eee;color:#1d1d1f}button:disabled{opacity:.4}[hidden]{display:none!important}#stand{font-weight:600}</style></head>
+<body><main><h1>Modelle löschen</h1>
+<p>Entfernt die Sprachmodelle der Geschichtenwerkstatt aus diesem Browser. Deine Spielstände bleiben erhalten.</p>
+<p id="stand" role="status">Wird geprüft …</p>
+<button id="modelle" hidden>Alle Modelle löschen</button>
+<button id="texte" class="zwei" hidden></button>
+<p><a href="../">Zurück zum Leitstand</a></p></main>
+<script>
+{
+const $=i=>document.getElementById(i),meins=n=>n.startsWith('webllm/')||n==='geschichten';
+const modelle=async()=>{const s=new Set;for(const n of await caches.keys())if(n.startsWith('webllm/'))for(const r of await(await caches.open(n)).keys()){const m=r.url.match(/mlc-ai\/([^/]+-MLC)\//);if(m)s.add(m[1])}return[...s]};
+const texte=()=>{try{return JSON.parse(localStorage.geschichten||'[]').length}catch{return 0}};
+async function zeig(){const namen=(await caches.keys()).filter(meins),m=await modelle();
+ $('stand').textContent=m.length?'Gefunden: '+m.join(', '):namen.length?'Kein vollständiges Modell gefunden, nur Reste.':'Auf diesem Gerät liegt in diesem Browser kein Modell mehr.';
+ $('modelle').hidden=!namen.length;$('modelle').textContent=m.length?'Alle Modelle löschen':'Reste löschen';
+ const t=texte();$('texte').hidden=!t;$('texte').textContent=t===1?'1 gespeicherte Geschichte löschen':t+' gespeicherte Geschichten löschen'}
+$('modelle').onclick=async()=>{$('modelle').disabled=true;$('stand').textContent='Wird gelöscht …';
+ try{for(const r of await navigator.serviceWorker?.getRegistrations?.()||[])if(new URL(r.scope).pathname.endsWith('/geschichten/'))await r.unregister();
+  for(const n of await caches.keys())if(meins(n))await caches.delete(n);await zeig()}
+ catch(e){$('stand').textContent='Das hat nicht geklappt: '+(e?.message||e)}$('modelle').disabled=false};
+$('texte').onclick=()=>{const b=$('texte');if(!b.dataset.ja){b.dataset.ja=1;b.textContent='Wirklich endgültig löschen?';setTimeout(()=>{delete b.dataset.ja;zeig()},5000);return}
+ localStorage.removeItem('geschichten');localStorage.removeItem('eingaben');zeig()};
+if(window.caches)zeig().catch(e=>$('stand').textContent='Prüfen hat nicht geklappt: '+(e?.message||e));else $('stand').textContent='Dieser Browser hat hier nichts gespeichert.';
+/* Der Offline-Speicher des Leitstands legt jede geöffnete Seite als Startseite ab: gleich wieder richtigstellen */
+addEventListener('load',()=>setTimeout(async()=>{try{if(await caches.has('leitstand')){const a=await fetch('../',{cache:'no-cache'});if(a.ok)await(await caches.open('leitstand')).put(new URL('../',location.href).href,a)}}catch{}},500));
+}
+</script></body></html>
