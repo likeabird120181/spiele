@@ -151,7 +151,7 @@ function gleis(x,m,typ,xo,u){const aus=typ==='aus',s0=aus?x.s0:x.s1,f=fr(s0),k=a
 /* Rahmen auf einem Abzweiggleis, d Meter hinter der Weichenspitze; k = −1: entgegen der Zählung */
 const gfr=(g,d,k=1)=>{d=clamp(d,0,g.n-.001);const i=d|0,f=d-i,a=g.p[i],b=g.p[i+1],h=mix(g.H[i],g.H[i+1],f);return{x:mix(a[0],b[0],f),y:mix(g.y0,g.y1,clamp(d/20,0,1)),z:mix(a[1],b[1],f),c:Math.cos(h)*k,n:Math.sin(h)*k}};
 /* Weichen gegen die Spitze in Fahrtrichtung: hier entscheidet die Stellung über den Weg */
-function weichen(w){w.wei=[];w.tips=[];for(const x of w.xs)if(x.br){for(const b of x.br)w.tips.push(b.own.s);const A=x.br.filter(b=>b.typ==='aus');if(!A.length)continue;const s=Math.min(...A.map(b=>b.own.s)),dir=h=>{h-=Math.round(h/6.283185307)*6.283185307;return Math.abs(h)<.6?0:h>0?1:-1},h0=at(w.H,x.s0-1);
+function weichen(w){w.wei=[];w.kl=[];for(const x of w.xs)if(x.br){for(const b of x.br)w.kl.push(b.own.s,b.own.s+(b.typ==='aus'?7.5:-7.5));const A=x.br.filter(b=>b.typ==='aus');if(!A.length)continue;const s=Math.min(...A.map(b=>b.own.s)),dir=h=>{h-=Math.round(h/6.283185307)*6.283185307;return Math.abs(h)<.6?0:h>0?1:-1},h0=at(w.H,x.s0-1);
   w.wei.push({x,s,sig:s-12,opt:[{d:dir(at(w.H,x.s1+1)-h0),ids:[LINIE.id]},...A.map(b=>({d:dir(b.own.H[Math.min(b.own.n,40)]-h0),ids:b.ids}))]})}}
 
 function loadWorld(){

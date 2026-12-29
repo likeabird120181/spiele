@@ -9,6 +9,9 @@ const snd={init(){if(ac){ac.resume();return}try{ac=new(window.AudioContext||wind
   const k=G?Math.abs(at(W.K,G.s-5)):0;s(A.sq.g,mu*(k>1/60&&v>2?Math.min(.32,k*v*.9):0));const p=G?Math.max(G.tr,Math.min(1,G.br)*(v>1.5?.7:0)):0,km=v*3.6,b=95+km*7.4;for(const q of A.o){s(q.o.frequency,b*q.k*.5);s(q.g,mu*p*(q.k===1?.06:.026)*(v>.02||G&&G.tr>.05?1:0))}
   // Schienenstöße an Kreuzungen
   if(G&&on)for(const x of W.xs)for(const c of[x.sc-3,x.sc,x.sc+3])for(const w of[1.6,5.1,8.6,13.6,18.6,23.6,28.6])if(G.sb<c+w&&G.s>=c+w&&v>1)this.hit(.05,170);if(G)G.sb=G.s},
+ // Rad über Weiche: heller Schlag aus Rauschen und dumpfer Stoß
+ klack(f,d){if(!ac||!opt.ton||!A.nb)return;const t=ac.currentTime+.01+d,b=ac.createBufferSource(),q=ac.createBiquadFilter(),g=ac.createGain(),o=ac.createOscillator(),h=ac.createGain(),z=.9+Math.random()*.2;b.buffer=A.nb;q.type='bandpass';q.frequency.value=1500*z;q.Q.value=1.4;g.gain.setValueAtTime(f*1.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.055);b.connect(q);q.connect(g);g.connect(A.m);b.start(t,Math.random()*1.5,.07);
+  o.type='triangle';o.frequency.setValueAtTime(170*z,t);o.frequency.exponentialRampToValueAtTime(62,t+.07);h.gain.setValueAtTime(f*.95,t);h.gain.exponentialRampToValueAtTime(.001,t+.1);o.connect(h);h.connect(A.m);o.start(t);o.stop(t+.12)},
  hit(d,f,v=.3){if(!ac||!opt.ton)return;const t=ac.currentTime,s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=A.nb;b.type='lowpass';b.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(b);b.connect(g);g.connect(A.m);s.start(t,Math.random());s.stop(t+d+.02)},
  crash(){this.hit(.7,900,.9);this.hit(.25,4000,.5)},
  bell(){if(!ac||!opt.ton)return;for(let i=0;i<4;i++){const t=ac.currentTime+i*.135;for(const[f,v]of[[1180,.16],[2360*1.19,.07],[3540*1.31,.035]]){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+.42);o.connect(g);g.connect(A.m);o.start(t);o.stop(t+.45)}}},
@@ -79,7 +82,9 @@ function lampDot(p,r,u,b,c,s,on){model(r,u,b,p,s);draw(M.dot,1,0,on?[...c,1]:[c[
 /* Weichen gegen die Spitze: Stellung 0 ist der eigene Weg. Gestellt wird vom Fahrerplatz, bis kurz vor dem Weichensignal */
 const RI_={'-1':'links',0:'geradeaus',1:'rechts'},PF_={'-1':'↖',0:'↑',1:'↗'},stellbar=w=>w&&w.sig-G.s<170&&w.sig>G.s;
 function stellen(){if(!G||paused)return;const w=G.w;if(!stellbar(w)){say(w&&w.sig<=G.s?'Die Weiche ist schon verriegelt.':'Im Moment ist keine Weiche in Reichweite.');return}w.lage=(w.lage+1)%w.opt.length;w.t=.9;snd.hit(.09,1500,.25);snd.tone(880,.09,.1,.08)}
-function weichenStep(g,s0,dt){for(const t of W.tips)for(const d of[0,8.6,18.6,28.6])if(s0-d<t&&g.s-d>=t&&g.v>1)snd.hit(.06,260,.4);
+/* Achsen, Abstand von der Zugspitze: vier Drehgestelle mit je zwei Achsen */
+const ACHS=[3.2,10.2,20.4,27.4].flatMap(m=>[m-.9,m+.9]);
+function weichenStep(g,s0,dt){if(g.v>.3)for(const k of W.kl)if(k<=g.s&&k>s0-LEN)for(const a of ACHS)if(s0-a<k&&g.s-a>=k)snd.klack(Math.min(1,.3+g.v*.05)*Math.exp(-a/38)*.5,(k-s0+a)/g.v);
   const w=g.w=W.wei.find(w=>w.s>g.s)||null;if(!w)return;if(w.t>0)w.t-=dt;const o=w.opt[w.lage],d=w.sig-g.s;
   if(d<165&&!w.an&&!g.door){w.an=1;w.lage?say(`Weiche steht nach ${RI_[o.d]==='geradeaus'?'geradeaus':RI_[o.d]} (Linie ${o.ids.join(', ')}). Du musst ${w.opt[0].d?'nach '+RI_[w.opt[0].d]:'geradeaus'}: Weiche stellen!`.replace('nach geradeaus','geradeaus'),'bad',8):say(`Weiche steht richtig, ${RI_[o.d]}.`,'good',4)}
   if(s0<=w.sig&&g.s>w.sig&&(w.lage||w.t>0)){w.lage=0;w.t=0;force('Weiche falsch gestellt',20)}}
