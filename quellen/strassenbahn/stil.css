@@ -25,6 +25,8 @@ button:active{background:#566068}button:disabled{opacity:.42}
 #drs{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);gap:8px}
 #drs button{padding:6px 5px;font-size:16px}
 #kl{grid-row:span 1;background:color-mix(in srgb,var(--ln) 45%,#14181b);border-color:#0c0e10}#kl:active,#kl.call{background:var(--ln);color:#1a1500}
+#we{grid-column:1/-1}#we.call{background:var(--warn);color:#1d1500}
+#plan{position:absolute;left:16px;top:12px;background:#17191b;border:0;color:#fff}
 #zl{grid-column:1/-1;background:#c81e12}
 #drs .rdy{background:#0f7a41}#drs .open{background:var(--warn);color:#1d1500}
 #tac{position:relative}#tac canvas,#str canvas{position:absolute;inset:0;width:100%;height:100%}

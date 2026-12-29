@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Straßenbahn-Simulator</title>
-<meta name="claude:search" content="Straßenbahn-Simulator aus der Sicht des Fahrers, für Tablets mit Touch-Bedienung und für den PC. Drei erfundene Linien von je rund vier Kilometern: Linie 4 zu Hafen, Münster und Stadion, Linie 7 durch Park, Altstadt und über den Fluss, Linie 9 am Schloss vorbei durch den Bergwald zum Kloster. Mit Autos, Ampeln, Fußgängern, Klingel, Fahrplan und Wertung, bei Tag, Nacht, Regen oder Schnee. 3D-Ansicht mit Pult, Tacho und Streckenband. Auch: Tram-Simulator, streetcar driver simulator.">
+<meta name="claude:search" content="Straßenbahn-Simulator aus der Sicht des Fahrers, für Tablets mit Touch-Bedienung und für den PC. Vier erfundene Linien in einem gemeinsamen Netz mit Weichen, die man selbst stellt: Linie 2 über Zoo und Hauptbahnhof zum Flughafen, Linie 4 zu Hafen, Münster und Stadion, Linie 7 durch Park, Altstadt und über den Fluss, Linie 9 am Schloss vorbei durch den Bergwald zum Kloster. Mit Autos, Ampeln, Fußgängern, Klingel, Fahrplan und Wertung, bei Tag, Nacht, Regen oder Schnee. 3D-Ansicht mit Pult, Tacho und Streckenband. Auch: Tram-Simulator, streetcar driver simulator.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="stil.css">
@@ -13,14 +13,14 @@
    <button id="cam">Außen</button><button id="pau">Pause</button></div>
   <div id="msg" role="status" hidden></div><div id="mon" hidden><span>Türspiegel</span></div></div>
  <div id="desk">
-  <div id="drs"><button id="dr">Türen öffnen</button><button id="dc">Türen schließen</button><button id="kl">Klingel</button><button id="sa">Sand</button><button id="zl" hidden>Zwangsbremse lösen</button></div>
+  <div id="drs"><button id="dr">Türen öffnen</button><button id="dc">Türen schließen</button><button id="kl">Klingel</button><button id="sa">Sand</button><button id="we" disabled>Weiche stellen</button><button id="zl" hidden>Zwangsbremse lösen</button></div>
   <div id="tac"><canvas id="tc" role="img" aria-label="Tacho"></canvas></div>
   <div id="rt"><div id="lam"><span id="l1">Signal</span><span id="l2">Gleis frei</span><span id="l3">Tempo</span><span id="l4">Türen zu</span></div><div id="str"><canvas id="sc" role="img" aria-label="Streckenband mit Kurven, Tempolimits, Signalen, Haltestellen und Autos"></canvas></div></div>
  </div>
  <div id="lev"><div id="lvl"></div><div id="trk" role="slider" tabindex="0" aria-label="Fahr-Brems-Hebel" aria-orientation="vertical" aria-valuemin="-6" aria-valuemax="5" aria-valuenow="-5"><i></i><div id="knob"></div></div></div>
 </div>
 <div class="ov" id="menu">
- <div id="mapw"><canvas id="map" role="img" aria-label="Stadtplan mit dem Verlauf der Linie"></canvas></div>
+ <div id="mapw"><canvas id="map" role="img" aria-label="Stadtplan mit dem Verlauf der Linie"></canvas><button id="plan">Netzplan</button></div>
  <div id="sheet"><div id="kopf"><h1><span class="bul">7</span>Straßenbahn</h1><div id="lin" role="group" aria-label="Linie wählen"></div></div><p id="fakt"></p><div id="opts" class="opt"></div>
   <div class="row"><button class="go" id="go">Dienst beginnen</button><button id="hlp">Bedienung</button><button id="ful">Vollbild</button></div></div>
 </div>

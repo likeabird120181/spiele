@@ -55,7 +55,7 @@ const wheel=(s,x,y,z,r,w)=>{const n=18;for(let i=0;i<n;i++){const u=i/n*6.283,v=
 /* Lackierung: Weiß, Anthrazit, sonnengelbe Enden, dazwischen ein türkiser Schrägstreifen */
 const LK={weiss:[240,241,237],gelb:[250,184,12],tuer:[250,184,12],akz:[0,150,160]};
 const CARS=3,CAR=10.2;let TR={};
-function tramTeil(K0){const k=K0===3?1:K0; // 0 Mittelteil, 1 Bug (weiß), 2 Heck (rot)
+function tramTeil(K0,li=null){const k=K0===3?1:K0; // 0 Mittelteil, 1 Bug (weiß), 2 Heck (rot)
   nv=0;ox=oy=oz=0;const lc=LK.gelb,dk=[30,33,37],gr=[52,57,62],zf=k?-CAR/2+1.7:-CAR/2+.22,zb=CAR/2-.22,NE=night()?.62:.1;
   const strip=(p,c,l,L=1,E=0,z0=zf,z1=zb)=>{lay(l,L,1,E);col(c);for(let i=0;i<p.length-1;i++)for(const s of[-1,1])quad([s*p[i+1][0],p[i+1][1],z0],[s*p[i+1][0],p[i+1][1],z1],[s*p[i][0],p[i][1],z1],[s*p[i][0],p[i][1],z0],0,0,(z1-z0)/4,.5)};
   strip([[1.1,.2],[1.17,.42]],gr,TX.lack);strip([[1.2,1.08],[1.2,2.62]],dk,TX.lack);
@@ -80,7 +80,7 @@ function tramTeil(K0){const k=K0===3?1:K0; // 0 Mittelteil, 1 Bug (weiß), 2 Hec
     const S2=(y,a)=>{const s=Math.sin(a),c=Math.cos(a);return[(hw(y)+.012)*Math.sign(s)*Math.abs(s)**.72,y,zf-(dep(y)+.012)*Math.abs(c)**.62]},band=(y0,y1,a0,a1,c,e)=>{lay(TX.w,1,1,e);col(c);const m=8;for(const s of[-1,1])for(let i=0;i<m;i++){const u=s*mix(a0,a1,i/m),v=s*mix(a0,a1,(i+1)/m);quad(S2(y1,u),S2(y1,v),S2(y0,v),S2(y0,u))}};
     lay(TX.lack,1,1);band(1.185,1.225,.3,1.25,k===1?[255,252,240]:[236,40,30],k===1?1:.95);{const m=14;lay(TX.lack,1,1);col(LK.akz);for(let i=0;i<m;i++){const u=mix(-1.5,1.5,i/m),v=mix(-1.5,1.5,(i+1)/m);quad(S2(.5,u),S2(.5,v),S2(.42,v),S2(.42,u))}}
     const zt=y=>zf-dep(y)*.985;lay(TX.w,1,1);col(16,17,19);tube([.05,1.36,zt(1.36)-.06],[.5,2.3,zt(2.3)-.05],.014,.01,5);
-    const[l,uv]=nameUV((K0===1)!==!!opt.ri?'>'+LINIE.ziel:'>Betriebshof');lay(TX.w,1,1);col(8,8,9);quad([.72,2.97,zt(2.94)+.02],[-.72,2.97,zt(2.94)+.02],[-.72,2.67,zt(2.69)-.07],[.72,2.67,zt(2.69)-.07]);lay(l,1,1,1);col(255,255,255);quad([.68,2.95,zt(2.94)],[-.68,2.95,zt(2.94)],[-.68,2.69,zt(2.69)-.09],[.68,2.69,zt(2.69)-.09],...uv);
+    const[l,uv]=nameUV(li?zielSchild(li):(K0===1)!==!!opt.ri?'>'+LINIE.ziel:'>Betriebshof');lay(TX.w,1,1);col(8,8,9);quad([.72,2.97,zt(2.94)+.02],[-.72,2.97,zt(2.94)+.02],[-.72,2.67,zt(2.69)-.07],[.72,2.67,zt(2.69)-.07]);lay(l,1,1,1);col(255,255,255);quad([.68,2.95,zt(2.94)],[-.68,2.95,zt(2.94)],[-.68,2.69,zt(2.69)-.09],[.68,2.69,zt(2.69)-.09],...uv);
     for(const s of[-1,1]){const zz=zf-dep(.8)*.86-.03;lay(TX.w,1,1);col(20,21,23);disc(s*.74,.84,zz-.1,.17,12,1.25);lay(TX.w,1,1,k===1?1:.95);col(k===1?[255,250,232]:[230,30,22]);disc(s*.74,.84,zz-.13,.105,10);lay(TX.w,1,1,.4);col(255,150,40);disc(s*.96,.84,zz+.02,.05,8);if(k===1){lay(TX.lack,1,1);col(26,28,30);tube([s*1.2,2.5,zf-.4],[s*1.42,2.42,zf-.7],.018,.018,5);lb(Math.min(s*1.38,s*1.52),Math.max(s*1.38,s*1.52),1.98,2.42,zf-.76,zf-.68)}}
     lay(TX.w,1,1,1);col(255,250,232);if(k===1)disc(0,2.62,zt(2.6)-.09,.07,8)}
   return mesh()}
@@ -105,7 +105,7 @@ function carMesh(m,k){const key=m*16+k;if(CM.has(key))return CM.get(key);nv=0;ox
 
 let UB=null,LB=null;
 function models(){for(const k in M)for(const m of[M[k]].flat(2))if(m)free(m);for(const m of CM.values())free(m);CM.clear();LAMPS=null;AOB=null;OUT=null;M={};
-  M.tr=[0,1,2,3].map(tramTeil);M.man=FOLK.map(()=>[]);mann(0,0);mann(1,0);
+  M.tr=[0,1,2,3].map(k=>tramTeil(k));M.trx={};for(const l of andere())M.trx[l.id]=[,,tramTeil(2,l.id),tramTeil(3,l.id)];M.man=FOLK.map(()=>[]);mann(0,0);mann(1,0);
   nv=0;ox=oy=oz=0;lay(TX.w,1,1,.95);col(255,236,190);quad([1.245,2.66,-.66],[1.245,2.66,.66],[1.245,.34,.66],[1.245,.34,-.66]);lay(TX.lack,1,1);col(LK.tuer);for(const d of[-1,1])lb(1.25,1.3,.36,2.66,d*.95-.32,d*.95+.32);lay(TX.win,1,1,.3);col(200,200,196);for(const d of[-1,1])quad([1.305,2.5,d*.95-.24],[1.305,2.5,d*.95+.24],[1.305,.75,d*.95+.24],[1.305,.75,d*.95-.24]);M.gap=mesh();
   nv=0;lay(TX.w,1,1,1);col(255,255,255);disc(0,0,0,1,12);M.dot=mesh();nv=0;lay(TX.w,1,1,1);col(255,255,255);quad([-1,.2,0],[1,.2,0],[1,-.2,0],[-1,-.2,0]);M.bar=mesh();
   nv=0;lay(TX.glow,1,0,1);col(255,255,255);quad([-1,1,0],[1,1,0],[1,-1,0],[-1,-1,0]);M.glow=mesh();nv=0;lay(TX.w);col(0,0,0);quad([-1,0,-1],[1,0,-1],[1,0,1],[-1,0,1]);M.blob=mesh();for(let m=0;m<AUTO.length;m++)for(let k=0;k<LACK.length;k++)carMesh(m,k)}
@@ -120,8 +120,8 @@ const model=(r,u,b,o,s=1)=>{mm[0]=r[0]*s;mm[1]=r[1]*s;mm[2]=r[2]*s;mm[4]=u[0]*s;
 const NOT=[1,1,1,1],draw=(m,L=1,O=1,t=NOT)=>{gl.uniformMatrix4fv(PR.u.M,false,mm);if(PR.u.lo){gl.uniform2f(PR.u.lo,L,O);gl.uniform4fv(PR.u.tint,t)}gl.bindVertexArray(m.vao);gl.drawElements(gl.TRIANGLES,m.n,gl.UNSIGNED_SHORT,0);nTri+=m.n/3};
 const UP=[0,1,0],NL=()=>night()?.42:0;
 /* front = Spitze des Zuges, dir ±1 in Streckenrichtung, off = seitlicher Abstand */
-function drawTram(front,off,dir,open=0,lim=null){for(let i=0;i<CARS;i++){const s=front-dir*CAR*(i+.5);if(s<4||s>W.N-4)continue;const A=P(s+dir*3.4,off,0),B=P(s-dir*3.4,off,0),f=nor(sub(A,B)),r=nor(crs(f,UP)),u=crs(r,f),c=[(A[0]+B[0])/2,(A[1]+B[1])/2,(A[2]+B[2])/2],last=i===CARS-1;
-    if(!seen(c,9))continue;if(last)model(r.map(v=>-v),u,f,c);else model(r,u,f.map(v=>-v),c);draw(M.tr[i===0?(dir>0?1:3):last?2:0],NL(),1);blobs.push([c,r,f,1.75,5.4,.55]);
+function drawTram(front,off,dir,open=0,li=null){const X=li&&M.trx[li];for(let i=0;i<CARS;i++){const s=front-dir*CAR*(i+.5);if(s<4||s>W.N-4)continue;const A=P(s+dir*3.4,off,0),B=P(s-dir*3.4,off,0),f=nor(sub(A,B)),r=nor(crs(f,UP)),u=crs(r,f),c=[(A[0]+B[0])/2,(A[1]+B[1])/2,(A[2]+B[2])/2],last=i===CARS-1;
+    if(!seen(c,9))continue;if(last)model(r.map(v=>-v),u,f,c);else model(r,u,f.map(v=>-v),c);{const k=i===0?(dir>0?1:3):last?2:0;draw(X&&X[k]||M.tr[k],NL(),1)};blobs.push([c,r,f,1.75,5.4,.55]);
     if(open>.3)for(const z of last?[2.6,-2.4]:i?[-2.6,2.6]:[-2.4,2.6]){const k=[0,1,2].map(q=>c[q]-f[q]*(last?-1:1)*z*(last?-1:1));model(r,u,f.map(v=>-v),k);draw(M.gap,1,1)}}}
 function drawCar(c){const f=[c.n,0,-c.c],r=[c.c,0,c.n];if(!seen(c.p,3))return;model(r,UP,[-f[0],0,-f[2]],c.p);draw(carMesh(c.m,c.f),NL(),1);blobs.push([c.p,r,f,AUTO[c.m].p[4][1]+.28,AUTO[c.m].L/2+.3,.62])}
 function drawFolk(L){const T=performance.now()/1000;for(const p of L){if(p.on===0||!seen(p.p,1.2))continue;const d=Math.hypot(p.p[0]-eye[0],p.p[2]-eye[2]);if(d>150)continue;const c=Math.cos(p.h),n=Math.sin(p.h),sp=p.v||0,ph=sp>.1?1+Math.floor(T*sp*6+p.o*2)%8:0,ms=mann(p.m,ph,d>(opt.gr===1?18:opt.gr===2?70:34));if(!ms)continue;model([c,0,n],UP,[-n,0,c],[p.p[0],p.p[1]-.005,p.p[2]],p.z);draw(ms,NL(),1);if(d<60)blobs.push([p.p,[c,0,n],[n,0,-c],.42,.42,.5])}}

@@ -23,7 +23,7 @@ if(!opt.gw&&opt.gr!==1)opt.gr=!SOFT&&HDR&&matchMedia('(hover:hover) and (pointer
 let G=null,paused=true,view=0,msgT=0,fin=false;
 const de=(n,d=0)=>n.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d}),clock=t=>{t=Math.floor(t+8*3600+5*60);const p=n=>String(n).padStart(2,'0');return p(t/3600|0)+':'+p((t/60|0)%60)+':'+p(t%60)};
 const say=(x,c='',d=5)=>{const m=$('msg');m.textContent=x;m.className=c;m.hidden=false;msgT=d};
-function start(){wet=opt.wet;load();G={s:W.ys,sb:W.ys,v:0,a:0,t:0,n:-5,tr:0,br:1,idx:0,door:0,dt:0,pax:0,exT:0,zb:0,zt:'',res:[],en:0,rough:0,over:false,sig:null,ann:-1,per:[],pst:-1,pen:0,why:[],jolt:0,slip:0,held:0,miss:-1,kl:-99,sand:0,lim:15,wait:0};pos();
+function start(){wet=opt.wet;load();for(const w of W.wei){w.lage=Math.random()*w.opt.length|0;w.t=0;w.an=0}G={s:W.ys,sb:W.ys,v:0,a:0,t:0,n:-5,tr:0,br:1,idx:0,door:0,dt:0,pax:0,exT:0,zb:0,zt:'',res:[],en:0,rough:0,over:false,sig:null,ann:-1,per:[],pst:-1,pen:0,why:[],jolt:0,slip:0,held:0,miss:-1,kl:-99,sand:0,lim:15,wait:0};pos();
   traffic();document.body.classList.remove('mn');people(0);fin=false;paused=false;view=0;setN(-5);$('cab').style.display='';$('cam').textContent='Außen';$('wisch').style.display=HI()&&wet===2?'none':'';$('menu').hidden=true;$('dlg').hidden=true;stream(G.s,true);
   say(`Ausfahrt aus ${opt.ri?'der Wendeschleife':'dem Betriebshof'}. Erster Halt: ${W.st[0].n}.`,'',8);snd.init();try{navigator.wakeLock?.request('screen').catch(()=>{})}catch{}}
 const pos=()=>{const f=fr(G.s);G.px=f.x;G.pz=f.z;G.fx=f.n;G.fz=-f.c};
@@ -56,6 +56,7 @@ function step(dt){const g=G;g.t+=dt;pos();tacc+=dt;if(tacc>=1/30){trafficStep(ta
   const f=forces(g.s,g.v,g.tr,g.br,g.pax),v0=g.v;let v=lock?0:move(g.s,g.v,f,dt);const a=(v-v0)/dt;if(v===0&&v0!==0&&Math.abs(g.a)>.75&&Math.abs(v0)<.3){g.jolt=1;g.rough+=Math.min(12,(Math.abs(g.a)-.75)*18)}
   g.slip=f.sl&&g.v?.4:Math.max(0,g.slip-dt);const na=g.a+(a-g.a)*Math.min(1,dt*5),jk=(na-g.a)/dt;g.a=v===0&&v0!==0?0:na;if(Math.abs(jk)>1.9&&v)g.rough+=(Math.abs(jk)-1.9)*dt*4;if(g.a<-1.6)g.rough+=dt*5;g.jolt=Math.max(0,g.jolt-dt*1.6);
   const la=Math.abs(v*v*at(W.K,g.s-5))-1.05;if(la>0)g.rough+=la*dt*8;g.v=v;const s0=g.s;g.s=clamp(g.s+v*dt,40,W.N-10);g.en+=(f.Ft*Math.max(0,v)/.86-(v>1.5?Math.min(f.Fb,.95*f.m)*v*.45:0))*dt/3.6e6;
+  weichenStep(g,s0,dt);
   for(const x of W.xs)if(s0<=x.s0&&g.s>x.s0&&!tramGo(x))force('Haltsignal überfahren',40);
   const km=v*3.6,lim=g.lim=limit();if(km>lim+3){if(!g.over)snd.tone(980,.35,0,.2,'square');g.over=true;if(km>lim+12)force(`${Math.round(km)} statt ${lim} km/h`,20)}else g.over=false;
   if(v<-.02&&km<-4)force('Zurückgerollt',15);
@@ -75,17 +76,26 @@ function dialog(h){$('dlg').firstElementChild.innerHTML=h;$('dlg').hidden=false}
 const RED=[1,.1,.06],YEL=[1,.66,.06],GRN=[.08,1,.42],WHT=[1,.98,.9];
 /* Lichter der Signale: p Ort, F Blickachse des Signals (von wo es gesehen wird) */
 function lampDot(p,r,u,b,c,s,on){model(r,u,b,p,s);draw(M.dot,1,0,on?[...c,1]:[c[0]*.06+.02,c[1]*.06+.02,c[2]*.06+.02,1])}
-function signals(){for(const x of W.xs){if(x.sc<G.s-70||x.sc>G.s+420)continue;
+/* Weichen gegen die Spitze: Stellung 0 ist der eigene Weg. Gestellt wird vom Fahrerplatz, bis kurz vor dem Weichensignal */
+const RI_={'-1':'links',0:'geradeaus',1:'rechts'},PF_={'-1':'↖',0:'↑',1:'↗'},stellbar=w=>w&&w.sig-G.s<170&&w.sig>G.s;
+function stellen(){if(!G||paused)return;const w=G.w;if(!stellbar(w)){say(w&&w.sig<=G.s?'Die Weiche ist schon verriegelt.':'Im Moment ist keine Weiche in Reichweite.');return}w.lage=(w.lage+1)%w.opt.length;w.t=.9;snd.hit(.09,1500,.25);snd.tone(880,.09,.1,.08)}
+function weichenStep(g,s0,dt){for(const t of W.tips)for(const d of[0,8.6,18.6,28.6])if(s0-d<t&&g.s-d>=t&&g.v>1)snd.hit(.06,260,.4);
+  const w=g.w=W.wei.find(w=>w.s>g.s)||null;if(!w)return;if(w.t>0)w.t-=dt;const o=w.opt[w.lage],d=w.sig-g.s;
+  if(d<165&&!w.an&&!g.door){w.an=1;w.lage?say(`Weiche steht nach ${RI_[o.d]==='geradeaus'?'geradeaus':RI_[o.d]} (Linie ${o.ids.join(', ')}). Du musst ${w.opt[0].d?'nach '+RI_[w.opt[0].d]:'geradeaus'}: Weiche stellen!`.replace('nach geradeaus','geradeaus'),'bad',8):say(`Weiche steht richtig, ${RI_[o.d]}.`,'good',4)}
+  if(s0<=w.sig&&g.s>w.sig&&(w.lage||w.t>0)){w.lage=0;w.t=0;force('Weiche falsch gestellt',20)}}
+function weichenBild(){for(const w of W.wei){if(w.sig<G.s-30||w.sig>G.s+330)continue;const f=fr(w.sig),q=pt(f,ux(1,weiU(w.sig,1)),2.79),b=[-f.n,0,f.c],r=[f.c,0,f.n],a=w.opt[w.lage].d*.8,c=Math.cos(a),s=Math.sin(a),o=[q[0]+b[0]*.115,q[1],q[2]+b[2]*.115],up=[r[0]*s,c,r[2]*s];if(w.t>0&&(performance.now()/120|0)%2)continue;model(up,[-r[0]*c,s,-r[2]*c],b,o,.24);draw(M.bar,1,0,NOT);
+  for(const e of[-1,1]){const z=a+e*2.5,C=Math.cos(z),S=Math.sin(z),tp=[0,1,2].map(i=>o[i]+up[i]*.24+[r[0]*S,C,r[2]*S][i]*.09);model([r[0]*S,C,r[2]*S],[-r[0]*C,S,-r[2]*C],b,tp,.11);draw(M.bar,1,0,NOT)}}}
+function signals(){weichenBild();for(const x of W.xs){if(x.sc<G.s-70||x.sc>G.s+420)continue;
   for(const[s,sd]of[[x.s0-.4,1],[x.s1+.4,-1]]){const f=fr(s),k=-sd,q=pt(f,ux(sd,sigU(s,sd)),0),b=[f.n*k,0,-f.c*k],r=[f.c*sd,0,f.n*sd],p=(y,e=0)=>[q[0]+b[0]*.125+r[0]*e,q[1]+y,q[2]+b[2]*.125+r[2]*e];const go=tramGo(x),y=go?2.62:3.2;if(go)model(UP,[-r[0],0,-r[2]],b,p(y),.15);else model(r,UP,b,p(y),.15);draw(M.bar,1,0,NOT);
     const Z=(sd>0?x.zA:x.zB).Z;if(Z.auto){const c=colM(x),w=ux(sd,Q('KB',s,sd)+.35),Q0=pt(f,w,0);[[3.12,RED,c===0||c===3],[2.8,YEL,c===1||c===3],[2.48,GRN,c===2]].forEach(([y,col,on])=>lampDot([Q0[0]+b[0]*.125,Q0[1]+y,Q0[2]+b[2]*.125],r,UP,b,col,.105,on))}}
-  for(const m of x.arms){const a=m.ax,d=m.d0+3.4,b=[a.n,0,-a.c],r=[-a.c,0,-a.n];const q=[a.x+a.n*d-a.c*4.1+b[0]*.12,a.y,a.z-a.c*d-a.n*4.1+b[2]*.12],c=colC(x);[[3.12,RED,c===0||c===3],[2.8,YEL,c===1||c===3],[2.48,GRN,c===2]].forEach(([y,col,on])=>lampDot([q[0],q[1]+y,q[2]],r,UP,b,col,.105,on))}}}
-function objs(own){return()=>{if(own)drawTram(G.s,0,1,G.door);if(opt.ri?G.s>W.N-430:G.s<330)for(const[s,o]of[[56,4.6],[60,-8.2],[52,8.6],[50,-12.2]])opt.ri?drawTram(W.m(s),-GA-o,-1):drawTram(s,o,1);for(const o of T.opp)if(!o.hid&&Math.abs(o.s-G.s)<520)drawTram(o.s,-GA,-1,o.at&&o.w>1.6&&o.w<13.6?1:0);
+  for(const m of x.arms){const a=m.ax,d=m.d0+3.4,b=[a.n,0,-a.c],r=[-a.c,0,-a.n];const q=[a.x+a.n*d-a.c*m.mu+b[0]*.12,a.y,a.z-a.c*d-a.n*m.mu+b[2]*.12],c=colC(x);[[3.12,RED,c===0||c===3],[2.8,YEL,c===1||c===3],[2.48,GRN,c===2]].forEach(([y,col,on])=>lampDot([q[0],q[1]+y,q[2]],r,UP,b,col,.105,on))}}}
+function objs(own){return()=>{if(own)drawTram(G.s,0,1,G.door);if(opt.ri?G.s>W.N-430:G.s<330)for(const[s,o]of[[56,4.6],[60,-8.2],[52,8.6],[50,-12.2]])opt.ri?drawTram(W.m(s),-GA-o,-1):drawTram(s,o,1);for(const o of T.opp)if(!o.hid&&Math.abs(o.s-G.s)<520)onAx({f:s=>oF(o,s)},()=>drawTram(o.s,0,-1,o.at&&o.w>1.6&&o.w<13.6?1:0,o.li));
   for(const c of T.cars)drawCar(c);for(const[i,m]of chunks)if(m.ok&&W.cs(i)<G.s+(opt.gr===2?400:230))for(const c of W.C.p[i])if(!c.off&&(c.p[0]-eye[0])**2+(c.p[2]-eye[2])**2<(opt.gr===2?16e4:52900))drawCar(c);
   drawFolk(G.per.filter(p=>!p.hid&&p.p));drawFolk(T.peds.filter(p=>p.p).map(p=>(p.v0=p.v0??p.v,{p:p.p,h:p.h,v:p.vv,o:p.o,m:p.m,z:p.z})));signals()}}
 function lights(){glows=[];const E=ENV[wet].n,g=(p,s,c,y)=>glows.push([p,s,c,y]);for(const x of W.xs){if(x.sc<G.s||x.sc>G.s+330)continue;const s=x.s0-.4,go=tramGo(x);g(P(s-.16,ux(1,sigU(s,1)),go?2.62:3.2),.5,[.5,.5,.45],at(W.Y,s));if(x.zA.Z.auto){const c=colM(x);g(P(s-.16,ux(1,Q('KB',s,1)+.35),c===2?2.48:c===1?2.8:3.12),.55,(c===2?GRN:c===1?YEL:RED).map(v=>v*.5),at(W.Y,s))}}
   const L=(c,d,w,y,s,q)=>g([c.p[0]+c.n*d+c.c*w,c.p[1]+y,c.p[2]-c.c*d+c.n*w],s,q,c.p[1]);for(const c of T.cars){const h=c.L/2+.08,k=E>.9?1:E>.2?.6:.16;if((c.p[0]-G.px)**2+(c.p[2]-G.pz)**2>62000)continue;for(const w of[-.58,.58]){L(c,h,w,.72,.5+.5*k,[k,k*.95,k*.8]);const b=c.br?.75:.35*k;L(c,-h,w,.86,.34+(c.br?.12:0),[b,b*.05,b*.03])}
     if(c.k==='e'&&c.st||c.stall>0&&c.sd||c.crash>0||c.off&&Math.abs(c.off.p.s-c.s)<24||c.k==='p'&&c.d<16&&!c.path.stops.length){if((performance.now()/420|0)%2)for(const w of c.crash>0?[-.8,.8]:[c.k==='e'||(c.off?c.off.left:c.left)?-.8:.8])for(const d of[h-.15,-h+.1])L(c,d,w,.8,.42,[1,.5,.05])}}
-  for(const o of T.opp)if(!o.hid&&Math.abs(o.s-G.s)<420)for(const x of[-.74,.74])g(P(clamp(o.s-.15,0,W.N),-GA+x,.84),E>.2?.7:.4,[.8,.76,.64].map(v=>v*(E>.2?1:.4)),at(W.Y,o.s));
+  for(const o of T.opp)if(!o.hid&&Math.abs(o.s-G.s)<420)for(const x of[-.74,.74])g(pt(oF(o,o.s-.15),x,.84),E>.2?.7:.4,[.8,.76,.64].map(v=>v*(E>.2?1:.4)),at(W.Y,o.s));
   if(E>.9)for(const l of W.lpos){const d=(l[0]-G.px)**2+(l[2]-G.pz)**2;if(d<48000)g(l,l[3]<.8?.9:1.2,[.42,.33,.2],l[1]-6.5)}}
 let CAMX=null;
 function frame3(){const w=cv.width,h=cv.height;if(!G)return;const c=P(Math.min(W.N,G.s+(view?0:34)),0,0);if(ENV[wet].sh)shadowPass(c);INSET=[2,2,2,2];CAMI=null;frameBegin(w,h,HI()?2:opt.gr===1?0:1);lights();
@@ -116,12 +126,15 @@ function band(){const[x,w,h]=c2('sc'),B=36,F=w<360?260:400,k=w/(B+F),X=s=>(s-G.s
   if(G.idx>=W.st.length&&W.ye<b){x.strokeStyle='#fff';x.lineWidth=3;x.beginPath();x.moveTo(X(W.ye),y-16);x.lineTo(X(W.ye),y+19);x.stroke();x.fillStyle='#fff';x.font=`600 14px ${FT}`;x.fillText('Abstellplatz',clamp(X(W.ye),44,w-44),h-10)}
   for(const c of T.cars){if(c.k!=='m'||c.s<a||c.s>b)continue;const own=c.dir>0&&at(W.p.LC,c.s)<2.6;x.fillStyle=own?'#ff9d2e':'#aab2b8';x.fillRect(X(c.s)-4*k*.55,y+(c.dir>0?(own?-3:5):-9),Math.max(5,4.4*k),own?6:4)}
   x.fillStyle=LINIE.c;x.fillRect(X(Math.max(a,G.s-LEN)),y-4,X(G.s)-X(Math.max(a,G.s-LEN)),8);
+  // Weichen: Abzweige grau, der gestellte Weg weiß oder rot
+  for(const c of W.xs)if(c.br)for(const z of c.br){const q=X(z.own.s),v=z.typ==='aus'?1:-1;if(q<-40||q>w+40)continue;const W0=W.wei.find(i=>i.x===c),o=W0&&W0.opt.find((o,i)=>i&&o.ids===z.ids),e=o?o.d-W0.opt[0].d:z.sd||1;x.strokeStyle=o&&W0.opt[W0.lage]===o?'#ff5a4c':'#8a949b';x.lineWidth=3;x.beginPath();x.moveTo(q,y);x.lineTo(q+v*16,y+(e<0?-19:19));x.stroke()}
+  for(const c of W.wei)if(c.s>a&&c.s<b){const q=X(c.s);x.fillStyle=c.lage?'#ff5a4c':'#46e07f';x.beginPath();x.arc(q,y,5,0,7);x.fill()}
   for(const c of W.xs)if(c.s0>a&&c.s0<b){const g=tramGo(c),q=X(c.s0);x.fillStyle='#0a0c0e';x.beginPath();x.roundRect(q-9,y-34,18,20,3);x.fill();x.strokeStyle=g?'#46e07f':'#ff5a4c';x.lineWidth=4;x.beginPath();if(g){x.moveTo(q,y-31);x.lineTo(q,y-17)}else{x.moveTo(q-7,y-24);x.lineTo(q+7,y-24)}x.stroke()}
   if(G.v>1){const nt=G.zb||G.n===-6?1.5:G.n<0?-G.n/5:.6,s=stopAt(nt);G.stp=s;if(s<b){const q=X(s),on=G.n<0||G.zb;x.strokeStyle=on?'#ff9d2e':'#ff9d2e90';x.lineWidth=3;x.beginPath();x.moveTo(q,28);x.lineTo(q,h-20);x.stroke();x.font=`600 13px ${FT}`;const t=on?'Halt':'Halt mit B3',m=x.measureText(t).width+10,z=clamp(q,m/2,w-m/2);x.fillStyle='#ff9d2e';x.fillRect(z-m/2,h-38,m,17);x.fillStyle='#1d1500';x.fillText(t,z,h-29)}}}
 function hud(){const last=G.idx>=W.st.length,q=last?{n:opt.ri?'Abstellplatz':'Wendeschleife',stop:W.ye}:W.st[G.idx],d=q.stop-G.s;$('hn').textContent=q.n;$('hd').textContent=G.door?`Abfahrt ${clock(W.dep[G.idx])}`:(Math.abs(d)<60?de(d,1):de(Math.round(d/10)*10))+' m'+(last?', Fahrtende':'');
   const w=G.door?G.idx:G.idx&&G.s<W.st[G.idx-1].stop+20&&G.t<W.dep[G.idx-1]?G.idx-1:-1,ref=w<0?0:G.t-W.dep[w];$('ht').textContent=clock(G.t);$('hp').textContent=w<0?`Ankunft ${clock(last?W.yarr:W.arr[G.idx])}`:ref<0?`Abfahrt in ${Math.ceil(-ref)} s`:`${Math.floor(ref)} s über Plan`;
   const L=(i,c,t)=>{const e=$(i);if(e.className!==c)e.className=c;if(t&&e.textContent!==t)e.textContent=t},x=G.sig,sd=x?x.s0-G.s:1e9,go=x&&tramGo(x);L('l1',sd<260?(go?'g':'r'):'',sd<260?(go?'Signal: Fahrt':'Signal: Halt'):'Signal');const o=T.ob<Math.max(80,T.bw+25);L('l2',o?(G.stp>G.s+T.ob-2||T.ob<16?'r':'y'):'',o?'Gleis belegt':'Gleis frei');L('l3',G.over?'r':'',`max. ${G.lim||0}`);L('l4',G.slip>0?'y':G.door?'y':'g',G.slip>0?(G.n>0?'Schleudern':'Gleitschutz'):G.door?'Türen offen':'Türen zu');
-  const c=!last&&canDoor()&&!G.door;$('dr').className=G.door?'open':c?'rdy':'';$('dc').className=G.door&&G.dt>0&&!busy()?'rdy':'';$('dc').disabled=!G.door||G.dt<0;$('kl').className=o&&T.ob<45?'call':'';$('sa').className=G.sand>0?'open':G.slip>0?'rdy':'';$('zl').hidden=!G.zb;$('zl').disabled=G.v!==0;
+  const c=!last&&canDoor()&&!G.door;$('dr').className=G.door?'open':c?'rdy':'';$('dc').className=G.door&&G.dt>0&&!busy()?'rdy':'';$('dc').disabled=!G.door||G.dt<0;$('kl').className=o&&T.ob<45?'call':'';$('sa').className=G.sand>0?'open':G.slip>0?'rdy':'';{const w=G.w,k=stellbar(w),e=$('we'),t=k?`Weiche ${PF_[w.opt[w.lage].d]} ${RI_[w.opt[w.lage].d]}`:'Weiche stellen';e.className=k?(w.lage?'call':'rdy'):'';e.disabled=!k;if(e.textContent!==t)e.textContent=t}$('zl').hidden=!G.zb;$('zl').disabled=G.v!==0;
   const mo=!(view===0&&G.door>0);if($('mon').hidden!==mo)$('mon').hidden=mo}
 /* Bildregler: zu langsam, dann erst weniger Bildpunkte, danach „Hoch“ statt „Sehr hoch“ */
 let lt=0,acc=0,fc=0,slow=0,scl=1;

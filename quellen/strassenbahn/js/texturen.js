@@ -3,7 +3,9 @@
 const TX={w:0,con:1,asp:2,cob:3,pav:4,grs:5,bal:6,roof:7,brick:8,rock:9,wood:10,metal:11,wat:12,leaf:13,glow:14,lack:15,atl:16,win:17,blech:18,kraut:19,fac:22,shop:29,eg:37,pos:38,nm:39,N:46};
 const ATL=['7','H','15','20','25','30','40','50','60','P','zebra','A','TAXI','warn','noparc','bike','exit','tick','cross','stopp','arr','cafe'];
 const cell=k=>{const i=Math.max(0,ATL.indexOf(String(k))),x=i%8,y=i>>3;return[x/8+.004,y/8+.004,x/8+.121,y/8+.121]};
-const NAMES=()=>[...(W.base||W).st.map(q=>q.n),'>'+LINIE.ziel,'>Betriebshof',...W.lm.filter(m=>m.t).map(m=>'#'+m.t)];
+/* Schilder der Bahnen anderer Linien, sie kommen dem Fahrer entgegen */
+const andere=()=>LINIEN.filter(l=>l!==LINIE&&l.plan.some(p=>p.nr&&LINIE.plan.includes(p))),zielSchild=id=>{const l=LINIEN.find(l=>l.id===id);return`>${id}  ${opt.ri?l.ziel:'Betriebshof'}`};
+const NAMES=()=>[...(W.base||W).st.map(q=>q.n),'>'+LINIE.ziel,'>Betriebshof',...andere().map(l=>zielSchild(l.id)),...W.lm.filter(m=>m.t).map(m=>'#'+m.t)];
 const nameUV=n=>{const i=NAMES().indexOf(n),v=i%4/4;return[TX.nm+(i>>2),[.004,v+.004,.996,v+.246]]};
 const SHOPS=[['Bäckerei Krume','#7a3e1c','#f6e3bd'],['Café Linde','#234a3a','#f2e6c8'],['Apotheke','#f4f4f0','#c0202a'],['Buchladen','#1f3a5c','#f3ead2'],['Blumen Rosa','#7d2f55','#fbe9ee'],['Optik Klar','#e9eef0','#174a63'],['Friseur Schnitt','#2b2b2e','#f0c14a'],['Eisdiele Venezia','#c8443a','#fff6e2'],['Spielwaren','#f0b323','#7a1f1f'],['Fahrrad Kette','#33424a','#f28a2a'],['Metzgerei Holz','#8a1f24','#fff'],['Kino Lichtburg','#101018','#ffd35a'],['Weinhandlung','#3d1a2a','#e8cfa0'],['Schuhhaus Pfad','#d9cbb2','#3a2a1c'],['Musikhaus','#27305e','#f0e4ff'],['Markt am Eck','#2f7a3a','#fff']];
 let tex=null;
@@ -53,7 +55,7 @@ function textures(){
     else if(k==='tick'){bg('#e8e6df');R(X+8,Y+6,48,20,'#28506e');for(let q=0;q<4;q++)R(X+10,Y+32+q*7,44-q*6,4,'#444')}else{bg('#e9e4d6');cc(cx,cy,24,'#b03a2e')}});up(TX.atl);
   // Namen: je Schicht vier Streifen
   const NM=NAMES();for(let l=0;l<7;l++){fill('#fff');for(let k=0;k<4;k++){const n=NM[l*4+k];if(!n)continue;const Y=k*128,t=n.replace(/^[>#]/,'');let z=n[0]==='#'?70:74,ax='center';if(n[0]==='>'){R(0,Y,S,128,'#0a0a0a');x.fillStyle='#ffb21e'}else if(n[0]==='#'){R(0,Y,S,128,'#d8d0be');x.fillStyle='#2a2620'}else{R(0,Y,S,128,'#fdfcf6');R(0,Y+104,S,24,LINIE.c);x.fillStyle='#15181a'}
-    const f=n[0]==='>'?LINIE.id+'  '+t:t;do x.font=`800 ${z--}px ${FN}`;while(x.measureText(f).width>476);x.textAlign=ax;x.fillText(f,256,Y+(n[0]==='>'||n[0]==='#'?70:58))}up(TX.nm+l)}
+    const f=n[0]==='>'?(/^\d/.test(t)?t:LINIE.id+'  '+t):t;do x.font=`800 ${z--}px ${FN}`;while(x.measureText(f).width>476);x.textAlign=ax;x.fillText(f,256,Y+(n[0]==='>'||n[0]==='#'?70:58))}up(TX.nm+l)}
   /* Fassaden: 4 Fensterachsen (je 2,3 m) × 2 Geschosse (je 3,3 m) */
   const win=(X,Y,w,h,o={})=>{const{fr:F='#f4f1ea',n=2,tr=.3,cu=1,arc=0}=o,lit=r()<.42,b=5,ps=[];
     x.save();if(arc){x.beginPath();x.moveTo(X-1,Y+h+1);x.lineTo(X-1,Y+arc);x.quadraticCurveTo(X+w/2,Y-arc*.8,X+w+1,Y+arc);x.lineTo(X+w+1,Y+h+1);x.clip()}
