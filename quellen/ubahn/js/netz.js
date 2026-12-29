@@ -195,3 +195,6 @@ const nbT=q=>q.nb>0?[{x:4.3,d:-1},{x:15.8,d:1}]:[{x:-15.8,d:1},{x:-27.3,d:-1}],n
 const gleis=(q,nb,re)=>{const i=((q.nb>0)===nb?2:0)+(re?1:0);return q.ein==='a'?i+1:4-i};
 function nbTrain(q,k,t){const z=nbT(q)[k],P=k?210:175,u0=t+(k?150:95),c=Math.floor(u0/P),u=u0-c*P-50,D=u<0?-u:u>27?u-27:0,l=D<15?.45*D*D:101.25+13.5*(D-15);if(l>250)return null;const L=LINES.filter(L=>L.id==='U1'||L.id==='U2'||L.id==='U3').filter(L=>grp(L)!==q.g);
   return{s:(z.d>0?q.stop:q.os)+(u<0?-1:1)*z.d*l,x:z.x,d:z.d,open:u>1.5&&u<24?1:0,L:L[c%L.length]}}
+/* Umsteigebahnhöfe: 0 keiner, 1 andere U-Bahn-Linie oder Straßenbahn, 2 beides. Dort ist der Bahnsteig voller */
+const TRAM=new Set(['Hauptbahnhof','Universität','Zoo','Gartenstadt','Stadtpark','Klinikum','Markthalle','Flughafen','Stadion','Containerhafen','Sternwarte','Theaterplatz']);
+const umst=n=>(new Set(['a','b'].flatMap(x=>(ENDS[n+x]||[]).map(e=>e.L))).size>1?1:0)+(TRAM.has(n)?1:0);
