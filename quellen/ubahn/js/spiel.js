@@ -83,6 +83,7 @@ function forces(s,v,tr,br,pax){const m=168000+pax*75,mu=(outd(s)?[1.6,1.6,.98,.8
 function move(s,v,f,dt){const d=f.Ft+f.Fg,r=f.Fb+f.Fr;let a;if(v===0){if(Math.abs(d)<=r)return 0;a=(d-Math.sign(d)*r)/f.me}else a=(d-Math.sign(v)*r)/f.me;let n=v+a*dt;if(v*n<0&&Math.abs(d)<=r)n=0;return n}
 function stopAt(nt){let s=G.s,v=G.v,br=G.br,tr=G.tr;for(let i=0;i<400&&v>.05;i++){br+=clamp(nt-br,-.21,.21);tr=Math.max(0,tr-.2);v=move(s,v,forces(s,v,tr,br,G.pax),.3);s+=v*.3;if(s>W.N-5||s-G.s>1500)return 1e9}return v>.05?1e9:s}
 // Abstand jeder Achse von der Zugspitze: zwei Drehgestelle mit je zwei Achsen je Wagen
+// Im Führerstand hört man nur die ersten beiden Drehgestelle, von außen den ganzen Zug
 const ACHS=[];for(let c=0;c<CARS;c++)for(const b of[3.3,15.7])for(const a of[-.95,.95])ACHS.push(c*CAR+b+a);
 function step(dt){const g=G;g.t+=dt;signals();
   const q=W.ha[g.idx],lock=g.door>0;if(q&&(lock?g.t>W.dep[g.idx]&&!busy()&&W.sg.some(x=>x.t==='a'&&x.i===g.idx&&x.r):g.sig&&g.sig.r&&g.sig.s<q.stop&&g.v<8))g.held+=dt;let tT=g.n>0&&!lock&&!g.zb?g.n/5:0,tB=g.zb||g.n===-6?1.42:g.n<0?-g.n/5:0;if(lock)tB=1;if(opt.halt&&g.v===0&&g.n<=0)tB=Math.max(tB,.5);
@@ -91,7 +92,7 @@ function step(dt){const g=G;g.t+=dt;signals();
   const f=forces(g.s,g.v,g.tr,g.br,g.pax),v0=g.v;let v=lock?0:move(g.s,g.v,f,dt);const a=(v-v0)/dt;if(v===0&&v0!==0&&Math.abs(g.a)>.62&&Math.abs(v0)<.2){g.jolt=1;g.rough+=Math.min(12,(Math.abs(g.a)-.62)*22)}
   g.slip=f.sl&&g.v?.4:Math.max(0,g.slip-dt);const na=g.a+(a-g.a)*Math.min(1,dt*5),jk=(na-g.a)/dt;g.a=v===0&&v0!==0?0:na;if(Math.abs(jk)>1.1&&v)g.rough+=(Math.abs(jk)-1.1)*dt*6;g.jolt=Math.max(0,g.jolt-dt*1.6);
   const la=Math.abs(v*v*at(W.K,g.s-8))-1.05;if(la>0)g.rough+=la*dt*8;g.v=v;const s0=g.s;g.s=clamp(g.s+v*dt,120,W.N-10);
-  if(v>.3)for(const k of W.kl)if(k<=g.s&&k>s0-LEN)for(const a of ACHS)if(s0-a<k&&g.s-a>=k)snd.klack(Math.min(1,.3+v*.05)*Math.exp(-a/38)*.5,(k-s0+a)/v);
+  if(v>.3)for(const k of W.kl)if(k<=g.s&&k>s0-LEN)for(const a of view?ACHS:ACHS.slice(0,4))if(s0-a<k&&g.s-a>=k)snd.klack(Math.min(1,.3+v*.05)*Math.exp(-a/38)*.5,(k-s0+a)/v);
   g.en+=(f.Ft*Math.max(0,v)/.86-(v>2.5?Math.min(f.Fb,2e5)*v*.42:0))*dt/3.6e6;
   // Sicherheitseinrichtungen
   for(const x of W.sg)if(s0<=x.s&&g.s>x.s){if(x.r){force('Halt zeigendes Signal überfahren',40);const i=W.sg.indexOf(x);g.auf=W.sg[i+1]?.s||0}}
