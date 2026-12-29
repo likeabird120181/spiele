@@ -111,10 +111,16 @@ const farEnd=(e,s,x)=>e.A===s&&e.ea===x?[e.B,e.eb]:[e.A,e.ea],other=x=>x==='a'?'
 for(const s in BHF){const dir=(e,x)=>{const p=e.A===s&&e.ea===x?e.pl:[...e.pl].reverse(),a=p[1][0]-p[0][0],b=p[1][1]-p[0][1],l=Math.hypot(a,b)||1;return[a/l,b/l]},mean=x=>(ENDS[s+x]||[]).map(e=>dir(e,x)).reduce((a,b)=>[a[0]+b[0],a[1]+b[1]],[0,0]);
   for(const x of['a','b']){const E=ENDS[s+x];if(!E||E.length<2)continue;const o=mean(other(x)),m=mean(x),h=ENDS[s+other(x)]?[m[0]-o[0],m[1]-o[1]]:m,an=e=>{const d=dir(e,x);return Math.atan2(h[0]*d[1]-h[1]*d[0],h[0]*d[0]+h[1]*d[1])};E.sort((a,b)=>an(a)-an(b))}}
 /* Bauform der Verzweigungen: o Überwerfung (Brücke), u Unterwerfung (Trog), x niveaugleiche Kreuzung */
-const JV={'Hauptbahnhofa':'ox','Hauptbahnhofb':'uo','Gartenstadta':'x','Gartenstadtb':'o','Messegeländeb':'x','Universitäta':'o','Universitätb':'x','Klinikuma':'u','Klinikumb':'o','Technikparkb':'x','Südringa':'o','Südringb':'x','Alter Hafena':'x','Gerberviertela':'u','Gerberviertelb':'o','Güterbahnhofa':'x'},JLEN={o:350,u:240,x:180,b:486,t:486};
+const JV={'Hauptbahnhofa':'o','Hauptbahnhofb':'u','Gartenstadta':'x','Gartenstadtb':'o','Messegeländeb':'x','Universitäta':'o','Universitätb':'x','Klinikuma':'u','Klinikumb':'o','Technikparkb':'x','Südringa':'o','Südringb':'x','Alter Hafena':'x','Gerberviertela':'u','Gerberviertelb':'o','Güterbahnhofa':'x'},JLEN={o:350,u:240,x:180,b:486,t:486};
 // b und t: unser Gleis selbst fährt über die Brücke oder durch die Unterführung, das Zweiggleis quert auf der alten Höhe
 const OWN=j=>j.v==='b'||j.v==='t',LEV=j=>j.v==='x'||OWN(j);
-function splits(s,x,e){const E=ENDS[s+x]||[],m=E.indexOf(e),v=JV[s+x]||'o',ids=a=>a.map(q=>q.L);if(E.length<2)return[];
+/* Viergleisiger Hauptbahnhof: Gleise 1 und 2 für die U1, Gleise 3 und 4 für U2 und U3. An jedem Kopf bleibt eine Weichenverbindung */
+const HBF='Hauptbahnhof',grp=L=>L.id==='U1'?1:2;
+// Wer zweigt ab? Geradeaus liegt die Linie mit der kleinsten Nummer, alle anderen fahren über den Bogen der Weiche
+const bends=(s,x,e,g)=>s===HBF&&g!==grp(e.L)?true:e.L!==(ENDS[s+x]||[]).map(q=>q.L).filter(L=>s!==HBF||grp(L)===g).sort((a,b)=>LINES.indexOf(a)-LINES.indexOf(b))[0];
+function splits(s,x,e,g){const dv=bends(s,x,e,g);if(s===HBF){const E=ENDS[s+x],m=E.indexOf(e),o=E.filter(q=>q!==e&&(g!==grp(e.L)?grp(q.L)===g:g===1?q.L.id==='U3':grp(q.L)===2));return o.length?[{sg:E.indexOf(o[0])<m?-1:1,v:JV[s+x],o:o.map(q=>q.L),me:[e.L],dv}]:[]}
+  return split0(s,x,e).map(j=>({...j,dv}))}
+function split0(s,x,e){const E=ENDS[s+x]||[],m=E.indexOf(e),v=JV[s+x]||'o',ids=a=>a.map(q=>q.L);if(E.length<2)return[];
   if(E.length===2)return[{sg:m?-1:1,v:v[0],o:ids([E[1-m]]),me:[e.L]}];
   return m===2?[{sg:-1,v:v[0],o:ids([E[0],E[1]]),me:[e.L]}]:[{sg:1,v:v[0],o:ids([E[2]]),me:ids([E[0],E[1]])},{sg:m?-1:1,v:v[1],o:ids([E[1-m]]),me:[e.L]}]}
 
@@ -127,7 +133,7 @@ function pathTo(p,to){const from=p[p.length-1],q=[],seen=new Set();if(from===to)
   while(q.length){const[s,x,w]=q.shift();for(const e of ENDS[s+x]||[]){const[t,y]=farEnd(e,s,x),k=t+y,n=[...w,t];if(t===to)return n;if(seen.has(k))continue;seen.add(k);q.push([t,other(y),n])}}return null}
 const validPath=p=>Array.isArray(p)&&p.length>1&&p.length<=MAXH&&p.every((s,i)=>BHF[s]&&(!i||between(p[i-1],s))&&(i<2||exitEnd(p[i-1],s)===other(entryEnd(p[i-2],p[i-1]))));
 
-const YARD=250,LEN=114,CARS=6,CAR=19,SL=160;
+const YARD=250,ZU=90,LEN=114,CARS=6,CAR=19,SL=160;
 const curveV=(r,v)=>{r=Math.abs(r);return!r?v:Math.min(v,r<=165?45:r<=200?50:r<=260?60:r<=350?70:80)};
 function blur(a,w){const n=a.length,p=new Float64Array(n+1),o=new Float64Array(n),h=w>>1;for(let i=0;i<n;i++)p[i+1]=p[i]+a[i];for(let i=0;i<n;i++){const l=Math.max(0,i-h),r=Math.min(n,i+h+1);o[i]=(p[r]-p[l])/(r-l)}return o}
 /* T: 0 Rechteck, 1 Röhre, 2 offen, 3 Station, 4 Abstellanlage, 5 Verzweigung, 6 Ziegel, 7 Fels, 8 Unterwasserröhre */
@@ -135,15 +141,16 @@ const TT={R:0,T:1,O:2,V:2,H:2,S:3,Y:4,J:5,B:6,F:7,U:8},twin=t=>t===1||t===8;
 function world(R){
   const els=[],st=[],jn=[],ed=[];let s=0;const add=(l,r,g,t,v,x)=>{const e={s,l,r,g,t,v,...x};els.push(e);s+=l;return e};
   const jadd=(J0,dU,at0,v)=>{const J=dU*J0.sg>0&&J0.v!=='x'?{...J0,v:J0.v==='o'?'b':'t'}:J0,l=JLEN[J.v],s0=s,V=Math.min(v,60);if(OWN(J)){const g=J.v==='b'?38:-38,q=[[80,0],[150,g],[70,0],[150,-g],[36,0]];for(const[d,h]of dU>0?q:q.reverse().map(e=>[e[0],-e[1]]))add(d,0,h,'J',V)}else add(l,0,0,'J',V);jn.push({...J,dU,s0,s1:s0+l,JL:l,at:at0})};
-  add(YARD,0,0,'Y',25);add(90,-220,20,'R',40);add(90,220,20,'R',40);add(70,0,0,'R',40);
-  R.p.forEach((n,i)=>{const q=BHF[n],nx=R.p[i+1],E=nx&&between(n,nx),pv=i&&between(R.p[i-1],n),v=(E||pv).L.v;st.push({n,k:q.k,c:q.c,q,es:s,p0:s+15,p1:s+145,os:s+17,stop:s+143,gi:i,pass:i>0&&!!nx&&(R.x||[]).includes(i)});add(SL,0,0,'S',v);
-    if(!E)return;const fw=E.A===n&&E.ea===exitEnd(n,nx),x0=fw?E.ea:E.eb,x1=fw?E.eb:E.ea,a=splits(n,x0,E),b=splits(nx,x1,E).reverse(),s0=s;
+  add(YARD,0,0,'Y',25);add(ZU,0,0,'R',40);
+  R.p.forEach((n,i)=>{const q=BHF[n],nx=R.p[i+1],E=nx&&between(n,nx),pv=i&&between(R.p[i-1],n),v=(E||pv).L.v,g=n===HBF?grp((pv||E).L):0,ein=pv?entryEnd(R.p[i-1],n):other(exitEnd(n,nx));st.push({n,g,ein,nb:g?((g===1)===(ein==='a')?1:-1):0,k:q.k,c:q.c,q,es:s,p0:s+15,p1:s+145,os:s+17,stop:s+143,gi:i,pass:i>0&&!!nx&&(R.x||[]).includes(i)});add(SL,0,0,'S',v);
+    if(!E)return;const fw=E.A===n&&E.ea===exitEnd(n,nx),x0=fw?E.ea:E.eb,x1=fw?E.eb:E.ea,a=splits(n,x0,E,g),b=splits(nx,x1,E,grp(E.L)).reverse(),s0=s;
     if(a.length){add(80,0,0,'R',v);a.forEach((j,k)=>{if(k)add(30,0,0,'R',v);jadd(j,1,n,v)});add(60,0,0,'R',v)}
     for(const e of fw?E.se:[...E.se].reverse().map(e=>[e[0],-e[1],-e[2],e[3]]))add(e[0],e[1],e[2],e[3]||'R',curveV(e[1],v));
     if(b.length){add(60,0,0,'R',v);b.forEach((j,k)=>{if(k)add(30,0,0,'R',v);jadd(j,-1,nx,v)});add(80,0,0,'R',v)}ed.push({a:s0,b:s,L:E.L})});
-  add(70,0,0,'R',40);add(90,220,-20,'R',40);add(90,-220,-20,'R',40);add(YARD,0,0,'Y',25);
+  add(ZU,0,0,'R',40);add(YARD,0,0,'Y',25);
   const N=s,k=new Float64Array(N+1),g=new Float64Array(N+1),V=new Float32Array(N+1),T=new Uint8Array(N+1),of=new Float64Array(N+1).fill(-4.2),gh=new Float64Array(N+1),co=new Uint8Array(N+1),hb=new Uint8Array(N+1);
   els.forEach((e,n)=>{for(let i=e.s;i<e.s+e.l;i++){k[i]=e.r?1/e.r:0;g[i]=e.g/1000;V[i]=e.v;T[i]=TT[e.t];gh[i]=e.t==='V'?-9:e.t==='H'?-2.6:-.4;co[i]=n%4;hb[i]=e.t==='H'?1:0;if(twin(T[i]))of[i]=-11.5}});V[N]=V[N-1];T[N]=T[N-1];gh[N]=gh[N-1];of[N]=of[N-1];
+  for(const j of jn)if(j.dv)for(let w=0;w<=85;w++)V[Math.round(js(j,w))]=Math.min(V[Math.round(js(j,w))],45);
   for(const q of st){for(let i=0;i<15;i++){T[q.es+i]=T[q.es-1];T[q.es+SL-1-i]=T[q.es+SL]}
     if(T[q.es+3]===2)for(let i=0;i<15;i++)T[q.es+i]=0;if(T[q.es+SL-3]===2)for(let i=0;i<15;i++)T[q.es+SL-1-i]=0;
     for(let i=q.es-45;i<q.es+SL+45;i++)of[i]=q.k==='m'?-11.5:-4.2}
@@ -151,6 +158,8 @@ function world(R){
   for(const q of st)if(q.k==='s'){for(let i=0;i<=100;i++){const a=q.es+14-i,b=q.es+145+i;if(T[a]===1)T[a]=0;if(T[b]===1)T[b]=0}}
   const g2=gh.slice();let last=-1e9;for(let i=0;i<=N;i++){if(T[i]!==2)last=i;if(i-last<75)g2[i]=7}last=1e9;for(let i=N;i>=0;i--){if(T[i]!==2)last=i;if(last-i<75)g2[i]=7}
   const W={R,L:{id:R.id,c:R.c,nm:R.nm},N,ys:170,ye:N-36,els,st,ha:st.filter(q=>!q.pass),jn,ed,K:blur(k,50),V,T,OF:blur(of,60),GH:blur(g2,130),col:co,hb};
+  // Abzweigende Fahrt: unser Gleis schwenkt über den Weichenbogen, das andere bleibt geradeaus liegen
+  {const kx=new Float64Array(N+1);for(const j of jn)if(j.dv)for(let w=10;w<75;w++)kx[Math.round(js(j,w))]-=j.dU*j.sg*4.7*6/4225*(1-2*(w+.5-10)/65);const b=blur(kx,15);for(let i=0;i<=N;i++)W.K[i]+=b[i]}
   const G=blur(g,70),X=W.X=new Float64Array(N+1),Y=W.Y=new Float64Array(N+1),Z=W.Z=new Float64Array(N+1),H=W.H=new Float64Array(N+1);W.G=G;
   for(let i=1;i<=N;i++){H[i]=H[i-1]+W.K[i-1];const h=(H[i]+H[i-1])/2;X[i]=X[i-1]+Math.sin(h);Z[i]=Z[i-1]-Math.cos(h);Y[i]=Y[i-1]+G[i-1]}
   // B: Höhe der übrigen Gleise über unserem, wo wir selbst auf der Brücke oder im Trog fahren
@@ -164,12 +173,14 @@ function world(R){
     return{j,q,o,free:OWN(j),h:!o&&hp+LEN>q.es?q.os:hp,c:o?j.s0+122:j.s1-48,p:OWN(j)?j.s0:o?(q.pass?q.es-40:q.es+150):j.s0-10}});
   for(const c of cr)if(!c.o&&!c.free){for(let i=sg.length-1;i>=0;i--)if(sg[i].t==='b'&&Math.abs(sg[i].s-c.p)<250)sg.splice(i,1);sg.push({s:c.p,t:'k'})}
   W.sg=sg.sort((a,b)=>a.s-b.s);for(const g of W.sg){const l=cr.filter(c=>!c.free&&c.p===g.s);if(l.length)g.x=l}
+  // Stoßstellen der Weichen: Zungenspitze und Herzstück, dazu die Weichen der Abstellanlagen
+  W.kl=[205,240,N-240,N-205,...jn.flatMap(j=>[8,38,...(OWN(j)?[196,226]:[])].map(w=>js(j,w)))].sort((a,b)=>a-b);
   // Fahrplan aus idealer Fahrt
   const cap=new Float64Array(N+1);for(let i=0;i<=N;i++){let m=99;for(let j=Math.max(0,i-LEN);j<=i;j+=6)m=Math.min(m,V[j]);cap[i]=m/3.6}
   W.dep=[];W.arr=[];W.run=[];
   const TP=new Float32Array(N+1),run=(a,b,t0)=>{const v=new Float64Array(b-a+1);for(let j=1;j<=b-a;j++){const u=v[j-1],ac=Math.min(1,14/Math.max(u,1))-9.81*G[a+j]*.8;v[j]=Math.min(cap[a+j],Math.sqrt(u*u+2*Math.max(ac,.12)))}v[b-a]=0;for(let j=b-a-1;j>=0;j--)v[j]=Math.min(v[j],Math.sqrt(v[j+1]**2+1.4));
     let t=0;for(let j=0;j<b-a;j++){t+=2/Math.max(.3,v[j]+v[j+1]);TP[a+j+1]=t0+5+t*1.09}return t*1.09+9},r5=x=>Math.round(x/5)*5;
-  ha.forEach((q,i)=>{W.run[i]=run(i?ha[i-1].stop:W.ys,q.stop,i?W.dep[i-1]:10);W.arr[i]=r5((i?W.dep[i-1]:10)+W.run[i]);W.dep[i]=W.arr[i]+(i?25:30)});W.yarr=r5(W.dep[ha.length-1]+run(ha[ha.length-1].stop,W.ye,W.dep[ha.length-1]));
+  ha.forEach((q,i)=>{W.run[i]=run(i?ha[i-1].stop:W.ys,q.stop,i?W.dep[i-1]:10);W.arr[i]=r5((i?W.dep[i-1]:10)+W.run[i]);W.dep[i]=W.arr[i]+(i?25:R.ev?75:30)});W.yarr=r5(W.dep[ha.length-1]+run(ha[ha.length-1].stop,W.ye,W.dep[ha.length-1]));
   for(const c of cr)c.t=c.o&&!c.q.pass?W.dep[c.q.hi]+8:TP[c.p];
   return W}
 /* Lage der Zweiggleise in einer Verzweigung. w läuft vom Bahnhof weg, Z nach der Zweigseite.
@@ -179,3 +190,8 @@ const jbend=(j,w)=>w>j.JL?.0024*(w-j.JL)**2:0;
 const jN=(j,w)=>OWN(j)?2.1+4.7*S01(6,60,w)+4.1*S01(170,290,w)+jbend(j,w):j.v==='x'?2.1+4.6*S01(15,80,w)+4.2*S01(75,170,w)+jbend(j,w):2.1+4.7*S01(10,75,w)+2.2*S01(j.JL-130,j.JL-5,w)+jbend(j,w);
 const jF=(j,w)=>OWN(j)?-2.1+8.7*S01(195,335,w)+jbend(j,w):j.v==='x'?-2.1+8.7*S01(20,150,w)+jbend(j,w):-2.1-4.7*S01(10,75,w)+(j.v==='o'?14.4*S01(195,325,w)+jbend(j,w):-jbend(j,w));
 const jY=(j,w)=>j.v==='o'?5.7*S01(60,222,w):j.v==='u'?-5.7*S01(58,236,w):0;
+/* Zweites Gleispaar im Hauptbahnhof: Lage, Bahnsteig und Züge nach festem Takt */
+const nbT=q=>q.nb>0?[{x:4.3,d:-1},{x:15.8,d:1}]:[{x:-15.8,d:1},{x:-27.3,d:-1}],nbP=q=>q.nb>0?[14.18,5.92]:[-17.42,-25.68],nbM=q=>q.nb>0?10.05:-21.55;
+const gleis=(q,nb,re)=>{const i=((q.nb>0)===nb?2:0)+(re?1:0);return q.ein==='a'?i+1:4-i};
+function nbTrain(q,k,t){const z=nbT(q)[k],P=k?210:175,u0=t+(k?150:95),c=Math.floor(u0/P),u=u0-c*P-50,D=u<0?-u:u>27?u-27:0,l=D<15?.45*D*D:101.25+13.5*(D-15);if(l>250)return null;const L=LINES.filter(L=>L.id==='U1'||L.id==='U2'||L.id==='U3').filter(L=>grp(L)!==q.g);
+  return{s:(z.d>0?q.stop:q.os)+(u<0?-1:1)*z.d*l,x:z.x,d:z.d,open:u>1.5&&u<24?1:0,L:L[c%L.length]}}

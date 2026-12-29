@@ -17,7 +17,10 @@ const FOLK=[ // Jacke, Hose, Haut, Haar, dazu Merkmale
  {j:[120,58,96],p:[38,38,44],s:[238,200,176],h:[120,58,34],long:1,coat:.74,scarf:[226,206,160]},
  {j:[222,168,52],p:[52,62,92],s:[234,194,164],h:[96,66,40],pack:[150,44,40],cap:[44,60,92]},
  {j:[88,120,146],p:[122,112,94],s:[206,160,126],h:[200,198,192],scarf:[60,74,96]},
- {j:[34,36,40],p:[84,88,94],s:[168,120,90],h:[28,24,22],phone:1,pack:[36,44,40]}];
+ {j:[34,36,40],p:[84,88,94],s:[168,120,90],h:[28,24,22],phone:1,pack:[36,44,40]}  ,// Fans für die Sonderzüge
+ {j:[30,120,66],p:[52,58,84],s:[234,194,164],h:[84,56,34],scarf:[238,240,234]},
+ {j:[236,238,232],p:[40,44,54],s:[196,148,114],h:[30,24,22],scarf:[30,120,66],cap:[30,120,66]},
+ {j:[34,104,60],p:[70,76,92],s:[240,204,178],h:[176,128,66],long:1,scarf:[238,240,234],pack:[236,238,232]}],NF=10;
 function person(o,k){nv=0;ox=oy=oz=0;lay(TX.w,1,1);const d=k===1?1:k===2?-1:0,mul=(c,f)=>c.map(v=>v*f),sole=[38,34,34];
   for(const s of[-1,1]){const a=s*d,hip=[s*.085,.9,0],kn=[s*.09,.5+(a<0?.02:0),-.05-a*.13],an=[s*.095,a<0?.17:.09,-a*.29+(a<0?.05:0)];
     col(o.p);tube(hip,kn,.092,.064);tube(kn,an,.064,.048);col(sole);const y=an[1]-.09,z=an[2];loft([[y,.05,.125,an[0],z-.05],[y+.045,.052,.125,an[0],z-.05],[y+.075,.046,.08,an[0],z-.03],[y+.12,.044,.048,an[0],z]]);
@@ -37,7 +40,7 @@ function person(o,k){nv=0;ox=oy=oz=0;lay(TX.w,1,1);const d=k===1?1:k===2?-1:0,mu
   if(o.scarf){col(o.scarf);loft([[1.42,.1,.1],[1.47,.105,.105],[1.53,.078,.085]]);lb(.03,.09,1.12,1.44,-.145,-.115)}
   if(o.pack){col(o.pack);loft([[.98,.12,.07,0,.17],[1.02,.14,.085,0,.18],[1.3,.135,.08,0,.18],[1.4,.09,.05,0,.16],[1.42,.001,.001,0,.16]]);col(mul(o.pack,.7));for(const s of[-1,1])lb(s*.12-.018,s*.12+.018,1.08,1.4,-.135,-.11);lb(-.09,.09,1.06,1.18,.255,.27)}
   return mesh()}
-const spot=(q,sd)=>{const s=q.p0+17+Math.random()*108,u=s-q.es;let x=2.4+Math.random()*2.7;if(q.k==='m'){if(Math.abs(u-55)<8||Math.abs(u-105)<8)x=Math.min(x,3.9);if(x>4.4&&Math.abs(u-92)<3)x=4;if(Math.abs((u+10)%20-10)>8.8&&x>3.2&&x<4.5)x=3}return{s,x:sd*x,m:Math.random()*FOLK.length|0,on:1,h:Math.random()<.72?-sd*(1.57+(Math.random()-.5)*1.1):Math.random()*6.3,w:Math.random()*4,z:.96+Math.random()*.11}};
+const spot=(q,sd)=>{const s=q.p0+17+Math.random()*108,u=s-q.es;let x=2.4+Math.random()*2.7;if(q.k==='m'){if(Math.abs(u-55)<8||Math.abs(u-105)<8)x=Math.min(x,3.9);if(x>4.4&&Math.abs(u-92)<3)x=4;if(Math.abs((u+10)%20-10)>8.8&&x>3.2&&x<4.5)x=3}return{s,x:sd*x,m:Math.random()*NF|0,on:1,h:Math.random()<.72?-sd*(1.57+(Math.random()-.5)*1.1):Math.random()*6.3,w:Math.random()*4,z:.96+Math.random()*.11}};
 function drawFolk(list,ref){const T=performance.now()/1000;for(const p of list){if(!p.on||p.on===2&&p.w>0)continue;if(Math.abs(p.s-ref)>300)continue;const f=fr(p.s),h=Math.atan2(f.n,f.c)+p.h,c=Math.cos(h),n=Math.sin(h),ph=p.mv?Math.floor(T*5.2+p.w*3)%4:0;
   model([c,0,n],[0,1,0],[-n,0,c],pt(f,p.x,1.035+(ph%2?0:p.mv?.02:0)),p.z);draw(M.man[p.m][ph===1?1:ph===3?2:0],.95,0)}}
 let menuFolk=[];
@@ -92,7 +95,7 @@ function lampen(s0,dir){const L=[],W1=[1,.93,.8],add=(s,x,y,i,c=W1)=>{const d=(s
     else if(twin(t)){if(z){add(s,-2.45,2.8,1.6,t===8?[.6,.88,1]:W1)}}
     else if(t===4)add(s,2.2,4.4,.9),add(s,-6.4,4.4,.9);
     else if(t===5){if(!z)continue;const j=W.jn.find(j=>s>=j.s0&&s<j.s1);if(!j)continue;const w=jw(j,s),b=base(s),big=jyc(j,w)>7;for(const[q,g]of[[jzl(j,w),1],[jzr(j,w),-1]])add(s,jx(j,q+g*.6),b+(big?6.4:3.2),big?2.6:1.8)}
-    else if(t===3){const q=W.st[stAt(s)];if(!q)continue;const h=hall(q),m=(h[0]+h[1])/2,y=q.q.d==='h'?4.4:4.3;if(q.k==='m')add(s,m+(k%2?1.6:-1.6),y,.34);else add(s,k%2?3.6:-7.4,y,.34)}}
+    else if(t===3){const q=W.st[stAt(s)];if(!q)continue;const m=q.k==='m'?q.nb&&k%4>1?nbM(q):-5.75:0,y=q.q.d==='h'?4.4:4.3;if(q.k==='m')add(s,m+(k%2?1.6:-1.6),y,.34);else add(s,k%2?3.6:-7.4,y,.34)}}
   return L}
 function pcScene(cam,vis,E,r,u,f,px,py,A,B,vx,vy,vw,vh){const L=lampen(cam.s,cam.w);PF.n=L.length;PF.so=0;PF.p.fill(0);const main=!cam.roof;if(main)PF.vp=new Float32Array(64);
   L.forEach(([p,i,c],k)=>{const d=sub(p,eye);PF.p.set([...d,i],k*4);PF.q.set(c,k*3);if(main)PF.vp.set([d[0]*r[0]+d[1]*r[1]+d[2]*r[2],d[0]*u[0]+d[1]*u[1]+d[2]*u[2],d[0]*f[0]+d[1]*f[1]+d[2]*f[2],i],k*4)});
