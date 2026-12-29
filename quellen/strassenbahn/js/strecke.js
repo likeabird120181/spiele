@@ -124,7 +124,7 @@ function loadWorld(){
    x.arms=[{sd:0,h:ha,d0:8,bl:0,k:'vor'},{sd:0,h:hb+Math.PI,d0:8,bl:0,k:'rück'}]}
   for(const m of x.arms){m.x=x;m.len=x.u?230:zA.z==='park'||zB.z==='park'||zA.z==='ende'||zB.z==='ende'?110:94;m.ax=axis(x.p[0],x.p[1],x.p[2],m.h,'alt',{RI:0,LC:1.75,RD:3.6,KB:3.6,SW:6.6,BL:7})}
   x.wr=x.s0-.4;x.ph='main';x.t0=0}
- w.wa=100;w.wb=w.ls-5;w.ca=130;w.cb=w.N-300;w.oe=40;w.cs=i=>i*50;fahrplan(w);
+ w.wa=w.xs[0].s1-4.2;w.wb=w.ls-5;w.ca=130;w.cb=w.N-300;w.oe=40;w.cs=i=>i*50;fahrplan(w);
  return w}
 /* Fahrplan, Fahrstreifen und Sichtweiten einer Fahrtrichtung */
 function fahrplan(w){
@@ -153,7 +153,7 @@ function gegen(){const b=W,J=Math.floor(b.N-4-b.ls),E=b.N-4-b.ls+b.so,N=Math.flo
  w.xs.forEach((x,i)=>{x.i=i;x.zA=w.zo[i];x.zB=w.zo[i+1]});
  w.st=b.st.map(q=>({...q,es:m(q.ee),ee:m(q.es),stop:m(q.ee)+36})).reverse();w.st.forEach((q,i)=>q.i=i);
  limits(w);for(let i=0;i<J;i++)w.V[i]=b.V[clamp(Math.round(b.ls+i),0,b.N)];
- w.ls=m(b.ls);w.so=N;w.ys=52;w.ye=N-38;w.oe=m(b.ls-6);w.wa=w.ls+5;w.wb=N;w.ca=130;w.cb=N-130;
+ w.ls=m(b.ls);w.so=N;w.ys=52;w.ye=N-38;w.oe=m(b.ls-6);w.wa=w.ls+5;w.wb=w.xs[w.xs.length-1].s0+4.2;w.ca=130;w.cb=N-130;
  // Beginn eines 50-m-Stücks der Stadt, in dieser Richtung gemessen
  w.cs=i=>{const a=m(i*50+50);return i*50+50>b.ls?Math.min(a<J?1e9:a,Math.max(0,i*50-b.ls)):a};
  for(const k of['houses','villas','lamps','trees','lm','lpos','lc','C'])w[k]=b[k];

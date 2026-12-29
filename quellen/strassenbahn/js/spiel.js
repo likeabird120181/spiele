@@ -13,7 +13,7 @@ const snd={init(){if(ac){ac.resume();return}try{ac=new(window.AudioContext||wind
  crash(){this.hit(.7,900,.9);this.hit(.25,4000,.5)},
  bell(){if(!ac||!opt.ton)return;for(let i=0;i<4;i++){const t=ac.currentTime+i*.135;for(const[f,v]of[[1180,.16],[2360*1.19,.07],[3540*1.31,.035]]){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+.42);o.connect(g);g.connect(A.m);o.start(t);o.stop(t+.45)}}},
  tone(f,d,at0=0,v=.18,ty='sine'){if(!ac||!opt.ton)return;const t=ac.currentTime+at0,o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.setValueAtTime(v,t+d*.6);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(A.m);o.start(t);o.stop(t+d+.05)},
- say(x){if(!opt.ans||!('speechSynthesis'in window))return;try{const u=new SpeechSynthesisUtterance(x);u.lang='de-DE';u.rate=.95;speechSynthesis.speak(u)}catch{}}};
+ say(x){if(!opt.ans||!('speechSynthesis'in window))return;try{const u=new SpeechSynthesisUtterance(x);u.lang='de-DE';u.rate=.95;u.volume=.6;speechSynthesis.speak(u)}catch{}}};
 
 /* ───── Spiel ───── */
 const opt={li:1,ri:0,gr:0,wet:0,and:1,ver:1,ton:true,ans:true,halt:true};
@@ -36,7 +36,7 @@ const E0=q=>G.s-q.stop,canDoor=()=>{const q=W.st[G.idx];return q&&G.v===0&&E0(q)
 function release(){if(!G||paused)return;const q=W.st[G.idx];if(G.door)return;if(!canDoor()){say(G.v?'Türen gehen nur im Stand auf.':q&&E0(q)<=-7&&E0(q)>-45?'Noch etwas vorziehen, bis zur H-Tafel.':'Hier ist keine Haltestelle.','bad');return}
   G.door=.01;G.dt=1;G.exT=0;const e=E0(q),late=G.t-W.arr[G.idx],l2=late>0?Math.max(0,late-G.held):late,pr=Math.max(0,Math.round(40-Math.max(0,Math.abs(e)-.5)*8)),pu=Math.max(0,Math.round(30-Math.max(0,Math.abs(l2)-15)*.4)),co=Math.max(0,Math.round(30-G.rough));
   G.res.push({n:q.n,e,late,pr,pu,co,p:pr+pu+co});G.rough=0;const last=G.idx===W.st.length-1,off=last?G.pax:Math.round(G.pax*(.1+Math.random()*.25)),on=last?0:Math.round([9,22,40][opt.and]*(.6+Math.random()*.8));G.pax=Math.min(190,G.pax-off+on);
-  const f=off?Math.min(11,Math.round(off/4)+1):0;for(let i=0;i<f;i++){const ds=G.s+DOORS[i%6];G.per.push({s:ds,x:1.2,m:Math.random()*FOLK.length|0,on:2,tx:ux(1,5.2),ts:ds+(Math.random()-.5)*22,w:.8+i*.3,z:rand(.92,1.06),o:Math.random()*4,h:0,q:G.idx})}
+  const f=off?Math.min(11,Math.round(off/4)+1):0;for(let i=0;i<f;i++){const ds=G.s+DOORS[i%6];G.per.push({s:ds,x:1.2,m:Math.random()*FOLK.length|0,on:2,tx:ux(1,5.2),ts:clamp(ds+(Math.random()-.5)*22,q.es+1,q.ee-1),w:.8+i*.3,z:rand(.92,1.06),o:Math.random()*4,h:0,q:G.idx})}
   say(`${Math.abs(e)<.5?'Punktgenau':de(Math.abs(e),1)+' m '+(e<0?'zu früh':'zu weit')} gehalten, ${Math.abs(late)<=15?'pünktlich':Math.round(Math.abs(late))+' s '+(late>0?'zu spät':'zu früh')}`,Math.abs(e)<2?'good':'',5)}
 function shut(){if(!G||paused||!G.door||G.dt<0)return;if(busy()){say('Es steigen noch Fahrgäste um. Danach schließen die Türen.','',3);G.want=1;return}G.want=0;G.dt=-1;G.chime=1.1;for(let i=0;i<4;i++)snd.tone(1320,.12,i*.22,.13,'triangle')}
 const pen=(n,t)=>{G.pen+=n;G.why.push(t)};
@@ -61,7 +61,7 @@ function step(dt){const g=G;g.t+=dt;pos();tacc+=dt;if(tacc>=1/30){trafficStep(ta
   if(v<-.02&&km<-4)force('Zurückgerollt',15);
   if(g.dt>0&&g.door>0&&g.door<1)g.door=Math.min(1,g.door+dt/1.4);if(g.dt<0){g.chime-=dt;if(g.chime<0){g.door-=dt/1.6;if(g.door<=0){g.door=0;g.dt=0;g.idx++}}}
   if(g.door>=1&&g.dt>0){g.exT+=dt;if(g.want&&!busy())shut()}
-  const nq=W.st[g.idx];if(nq){const d=nq.stop-g.s;if(d<230)people(g.idx);if(!lock&&g.ann!==g.idx&&d<200&&d>20&&v>2){g.ann=g.idx;snd.tone(660,.35,0,.14);snd.tone(523,.5,.3,.14);const l=g.idx===W.st.length-1,n=nq.n;setTimeout(()=>snd.say(`Nächster Halt: ${n}.${l?' Endstation. Bitte alle aussteigen.':''}`),800)}
+  const nq=W.st[g.idx];if(nq){const d=nq.stop-g.s;if(d<230)people(g.idx);if(!lock&&g.ann!==g.idx&&d<200&&d>20&&v>2){g.ann=g.idx;snd.tone(660,.35,0,.07);snd.tone(523,.5,.3,.07);const l=g.idx===W.st.length-1,n=nq.n;setTimeout(()=>snd.say(`Nächster Halt: ${n}.${l?' Endstation. Bitte alle aussteigen.':''}`),800)}
     if(d<-3&&v===0&&g.miss!==g.idx&&!g.door&&d>-40){g.miss=g.idx;say('Zu weit gefahren. Die Türen bleiben zu, bitte weiterfahren.','bad',7)}
     if(d<-34){g.res.push({n:nq.n,miss:1,p:0});g.idx++;g.rough=0;say(`Haltestelle ${nq.n} ausgelassen`,'bad',6)}}
   else if(!fin){const d=W.ye-g.s;if(!g.yd){g.yd=1;g.pax=0;say(opt.ri?'In den Betriebshof einfahren, bis zum Abstellplatz.':'Durch die Wendeschleife bis zum Abstellplatz fahren.','',8)}if(v===0&&d<9){g.park=(g.park||0)+dt;if(g.park>1.3)finish()}else{g.park=0;if(v===0&&d<60&&!g.yh){g.yh=1;say(`Noch ${Math.round(d)} m bis zum Abstellplatz.`,'',5)}if(v>0)g.yh=0}if(g.s>W.ye+22)finish()}}
