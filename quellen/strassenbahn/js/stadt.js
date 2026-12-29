@@ -77,16 +77,18 @@ function rails(a,b,o,step,mat){for(const x of[-.72,.72]){lay(TX.w,0,.7);col(52,4
   if(mat==='asp'||mat==='cob'){lay(TX.asp,0,.95);col(snow()?[190,193,200]:[88,88,92]);if(mat==='cob')MAT.con();for(const x of[-.72,.72])for(const d of[-.2,.2])sweep(s=>[[o(s)+x+d-.1,.008],[o(s)+x+d+.1,.008]],a,b,step,3)}}
 function wire(a,b,o){lay(TX.w,0,1);col(34,34,36);const y=5.55;sweep(s=>[[o(s)-.014,y],[o(s)+.014,y]],a,b,5);sweep(s=>[[o(s),y-.014],[o(s),y+.014]],a,b,5);const n=Math.ceil((b-a)/5);for(let i=0;i<n;i++){const u=t=>{const q=((t%30)+30)%30/30;return y+.35+.75*(2*q-1)**2},s0=a+(b-a)*i/n,s1=a+(b-a)*(i+1)/n;quad(P(s0,o(s0),u(s0)+.012),P(s1,o(s1),u(s1)+.012),P(s1,o(s1),u(s1)-.012),P(s0,o(s0),u(s0)-.012))}}
 const zero=()=>0,opp=()=>-GA;
+/* Flächen übereinander brauchen verschiedene Höhen, sonst flackern sie. Prüfung: werkzeug/flach.js. HO: Absenkung des Gehwegs in Seitenstraßen */
+let HO=0;const tief=(a,d)=>({...a,y:a.y-d});
 /* eine Straßenseite: Gleisbett, Fahrbahn, Bordstein, Gehweg. x: in einer Kreuzung */
 const vAt=s=>W.zo.find(z=>s>=z.s0&&s<=z.s1)?.v||'';
-function half(a,b,sd,z,step,x){const X=u=>ux(sd,u),Z=ZN[z],q=(k,s)=>Q(k,s,sd),bed=!x&&Z.RI>0,h=gh(z);
+function half(a,b,sd,z,step,x){const X=u=>ux(sd,u),Z=ZN[z],q=(k,s)=>Q(k,s,sd),bed=!x&&Z.RI>0,h=gh(z)-HO;
   if(bed){MAT[z==='platz'?'cob':z==='park'&&!AX&&vAt(a+.2)?'bal':'grs']();const e=z==='park'||z==='ende'?0:.16;sweep(s=>[[X(0),-.015],[X(1.6),-.015],[X(q('RI',s)-e),-.015]],a,b,step,3);if(e){MAT.kerb();sweep(s=>[[X(q('RI',s)-e),-.02],[X(q('RI',s)-e),.1],[X(q('RI',s)),.1],[X(q('RI',s)),0]],a,b,step)}}
   if(z!=='park'&&z!=='ende'||x){MAT[z==='fuzo'?'cob':z==='alt'?'cob':z==='hof'?'con':'asp']();sweep(s=>{const i=bed?q('RI',s):0,k=q('KB',s),r=Math.min(k,Math.max(i,q('RD',s)));return[[X(i),0],[X(mix(i,r,.5)),0],[X(r),0]]},a,b,step,4);if(!x)MAT.cob();sweep(s=>{const k=q('KB',s);return[[X(Math.min(k,q('RD',s))),0],[X(k),0]]},a,b,step,3)}
   if(Z.SW>Z.KB+.1||x){MAT.kerb();if(h>.05)sweep(s=>{const k=q('KB',s);return[[X(k),0],[X(k),h],[X(k+.16),h]]},a,b,step);MAT[PAVE[z]==='cob'?'pav':PAVE[z]||'pav']();const nah=!x&&Z.BL-Z.SW<.5;sweep(s=>{const k=q('KB',s)+(h>.05?.16:0),w=Math.max(k,q('SW',s)-(nah?1.1:0));return[[X(k),h],[X((k+w)/2),h],[X(w),h]]},a,b,step,3);
     if(nah){QO=[1,.42];sweep(s=>{const w=q('SW',s);return[[X(Math.max(q('KB',s)+.16,w-1.1)),h],[X(w),h]]},a,b,step,3);QO=null;lO=1}
     if(!x&&!AX&&h>.05&&Z.auto){MAT.con();if(!snow())col(126,124,120);sweep(s=>{const k=q('KB',s);return[[X(k-.3),.006],[X(k),.006]]},a,b,step,2);lay(TX.metal);col(92,94,96);for(let s=Math.ceil(a/31)*31+(sd>0?0:0);s<b;s+=31){const u=q('RD',s)-1.1,F=fr(s);if(u<1.9)continue;for(let i=0;i<10;i++){const g=t=>pt({...F,x:F.x+F.n*Math.sin(t)*.36,z:F.z-F.c*Math.sin(t)*.36},X(u)+Math.cos(t)*.36,.008),m=pt(F,X(u),.008);quad(m,m,g((i+1)/10*6.2832),g(i/10*6.2832))}}}
     if(h>.05){MAT.kerb();for(const c of[a,b]){const u=q('KB',c),w=Math.max(u,q('SW',c));if(w>u+.1)quad(P(c,X(u),h),P(c,X(w),h),P(c,X(w),-.05),P(c,X(u),-.05),0,0,(w-u)/2,.1)}}}}
-const mark=(s0,s1,x0,x1)=>{const n=Math.max(1,Math.ceil(Math.abs(s1-s0)/4));for(let i=0;i<n;i++){const a=mix(s0,s1,i/n),b=mix(s0,s1,(i+1)/n);quad(P(b,x0,.022),P(b,x1,.022),P(a,x1,.022),P(a,x0,.022),0,0,.3,1)}},white=()=>{lay(TX.asp);col(255,255,255);if(snow())col(215,218,224)};
+const mark=(s0,s1,x0,x1)=>{const n=Math.max(1,Math.ceil(Math.abs(s1-s0)/4));for(let i=0;i<n;i++){const a=mix(s0,s1,i/n),b=mix(s0,s1,(i+1)/n);quad(P(b,x0,.026),P(b,x1,.026),P(a,x1,.026),P(a,x0,.026),0,0,.3,1)}},white=()=>{lay(TX.asp);col(255,255,255);if(snow())col(215,218,224)};
 /* Zebra- oder Ampelfurt quer über die Straße */
 const furt=(s0,s1,w)=>{white();for(let u=-w+.4;u<w-.4;u+=1)if(!(AX===null&&(Math.abs(u-CX*-1)<1.05&&0)))mark(s0,s1,mid()+u,mid()+u+.5)};
 function ground(a,b,sd,u0,u1,y,mat,step=10){MAT[mat]();sweep(s=>{const o=[];for(let i=0;i<=4;i++)o.push([ux(sd,mix(typeof u0==='function'?u0(s):u0,u1,(i/4)**1.6)),y]);return o},a,b,step,6)}
@@ -155,7 +157,7 @@ function catenary(a,b,z){for(let s=Math.ceil(a/30)*30;s<b;s+=30){const Z=ZN[z];i
 /* Haltestelle: Bahnsteige beiderseits, Wartehäuschen, Mast mit H-Schild */
 function stop(q){const z=ZN[q.z],h=.24,[nl,uv]=nameUV(q.n);
   for(const sd of[1,-1]){const X=u=>ux(sd,u),a=q.es,b=q.ee,o=z.auto&&!z.ge?5.75:z.SW>5?Math.min(z.SW-2.4,5.6):5.6;const hh=s=>h*S01(a-3,a+.6,s)*(1-S01(b-.6,b+3,s))+.02;
-    MAT.pav();if(!snow())col(214,210,202);sweep(s=>[[X(3.12),hh(s)],[X(o),hh(s)],[X(o+.01),-.05]],a-3,b+3,1.3,2.5);MAT.kerb();col(240,240,236);sweep(s=>[[X(2.86),-.05],[X(2.86),hh(s)],[X(3.12),hh(s)]],a-3,b+3,1.3);lay(TX.pav);col(255,255,250);sweep(s=>[[X(3.35),hh(s)+.008],[X(3.65),hh(s)+.008]],a,b,3,.6);
+    MAT.pav();if(!snow())col(214,210,202);sweep(s=>[[X(3.12),hh(s)],[X(o),hh(s)],[X(o+.01),-.05]],a-3,b+3,1.3,2.5);MAT.kerb();col(240,240,236);sweep(s=>[[X(2.86),-.05],[X(2.86),hh(s)],[X(3.12),hh(s)]],a-3,b+3,1.3);lay(TX.pav);col(255,255,250);sweep(s=>[[X(3.35),hh(s)+.014],[X(3.65),hh(s)+.014]],a,b,3,.6);
     if(z.auto&&!z.ge)railing(a,b,X(o-.12),1,h);
     const U=o-.75;for(const m of sd>0?[q.stop-19]:[q.es+19]){ // Wartehäuschen
       lay(TX.metal);col(70,78,82);for(const d of[-2.1,0,2.1])pole(m+d,X(U+.5),h,2.6,.045,.045,6);for(const d of[-2.1,2.1])pole(m+d,X(U-.75),h,2.6,.04,.04,6);lay(TX.lack);col(58,66,70);box(m,4.9,Math.min(X(U-1),X(U+.62)),Math.max(X(U-1),X(U+.62)),2.6,2.74);lay(TX.w,0,1,night()?1:0);col(255,244,220);if(night())box(m,3.6,X(U-.2)-.06,X(U-.2)+.06,2.55,2.6);
@@ -171,16 +173,16 @@ function htafel(q){ // H-Tafel für den Fahrer
 /* Kreuzung: Fahrbahnen, Furten, Einmündungen */
 function crossing(x){const J=[];const f0=x.s0,f1=x.s1;
   J.push(()=>{for(const[a,b,s]of[[f0+1.6,f0+4.4,f0],[f1-4.4,f1-1.6,f1]]){const z=s===f0?x.zA.z:x.zB.z;const w=Math.min(Q('KB',s,1),Q('KB',s,-1));furt(a,b,w);const Z=ZN[z];if(Z.auto){white();const k=s===f0?1:-1,S=s-k*.6;mark(S-.2,S+.2,ux(k,Z.ge?.35:Z.RI+.2),ux(k,Q('RD',S)-.15))}}});
-  if(!x.t)J.push(()=>{MAT.asp();const e=x.zB.z==='brue'||x.zA.z==='brue'?6.6:14;sweep(s=>{const o=[];for(let i=-4;i<=4;i++)o.push([CX+i*e/4,-.035]);return o},f0-1,f1+1,4,8)}); // Unterlage der Kreuzung
-  if(x.t){const o=-x.t;J.push(()=>onAx(axis(x.p[0],x.p[1]-.03,x.p[2],x.ha,'alt'),()=>{MAT.asp();const R=15;for(let i=-3;i<3;i++)for(let j=-3;j<3;j++)quad(P(i*5,j*5,0),P(i*5+5,j*5,0),P(i*5+5,j*5+5,0),P(i*5,j*5+5,0),0,0,1.2,1.2)}));
-    const zA=x.zA.z==='hof'?'vor':x.zA.z;if(x.zA.z!=='hof')J.push(()=>onAx(x.a1,()=>half(0,x.rv-4,o,zA,2)));J.push(()=>onAx(x.a2,()=>half(-x.rw+4,0,o,x.zB.z,2)));
-    if(x.zA.z==='hof')J.push(()=>onAx(x.a2,()=>{ground(-x.rw-14,10,1,3.7,30,-.04,'con')}));
+  if(!x.t)J.push(()=>{MAT.asp();const e=x.zB.z==='brue'||x.zA.z==='brue'?6.6:14;sweep(s=>{const o=[];for(let i=-4;i<=4;i++)o.push([CX+i*e/4,-.09]);return o},f0-1,f1+1,4,8)}); // Unterlage der Kreuzung
+  if(x.t){const o=-x.t;J.push(()=>onAx(axis(x.p[0],x.p[1]-.09,x.p[2],x.ha,'alt'),()=>{MAT.asp();const R=15;for(let i=-3;i<3;i++)for(let j=-3;j<3;j++)quad(P(i*5,j*5,0),P(i*5+5,j*5,0),P(i*5+5,j*5+5,0),P(i*5,j*5+5,0),0,0,1.2,1.2)}));
+    const zA=x.zA.z==='hof'?'vor':x.zA.z;if(x.zA.z!=='hof')J.push(()=>onAx(tief(x.a1,.006),()=>half(0,x.rv-4,o,zA,2)));J.push(()=>onAx(tief(x.a2,.007),()=>half(-x.rw+4,0,o,x.zB.z,2)));
+    if(x.zA.z==='hof')J.push(()=>onAx(x.a2,()=>{ground(-x.rw+5.3,10,1,3.7,30,-.08,'con');ground(-x.rw-14,-x.rw+5.4,1,3.7,30,-.11,'con')}));
     else J.push(()=>{ground(f0,f1,-o,s=>Q('SW',s)-.05,Q('SW',x.sc)+9,.12,'pav',4)})}
   for(const m of x.arms)J.push(()=>onAx(m.ax,()=>arm(x,m)));
   J.push(()=>{for(const m of x.arms)onAx(m.ax,()=>armKit(x,m))});if(x.br)J.push(()=>abzweig(x));return J}
-function arm(x,m){const a=m.d0-.2,b=m.len+(x.u?0:.5);for(const q of[1,-1]){const e=m.side[q],a2=x.t?(m.k==='vor'&&q===x.t?ZN[x.zB.z].SW:m.k==='rück'&&q===-x.t?(x.zA.z==='hof'?8:ZN[x.zA.z].SW):6.6):a;half(Math.min(a2,a),b,q,'alt',8);
+function arm(x,m){const a=m.d0-.2,b=m.len+(x.u?0:.5);for(const q of[1,-1]){const e=m.side[q],a2=x.t?(m.k==='vor'&&q===x.t?ZN[x.zB.z].SW:m.k==='rück'&&q===-x.t?(x.zA.z==='hof'?8:ZN[x.zA.z].SW):6.6):a;const l=(W.xs.indexOf(x)*4+x.arms.indexOf(m)*2+(q>0?1:0))%8;HO=l*.003;onAx(tief(AX,.012),()=>half(Math.min(a2,a),b,q,'alt',8));HO=0;
     MAT.asp();sweep(s=>[[ux(q,0),.004],[ux(q,1.8),.004],[ux(q,3.6),.004]],Math.min(a2,a),b,8,4);
-    if(m.z==='vor'||e.no===2)ground(a2,b,q,6.55,46,-.02,x.zA.v==='hafen'&&q!==-m.sd||x.zB.v==='hafen'&&q===-m.sd?'con':'grs');if(e.no===1){ // Ufer
+    if(m.z==='vor'||e.no===2)ground(a2,b,q,6.55,46,-.034-l*.005,x.zA.v==='hafen'&&q!==-m.sd||x.zB.v==='hafen'&&q===-m.sd?'con':'grs');if(e.no===1){ // Ufer
       MAT.pav();sweep(s=>[[ux(q,6.5),.13],[ux(q,8),.13]],6.6,b,8,3);lay(TX.con);col(190,184,172);sweep(s=>[[ux(q,8),.5],[ux(q,8),.13],[ux(q,8),-6.5]],6.6,b,8,5);railing(8.4,b,ux(q,7.8))}}
   white();for(let s=a+7;s<b-4;s+=6)mark(s,s+3,-.06,.06);mark(m.d0+3.2,m.d0+3.6,ux(-1,3.4),ux(-1,.2));furt(m.d0-.2,m.d0+2.6,3.6)}
 /* Ampeln der Seitenstraße und Verkehrszeichen */
@@ -230,7 +232,7 @@ function fluss(z,x0,x1){const a=x0.sc+8,b=x1.sc-8;onAx(axis(...P((a+b)/2,CX,0),a
    lay(TX.brick);col(214,200,176);const n=4;for(let k=1;k<n;k++){const x=mix(-w,w,k/n);box(0,17,x-1.4,x+1.4,-7,-1.2);}for(let k=0;k<n;k++)for(let i=0;i<8;i++){const l=2*w/n-2.8,q=t=>[-w+(k+.5)*2*w/n+(t-.5)*l,-1.5-3*(1-Math.sin(t*Math.PI))],p=q(i/8),e=q((i+1)/8);for(const s of[-6.95,6.95])quad(P(s,p[0],-1.2),P(s,e[0],-1.2),P(s,e[0],e[1]),P(s,p[0],p[1]),0,0,1,1)}
    // Ausflugsschiff
    lay(TX.lack);col(244,244,240);box(70,26,8,13,-5.4,-3.8);col(30,64,110);box(70,26.2,7.95,13.05,-5.4,-4.9);lay(TX.fac+5);col(255,255,255);box(68,18,8.6,12.4,-3.8,-1.6);lay(TX.lack);col(244,244,240);box(68,19,8.3,12.7,-1.6,-1.4)})}
-function schleife(){const z=W.zo[W.zo.length-1],c=W.lc,y=c[1];MAT.grs();const n=9,d=26,x0=c[0]-n*d/2,z0=c[2]-n*d/2;for(let i=0;i<n;i++)for(let j=0;j<n;j++)quad([x0+i*d,y-.06,z0+j*d],[x0+i*d+d,y-.06,z0+j*d],[x0+i*d+d,y-.06,z0+j*d+d],[x0+i*d,y-.06,z0+j*d+d],i*8,j*8,i*8+8,j*8+8)}
+function schleife(){const z=W.zo[W.zo.length-1],c=W.lc,y=c[1];MAT.grs();const n=9,d=26,x0=c[0]-n*d/2,z0=c[2]-n*d/2;for(let i=0;i<n;i++)for(let j=0;j<n;j++)quad([x0+i*d,y-.075,z0+j*d],[x0+i*d+d,y-.075,z0+j*d],[x0+i*d+d,y-.075,z0+j*d+d],[x0+i*d,y-.075,z0+j*d+d],i*8,j*8,i*8+8,j*8+8)}
 function parkKit(a,b,z,r){const v=z==='park'?vAt(a+.2):'';if(v){PARK[v](a,b,r);return}
  for(const sd of[1,-1]){ground(a,b,sd,3.3,95,-.03,'grs',5);MAT.fz();sweep(s=>[[ux(sd,9.6),.0],[ux(sd,12.2),.0]],a,b,5,3);for(let s=a+8;s<b;s+=23+r()*10)bench(s,ux(sd,9.1));}
   if((a/50|0)%3===0){const s=a+20,c=P(s,ux(1,34),0);lay(TX.wat);col(night()?[40,58,80]:[104,146,150]);const q=(t,k)=>[c[0]+Math.cos(t)*15*k,c[1]+.005,c[2]+Math.sin(t)*9*k];for(let i=0;i<20;i++)quad(c.map((v,i)=>i===1?v+.005:v),c.map((v,i)=>i===1?v+.005:v),q((i+1)/20*6.283,1),q(i/20*6.283,1),0,0,2,2)}}
@@ -243,7 +245,7 @@ function jobs(i){const a0=i*50,b0=Math.min(W.N,a0+50),J=[],C=W.C,r=rng(i*31+3),J
     J.push(()=>{for(const sd of[1,-1]){if(x&&x.t&&sd===-x.t){MAT.asp();sweep(s=>[[ux(sd,0),0],[ux(sd,2),0],[ux(sd,Math.min(4,Q('RD',s))),0]],a,b,1.5)}else half(a,b,sd,zn==='park'||zn==='ende'?(x?'vor':zn):zn,st,!!x)}
       const mt=x||ZN[zn].auto&&ZN[zn].ge||zn==='fuzo'?(zn==='alt'||zn==='fuzo'?'cob':'asp'):'x',rs=kr>.012?1.6:5;rails(a,b,zero,rs,mt);if(a<W.so)rails(a,Math.min(b,W.so),opp,rs,mt);wire(a,b,zero);if(a<W.so)wire(a,Math.min(b,W.so),opp)});
     J.push(()=>grund(a,b));
-    if(z){J.push(()=>catenary(a,b,z.z));if(z.z==='vor')J.push(()=>{for(const sd of[1,-1])ground(a,b,sd,8.15,52,-.02,'grs')});if(z.z==='park'||z.z==='ende')J.push(()=>parkKit(a,b,z.z,r));if(z.z==='brue')J.push(()=>bruecke(z,a,b));
+    if(z){J.push(()=>catenary(a,b,z.z));if(z.z==='vor')J.push(()=>{for(const sd of[1,-1])ground(a,b,sd,8.15,52,-.024,'grs')});if(z.z==='park'||z.z==='ende')J.push(()=>parkKit(a,b,z.z,r));if(z.z==='brue')J.push(()=>bruecke(z,a,b));
       if(z.z==='platz')J.push(()=>{ground(a,b,-1,11.9,34.2,.125,'pav');ground(a,b,1,11.9,z.l.some(l=>l[0]==='bahnhof')?31:52,.125,'pav')});
       if(ZN[z.z].ge&&z.z!=='alt')J.push(()=>{white();for(let s=Math.ceil(a/9)*9;s<b-3;s+=9)mark(s,s+3,CX-.06,CX+.06)});
       if(z.z==='allee'||z.z==='platz')J.push(()=>{white();for(const sd of[1,-1])for(let s=Math.ceil(a/6)*6;s+2<b;s+=6)mark(s,s+2,ux(sd,Q('RD',s)-.06),ux(sd,Q('RD',s)+.06))});

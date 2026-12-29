@@ -3,7 +3,7 @@
 /* Untergrund bis weit hinter die Häuser, damit zwischen Straßen und Höfen nirgends der Himmel durchscheint */
 function grund(a,b){const riv=W.zo.findIndex(z=>z.z==='brue');if(riv>0){const x0=W.xs[riv-1].sc+7,x1=W.xs[riv].sc-7;if(b>x0&&a<x1){if(a<x0)grund(a,x0);if(b>x1)grund(x1,b);return}}
   if(b-a<.1)return;const m=(a+b)/2,z=W.zo.find(z=>m>=z.s0&&m<=z.s1),k=z?.v,haf=k==='hafen',g=z&&(z.z==='vor'||z.z==='park'||z.z==='ende')&&!haf;MAT[g?'grs':'con']();if(!g&&!snow())col(150,146,138);
-  for(const sd of[1,-1]){const u1=haf&&sd>0?17:112;sweep(s=>{const o=[];for(let i=0;i<=4;i++)o.push([ux(sd,mix(1,u1,i/4)),-.4]);return sd>0?o:o.reverse()},a,b,10,8)}}
+  for(const sd of[1,-1]){const u1=haf&&sd>0?17:112,y=-.4-((a/50|0)*2+(sd>0?1:0))%14*.009;sweep(s=>{const o=[];for(let i=0;i<=4;i++)o.push([ux(sd,mix(1,u1,i/4)),y]);return sd>0?o:o.reverse()},a,b,10,8)}}
 /* Gräser, Blumen und Farn neben dem Gleis, aus der Laubschicht geschnitten */
 function gruen(a,b,z,r){const w=z.v==='wald',f=z.v==='feld',al=z.z==='allee',n=(opt.gr===1?.4:opt.gr===2?2.2:1)*(w?190:f?130:al?120:110)*(b-a)/50;for(let i=0;i<n;i++){const s=a+r()*(b-a),sd=r()<.5?1:-1,u=al?mix(2.5,Q('RI',s)-.35,r()):w?(sd>0?mix(3.4,9,r()):mix(3.4,17,r()**1.5)):mix(3.3,8.8,r());if(W.st.some(q=>s>q.es-5&&s<q.ee+5)||al&&u<2.4)continue;
   const h=al?.16+r()*.14:w?.3+r()*.5:.2+r()*.3,a0=r()*3.14,c=P(s,ux(sd,u),-.03),g=r(),bl=!w&&r()<.16;lay(TX.kraut,0,.85);col(snow()?[236,240,246]:bl?[150+g*40,166+g*30,122]:[84+g*42,116+g*38,50+g*16]);const zl=bl?[.002,.502]:w?(r()<.6?[.502,.002]:[.002,.002]):r()<.5?[.502,.502]:[.002,.002];
