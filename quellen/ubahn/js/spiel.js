@@ -138,7 +138,7 @@ function frame3(){const w=cv.width,h=cv.height;frameBegin(w,h,stufe());lights();
   if(view===0){const s=G.s-.9,k=fr(s).k,p=P(s,.05+bx,2.35+by),q=P(s+16,.03,1.98+by*.5);const f=sub(q,p);f[1]-=clamp(G.a,-1.5,1.5)*-.18;scene({p,f,roll:k*.8,s:G.s,w:1,objs:objs(0),roof:0},0,0,w,h,w>h?1.02:1.25,.2)}
   else{const hq=W.st.find(q=>G.s>q.es+60&&G.s<q.es+150),dz=hq?clamp(hq.es+143.8-G.s,.8,15):15;G.cz=G.cz===undefined?dz:G.cz+(dz-G.cz)*.06;const s=Math.min(W.N-12,G.s+G.cz),t=W.T[s|0],q=t===3?W.st[stAt(s)]:null;let x=1.35,y=3.1;if(t===2){const gh=at(W.GH,s);x=gh>.2?1.9:11;y=gh>.2?3.4:Math.max(2.6,gh+4.5);if(gh<-3){x=9;y=3.4}}else if(t===5){x=1;y=3.6}else if(t===0||t===6||t===7){x=1.2;y=3.3}else if(q){x=q.k==='m'?-3.4:3.4;y=2.8}else if(t===4){x=-2.1;y=2.9}
     if(W.ct!==t){W.ct=t;W.cam=null}const m=W.cam||=[x,y];m[0]+=(x-m[0])*.04;m[1]+=(y-m[1])*.04;const p=P(s,m[0],m[1]);scene({p,f:sub(P(G.s-12-(15-G.cz)*1.6,(15-G.cz)*.06*(m[0]>0?1:-1),1.7),p),s,w:-1,objs:objs(1)},0,0,w,h,.95,.15)}
-  const mo=$('mon');if(!mo.hidden){const v=$('view').getBoundingClientRect(),r=mo.getBoundingClientRect(),k=w/v.width,q=W.ha[G.idx],sd=q.k==='m'?-1:1,s=G.s+1,p=P(s,sd*2.5,3.05);glows=[];scene({p,f:sub(P(s-30,sd*2.15,1.5),p),s,w:-1,objs:objs(1),roof:1},Math.round((r.left-v.left)*k),Math.round((v.bottom-r.bottom)*k),Math.round(r.width*k),Math.round(r.height*k),.75,.15)}
+  const mo=$('mon'),mq=reop()||W.ha[G.idx];if(!mo.hidden&&!mq)mo.hidden=true;if(!mo.hidden){const v=$('view').getBoundingClientRect(),r=mo.getBoundingClientRect(),k=w/v.width,q=mq,sd=q.k==='m'?-1:1,s=G.s+1,p=P(s,sd*2.5,3.05);glows=[];scene({p,f:sub(P(s-30,sd*2.15,1.5),p),s,w:-1,objs:objs(1),roof:1},Math.round((r.left-v.left)*k),Math.round((v.bottom-r.bottom)*k),Math.round(r.width*k),Math.round(r.height*k),.75,.15)}
   frameEnd()}
 
 /* ───── Tacho und Streckenband ───── */
@@ -176,7 +176,7 @@ function hud(){const last=G.idx>=W.ha.length,q=last?{n:'Abstellanlage',stop:W.ye
   const g=G.sig,L=(i,c,t)=>{const e=$(i);e.className=c;if(t&&e.textContent!==t)e.textContent=t};const sd=g?g.s-G.s:1e9;L('l1',sd<700?(g.r?'r':g.y?'y':'g'):'',sd<700?(g.r?'Halt':g.y?'Halt erwarten':'Fahrt frei'):'Signal');L('l2',G.door?'y':'g',G.door?'Türen offen':'Türen zu');L('l3',G.over?'r':'',`max. ${G.lim||0}`);L('l4',G.slip>0?'y':'',G.n>0&&G.slip>0?'Schleudern':'Gleitschutz');
   const re=reop(),c=re||!last&&canDoor()&&!G.door,s=(re||q).k==='m'?-1:1;$('dl').className=G.door&&G.side<0?'open':c&&s<0?'rdy':'';$('dr').className=G.door&&G.side>0?'open':c&&s>0?'rdy':'';$('dc').className=G.door&&G.dt>0&&!busy()?'rdy':'';$('dc').disabled=!G.door||G.dt<0;
   $('zl').disabled=!(G.zb&&G.v===0);$('zl').className=G.zb?'on':'';$('sf').className=G.sifa>30?'on':'';
-  const mo=!(view===0&&G.v===0&&at0);if($('mon').hidden!==mo)$('mon').hidden=mo}
+  const mo=!(view===0&&G.v===0&&(at0||re));if($('mon').hidden!==mo)$('mon').hidden=mo}
 let lt=0,acc=0,fc=0,slow=0,scl=1;
 function size(){const r=$('view').getBoundingClientRect(),d=Math.min(devicePixelRatio||1,[1.15,1.5,2][stufe()])*scl,w=Math.max(2,Math.round(r.width*d)),h=Math.max(2,Math.round(r.height*d));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}}
 function loop(t){requestAnimationFrame(loop);const dt=Math.min(.1,(t-lt)/1000);lt=t;if(document.hidden)return;
