@@ -3,10 +3,10 @@
 const lb=(x0,x1,y0,y1,z0,z1)=>{const p=(x,y,z)=>[x,y,z];quad(p(x0,y1,z0),p(x1,y1,z0),p(x1,y0,z0),p(x0,y0,z0));quad(p(x0,y1,z1),p(x1,y1,z1),p(x1,y0,z1),p(x0,y0,z1));for(const x of[x0,x1])quad(p(x,y1,z0),p(x,y1,z1),p(x,y0,z1),p(x,y0,z0));for(const y of[y0,y1])quad(p(x0,y,z0),p(x1,y,z0),p(x1,y,z1),p(x0,y,z1))};
 let M={};
 /* Fahrgäste: runde Körper aus Ringen und Röhren. Schritt 0 steht, 1 und 2 sind die Gehphasen */
-const NS=9;
+let NS=9,NT=7;
 function loft(R){for(let j=0;j<R.length-1;j++){const[a,ax,az,acx=0,acz=0]=R[j],[b,bx,bz,bcx=0,bcz=0]=R[j+1],ny=clamp((ax-bx)/Math.max(.02,b-a),-1.5,1.5);
   for(let i=0;i<NS;i++){const v=k=>{const w=k/NS*6.2832;return[Math.cos(w),Math.sin(w)]},p=v(i),q=v(i+1),V=(c,y,x,z,cx,cz)=>{const n=nor([c[0],ny,c[1]]);vtx([cx+c[0]*x,y,cz+c[1]*z],n[0],n[1],n[2],0,0,lL)};V(p,b,bx,bz,bcx,bcz);V(q,b,bx,bz,bcx,bcz);V(q,a,ax,az,acx,acz);V(p,a,ax,az,acx,acz)}}}
-function tube(A,B,ra,rb){const d=nor(sub(B,A)),x=nor(crs(d,Math.abs(d[0])>.8?[0,1,0]:[1,0,0])),y=crs(d,x);for(let i=0;i<7;i++){const V=(k,P,r)=>{const w=k/7*6.2832,c=Math.cos(w),s=Math.sin(w),n=[0,1,2].map(m=>x[m]*c+y[m]*s);vtx([0,1,2].map(m=>P[m]+n[m]*r),n[0],n[1],n[2],0,0,lL)};V(i,A,ra);V(i+1,A,ra);V(i+1,B,rb);V(i,B,rb)}}
+function tube(A,B,ra,rb){const d=nor(sub(B,A)),x=nor(crs(d,Math.abs(d[0])>.8?[0,1,0]:[1,0,0])),y=crs(d,x);for(let i=0;i<NT;i++){const V=(k,P,r)=>{const w=k/NT*6.2832,c=Math.cos(w),s=Math.sin(w),n=[0,1,2].map(m=>x[m]*c+y[m]*s);vtx([0,1,2].map(m=>P[m]+n[m]*r),n[0],n[1],n[2],0,0,lL)};V(i,A,ra);V(i+1,A,ra);V(i+1,B,rb);V(i,B,rb)}}
 const FOLK=[ // Jacke, Hose, Haut, Haar, dazu Merkmale
  {j:[168,44,42],p:[46,54,82],s:[236,196,168],h:[70,46,30],pack:[60,66,72]},
  {j:[40,62,104],p:[58,60,66],s:[222,176,144],h:[34,28,26],phone:1},
@@ -21,28 +21,28 @@ const FOLK=[ // Jacke, Hose, Haut, Haar, dazu Merkmale
  {j:[30,120,66],p:[52,58,84],s:[234,194,164],h:[84,56,34],scarf:[238,240,234]},
  {j:[236,238,232],p:[40,44,54],s:[196,148,114],h:[30,24,22],scarf:[30,120,66],cap:[30,120,66]},
  {j:[34,104,60],p:[70,76,92],s:[240,204,178],h:[176,128,66],long:1,scarf:[238,240,234],pack:[236,238,232]}],NF=10;
-function person(o,k){nv=0;ox=oy=oz=0;lay(TX.w,1,1);const d=k===1?1:k===2?-1:0,mul=(c,f)=>c.map(v=>v*f),sole=[38,34,34];
+function person(o,k,lo){NS=lo?4:9;NT=lo?3:7;nv=0;ox=oy=oz=0;lay(TX.w,1,1);const d=k===1?1:k===2?-1:0,mul=(c,f)=>c.map(v=>v*f),sole=[38,34,34];
   for(const s of[-1,1]){const a=s*d,hip=[s*.085,.9,0],kn=[s*.09,.5+(a<0?.02:0),-.05-a*.13],an=[s*.095,a<0?.17:.09,-a*.29+(a<0?.05:0)];
-    col(o.p);tube(hip,kn,.092,.064);tube(kn,an,.064,.048);col(sole);const y=an[1]-.09,z=an[2];loft([[y,.05,.125,an[0],z-.05],[y+.045,.052,.125,an[0],z-.05],[y+.075,.046,.08,an[0],z-.03],[y+.12,.044,.048,an[0],z]]);
+    col(o.p);tube(hip,kn,.092,.064);tube(kn,an,.064,.048);col(sole);const y=an[1]-.09,z=an[2];if(lo)lb(an[0]-.05,an[0]+.05,y,y+.09,z-.16,z+.05);else loft([[y,.05,.125,an[0],z-.05],[y+.045,.052,.125,an[0],z-.05],[y+.075,.046,.08,an[0],z-.03],[y+.12,.044,.048,an[0],z]]);
     col(o.j);const sh=[s*.2,1.38,0],ph=o.phone&&s>0&&!d,el=ph?[s*.24,1.13,-.03]:[s*.245,1.12,a*.1+.02],ha=ph?[s*.09,1.2,-.25]:[s*.25,.86,a*.2-.04];tube(sh,el,.06,.05);tube(el,ha,.05,.038);
-    col(o.s);const f=nor(sub(ha,el)),he=ha.map((v,i)=>v+f[i]*.09);tube(ha,he,.032,.026);tube(he,he.map((v,i)=>v+f[i]*.02),.026,.002);
+    col(o.s);const f=nor(sub(ha,el)),he=ha.map((v,i)=>v+f[i]*.09);tube(ha,he,.032,.026);if(!lo)tube(he,he.map((v,i)=>v+f[i]*.02),.026,.002);
     if(ph){col(24,26,30);lb(.045,.115,1.2,1.33,-.35,-.335);lay(TX.w,1,1,.7);col(170,205,235);lb(.05,.11,1.21,1.32,-.334,-.332);lay(TX.w,1,1)}
     if(o.bag&&s<0){col(o.bag);const x=ha[0]-.02,z=ha[2]-.02;lb(x-.05,x+.05,.5,.72,z-.15,z+.15);col(mul(o.bag,.7));lb(x-.008,x+.008,.72,.84,z-.07,z-.055);lb(x-.008,x+.008,.72,.84,z+.055,z+.07)}}
   const c=o.coat;if(c){col(mul(o.j,.92));loft([[c,.2,.165],[.9,.172,.135],[1.0,.158,.118]])}else{col(mul(o.p,.9));loft([[.84,.13,.1],[.93,.155,.112]])}
   col(o.j);loft([[.9,.166,.122],[1.02,.158,.116],[1.2,.178,.126],[1.34,.196,.12],[1.42,.17,.1],[1.475,.075,.07]]);
   col(mul(o.j,.6));lb(-.007,.007,.94,1.4,-.132,-.1);col(mul(o.j,.8));loft([[1.45,.085,.08],[1.5,.075,.075]]);
   col(o.s);loft([[1.44,.05,.052],[1.56,.05,.054]]);loft([[1.525,.032,.04,0,-.03],[1.555,.062,.075,0,-.015],[1.61,.077,.094,0,-.008],[1.67,.08,.1],[1.73,.07,.09],[1.775,.03,.04],[1.785,.001,.001]]);
-  loft([[1.605,.012,.02,0,-.1],[1.625,.012,.022,0,-.102],[1.665,.007,.008,0,-.098]]);for(const s of[-1,1])loft([[1.61,.008,.016,s*.08,.005],[1.66,.012,.022,s*.082,.005]]);
+  if(!lo){loft([[1.605,.012,.02,0,-.1],[1.625,.012,.022,0,-.102],[1.665,.007,.008,0,-.098]]);for(const s of[-1,1])loft([[1.61,.008,.016,s*.08,.005],[1.66,.012,.022,s*.082,.005]]);
   for(const s of[-1,1]){col(246,244,240);lb(s*.031-.013,s*.031+.013,1.655,1.67,-.099,-.09);col(34,28,26);lb(s*.031-.006,s*.031+.006,1.654,1.671,-.101,-.09);col(o.h);lb(s*.031-.016,s*.031+.016,1.683,1.689,-.1,-.085)}
-  col(160,84,76);lb(-.02,.02,1.578,1.585,-.1,-.08);
+  col(160,84,76);lb(-.02,.02,1.578,1.585,-.1,-.08)}
   col(o.h);loft([[1.6,.074,.06,0,.04],[1.66,.087,.082,0,.025],[1.72,.087,.095,0,.01],[1.77,.066,.08,0,.004],[1.8,.03,.035,0,.004],[1.805,.001,.001,0,.004]]);if(o.long)loft([[1.36,.07,.03,0,.085],[1.48,.088,.045,0,.065],[1.62,.09,.07,0,.04],[1.7,.086,.08,0,.03]]);
   if(o.cap){col(o.cap);loft([[1.695,.093,.112,0,0],[1.74,.093,.112],[1.79,.072,.085],[1.825,.028,.03],[1.83,.001,.001]]);col(mul(o.cap,.75));loft([[1.69,.096,.115],[1.72,.096,.115]])}
   if(o.scarf){col(o.scarf);loft([[1.42,.1,.1],[1.47,.105,.105],[1.53,.078,.085]]);lb(.03,.09,1.12,1.44,-.145,-.115)}
   if(o.pack){col(o.pack);loft([[.98,.12,.07,0,.17],[1.02,.14,.085,0,.18],[1.3,.135,.08,0,.18],[1.4,.09,.05,0,.16],[1.42,.001,.001,0,.16]]);col(mul(o.pack,.7));for(const s of[-1,1])lb(s*.12-.018,s*.12+.018,1.08,1.4,-.135,-.11);lb(-.09,.09,1.06,1.18,.255,.27)}
-  return mesh()}
+  NS=9;NT=7;return mesh()}
 const spot=(q,sd)=>{const s=q.p0+17+Math.random()*108,u=s-q.es;let x=2.4+Math.random()*2.7;if(q.k==='m'){if(Math.abs(u-55)<8||Math.abs(u-105)<8)x=Math.min(x,3.9);if(x>4.4&&Math.abs(u-92)<3)x=4;if(Math.abs((u+10)%20-10)>8.8&&x>3.2&&x<4.5)x=3}return{s,x:sd*x,m:Math.random()*NF|0,on:1,h:Math.random()<.72?-sd*(1.57+(Math.random()-.5)*1.1):Math.random()*6.3,w:Math.random()*4,z:.96+Math.random()*.11}};
-function drawFolk(list,ref){const T=performance.now()/1000;for(const p of list){if(!p.on||p.on===2&&p.w>0)continue;if(Math.abs(p.s-ref)>300)continue;const f=fr(p.s),h=Math.atan2(f.n,f.c)+p.h,c=Math.cos(h),n=Math.sin(h),ph=p.mv?Math.floor(T*5.2+p.w*3)%4:0;
-  model([c,0,n],[0,1,0],[-n,0,c],pt(f,p.x,1.035+(ph%2?0:p.mv?.02:0)),p.z);draw(M.man[p.m][ph===1?1:ph===3?2:0],.95,0)}}
+function drawFolk(list,ref){const T=performance.now()/1000;for(const p of list){if(!p.on||p.on===2&&p.w>0)continue;if(Math.abs(p.s-ref)>300)continue;const f=fr(p.s),X=f.x+f.c*p.x-eye[0],Y=f.y+2-eye[1],Z=f.z+f.n*p.x-eye[2],D=vp[3]*X+vp[7]*Y+vp[11]*Z;if(D<-1||Math.abs(vp[0]*X+vp[4]*Y+vp[8]*Z)>D+2.5)continue;const h=Math.atan2(f.n,f.c)+p.h,c=Math.cos(h),n=Math.sin(h),ph=p.mv?Math.floor(T*5.2+p.w*3)%4:0;
+  model([c,0,n],[0,1,0],[-n,0,c],pt(f,p.x,1.035+(ph%2?0:p.mv?.02:0)),p.z);draw((D>(opt.gr===1?14:opt.gr===2?34:22)?M.fern:M.man)[p.m][ph===1?1:ph===3?2:0],.95,0)}}
 let menuFolk=[];
 let CARSET={};
 function cars(L){const leer=L==='leer',key=!L||leer||L===W.L?'*':L.id,ck=leer?'leer':key;if(CARSET[ck])return CARSET[ck];const wl=()=>{if(leer){lay(TX.w,1,1);col(46,54,60)}else{lay(TX.win,1,1,.62);col(255,240,214)}};const kx=ox,ky=oy,kz=oz;ox=oy=oz=0;const lc=HX(key==='*'?W.L.c:L.c);
@@ -69,7 +69,7 @@ function cars(L){const leer=L==='leer',key=!L||leer||L===W.L?'*':L.id,ck=leer?'l
 function models(){for(const k in M)for(const m of[M[k]].flat(2))free(m);for(const k in CARSET)for(const n in CARSET[k])free(CARSET[k][n]);CARSET={};M={};
   
   nv=0;lay(TX.w,1,1,.9);col(255,236,190);for(const z of[-6,0,6])quad([-1.48,2.85,z-.68],[-1.48,2.85,z+.68],[-1.48,1.05,z+.68],[-1.48,1.05,z-.68]);M.gap=mesh();
-  M.man=FOLK.map(f=>[0,1,2].map(k=>person(f,k)));
+  M.man=FOLK.map(f=>[0,1,2].map(k=>person(f,k)));M.fern=FOLK.map(f=>[0,1,2].map(k=>person(f,k,1)));
   nv=0;lay(TX.w,1,0,1);col(255,255,255);for(let i=0;i<4;i++){const a=i*Math.PI/4,b=a+Math.PI/4,c=(t,r=1)=>[Math.cos(t)*r,Math.sin(t)*r,0];quad(c(a),c(b),c(a+Math.PI),c(b+Math.PI))}M.dot=mesh();
   nv=0;lay(TX.glow,1,0,1);col(255,255,255);quad([-1,1,0],[1,1,0],[1,-1,0],[-1,-1,0]);M.glow=mesh();nv=0;lay(TX.w,0,0);col(0,0,0);quad([-40,40,0],[40,40,0],[40,-40,0],[-40,-40,0]);M.cap=mesh()}
 const skb=gl.createVertexArray();{gl.bindVertexArray(skb);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,0,3,-1,0,-1,3,0]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0)}

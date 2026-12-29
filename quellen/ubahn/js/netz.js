@@ -180,7 +180,7 @@ function world(R){
   W.dep=[];W.arr=[];W.run=[];
   const TP=new Float32Array(N+1),run=(a,b,t0)=>{const v=new Float64Array(b-a+1);for(let j=1;j<=b-a;j++){const u=v[j-1],ac=Math.min(1,14/Math.max(u,1))-9.81*G[a+j]*.8;v[j]=Math.min(cap[a+j],Math.sqrt(u*u+2*Math.max(ac,.12)))}v[b-a]=0;for(let j=b-a-1;j>=0;j--)v[j]=Math.min(v[j],Math.sqrt(v[j+1]**2+1.4));
     let t=0;for(let j=0;j<b-a;j++){t+=2/Math.max(.3,v[j]+v[j+1]);TP[a+j+1]=t0+5+t*1.09}return t*1.09+9},r5=x=>Math.round(x/5)*5;
-  ha.forEach((q,i)=>{W.run[i]=run(i?ha[i-1].stop:W.ys,q.stop,i?W.dep[i-1]:10);W.arr[i]=r5((i?W.dep[i-1]:10)+W.run[i]);W.dep[i]=W.arr[i]+(i?25:R.ev?75:30)});W.yarr=r5(W.dep[ha.length-1]+run(ha[ha.length-1].stop,W.ye,W.dep[ha.length-1]));
+  ha.forEach((q,i)=>{W.run[i]=run(i?ha[i-1].stop:W.ys,q.stop,i?W.dep[i-1]:10);W.arr[i]=r5((i?W.dep[i-1]:10)+W.run[i]);W.dep[i]=W.arr[i]+(i?25:R.ev?55:30)});W.yarr=r5(W.dep[ha.length-1]+run(ha[ha.length-1].stop,W.ye,W.dep[ha.length-1]));
   for(const c of cr)c.t=c.o&&!c.q.pass?W.dep[c.q.hi]+8:TP[c.p];
   return W}
 /* Lage der Zweiggleise in einer Verzweigung. w läuft vom Bahnhof weg, Z nach der Zweigseite.
