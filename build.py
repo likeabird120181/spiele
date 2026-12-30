@@ -55,7 +55,7 @@ def dispo(f): # Zugdisposition: zwei Seiten, ein Kern
     return re.sub(r'<script( id="simcode")? src="([a-z]+\.js)"></script>',js,s)
 G['dispopc']=dispo('pc');G['dispotab']=dispo('tablet')
 p=putz(rd(Q+'portal/index.html'),'sofia')
-p=re.sub(r"A\+'[A-Za-z0-9]+'|'https://claude\.ai/artifact/[A-Za-z0-9]+'","''",p);p=one(p,"const A='https://claude.ai/artifact/',G=","const G=")
+p=re.sub(r"A\+'[A-Za-z0-9]+'|'https://claude\.ai/artifact/[A-Za-z0-9]+'|'https://likeabird120181\.github\.io/spiele/#[a-z]+'","''",p);p=one(p,"const A='https://claude.ai/artifact/',G=","const G=")
 p=one(p,"url=k=>G.find(g=>g[0]===k)[3]","url=k=>'#'+k");p=one(p,'href="${g[3]}"','href="#${g[0]}"')
 p=one(p,'placeholder="https://claude.ai/artifact/…"','placeholder="https://…"')
 a=p.index('/* Eigene Spiele */');b=p.index('</script></body>')
@@ -67,7 +67,7 @@ f.onsubmit=e=>{e.preventDefault();const name=$('n').value.trim(),url=$('u').valu
 const teil=i=>JSON.parse($(i).textContent),spiel=$('spiel');let lauf=null;
 function zu(){if(!lauf)return;try{const w=lauf.contentWindow;Object.defineProperty(w.document,'hidden',{value:true,configurable:true});w.dispatchEvent(new w.Event('visibilitychange'))}catch{}lauf.remove();lauf=null;spiel.hidden=true;document.body.classList.remove('an');document.title='Leitstand'}
 function auf(){const[k,sub]=location.hash.slice(1).split(/-(.*)/),g=G.find(g=>g[0]===k);zu();if(!g)return;const T=teil('teile'),h=teil('g-'+k).replace(/@@F:(\w+)@@/g,(m,x)=>T.F[x]).replaceAll('@@URL@@',location.href.split('#')[0]).replace('@@THREE@@',()=>T.three).replace(/<head>/,()=>'<head><script>window.LH='+JSON.stringify(sub?'#'+sub:'').replace(/</g,'\\u003c')+'<\/script>');
- lauf=document.createElement('iframe');lauf.title=g[1];lauf.allow='fullscreen; autoplay; screen-wake-lock';lauf.srcdoc=h;spiel.append(lauf);$('titel').textContent=g[1];spiel.hidden=false;document.body.classList.add('an');document.title=g[1];lauf.onload=()=>lauf?.contentWindow.focus()}
+ lauf=document.createElement('iframe');lauf.title=g[1];lauf.allow='fullscreen; autoplay; screen-wake-lock';lauf.srcdoc=h;spiel.append(lauf);$('titel').textContent=g[1];$('zur').href='#'+g[5];spiel.hidden=false;document.body.classList.add('an');document.title=g[1];lauf.onload=()=>lauf?.contentWindow.focus()}
 addEventListener('hashchange',auf);addEventListener('pagehide',()=>{});$('voll').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{})};if(!document.documentElement.requestFullscreen)$('voll').hidden=true;auf();if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 '''+p[b:]
@@ -75,7 +75,7 @@ p=one(p,'</style></head>','''[hidden]{display:none!important}body.an{overflow:hi
 #spiel{position:fixed;inset:0;z-index:9;background:#15191b;display:grid;grid-template-rows:38px minmax(0,1fr)}#spiel iframe{border:0;width:100%;height:100%;display:block}
 #spiel nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;font-size:16px}#spiel nav a,#spiel nav button{height:38px;min-height:0;display:flex;align-items:center;padding:0 16px;background:none;color:#fff;font-weight:700;justify-self:start}#spiel nav button{justify-self:end}
 </style></head>''')
-p=one(p,'<script>\n{','''<div id="spiel" hidden><nav><a href="#">Zurück zum Leitstand</a><span id="titel"></span><button id="voll">Vollbild</button></nav></div>
+p=one(p,'<script>\n{','''<div id="spiel" hidden><nav><a id="zur" href="#">Zurück zum Leitstand</a><span id="titel"></span><button id="voll">Vollbild</button></nav></div>
 @@DATEN@@
 <script>\n{''')
 p=one(p,'<meta name="viewport"','<meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="theme-color" content="#d3201f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="viewport"')

@@ -1,79 +1,95 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Leitstand</title>
-<meta name="claude:search" content="Portal für Simulatorspiele: Ein gezeichneter Querschnitt vom Gipfel bis zum U-Bahn-Tunnel, auf dem man Gondelbahn, Sesselbahn, Pendelbahn, Stellwerk, Zugdisposition, Straßenbahn, S-Bahn, U-Bahn und Skigebiet antippt und startet. Eigene Spiele lassen sich mit Name und Link ergänzen. Auch: Spieleübersicht, Startseite, game launcher.">
+<meta name="claude:search" content="Portal für Simulatorspiele in zwei Bereichen. Alpin: gezeichneter Winterberg mit Pendelbahn, Gondelbahn, Sesselbahn und Skigebiet. Nahverkehr: gezeichnete Stadt mit Straßenbahn, S-Bahn, U-Bahn, Stellwerk und Zugdisposition. Antippen startet das Spiel, darunter stehen alle Spiele mit Beschreibung. Eigene Spiele lassen sich mit Name und Link ergänzen. Auch: Spieleübersicht, Startseite, game launcher.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Sofia+Sans:wght@400;500;700&display=swap">
 <style>
-:root{color-scheme:light dark;--sky:light-dark(#86c5ea,#14233f);--far:light-dark(#b9d9ec,#22365a);--snow:light-dark(#fbfdff,#c4d3e6);--shade:light-dark(#d5e4f0,#8fa5c2);--earth:light-dark(#6d4a35,#3a271d);--deep:light-dark(#543726,#2a1b14);--ink:light-dark(#1b1513,#fdf3ea);--red:#d3201f;--ye:#f6c313;--wood:light-dark(#2f6a52,#1f4a3b)}
+:root{color-scheme:light dark;--sky:light-dark(#86c5ea,#14233f);--far:light-dark(#b9d9ec,#22365a);--snow:light-dark(#fbfdff,#c4d3e6);--shade:light-dark(#d5e4f0,#8fa5c2);--ink:light-dark(#1b1513,#fdf3ea);--wood:light-dark(#2f6a52,#1f4a3b);
+--abend:light-dark(#f8c98b,#3a2440);--dunst:light-dark(#eda977,#553451);--haus:light-dark(#b4615a,#2b1c36);--haus2:light-dark(#8c4650,#20142b);--licht:light-dark(#ffe9b0,#ffd873);--erde:light-dark(#5a4038,#2c1f22);--tief:light-dark(#33262b,#1a1218);--red:#d3201f;--ye:#f6c313;--dk:#1b1513}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--deep);color:#fff;font:17px/1.45 "Sofia Sans","Segoe UI",sans-serif;overflow-x:clip}
-h1,h2,b{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;line-height:1.05;margin:0}
-a{color:inherit;text-decoration:none}:focus-visible{outline:4px solid #fff;outline-offset:3px;border-radius:8px}
-header{background:var(--sky);color:var(--ink);padding:20px max(20px,calc(50vw - 600px)) 0}
-h1{font-size:clamp(40px,6vw,54px);font-weight:800}header p{margin:4px 0 0;max-width:46ch}
-#bild{position:relative;background:var(--sky)}#bild svg{display:block;width:100%;height:auto;max-height:74vh}
-#bild a{cursor:pointer}#bild a .t{transition:transform .15s;transform-box:fill-box;transform-origin:50% 100%}#bild a:hover .t{transform:scale(1.05)}
-#bild text{font:800 25px "Sofia Sans Condensed","Arial Narrow",sans-serif;fill:#fff}
-main{max-width:1240px;margin:auto;padding:26px 20px 44px}
-h2{font-size:32px;font-weight:800;margin-bottom:12px}
-ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:0 32px}
-li{display:flex;border-top:2px solid #ffffff3d;align-items:stretch}li>a{flex:1;display:grid;grid-template-columns:44px minmax(0,1fr);gap:2px 14px;padding:14px 0 16px;align-content:start}li>a:hover b{text-decoration:underline;text-underline-offset:4px}
-li i{grid-row:span 2;width:44px;height:44px;border-radius:9px;background:var(--red);display:grid;place-items:center;font:800 25px "Sofia Sans Condensed",sans-serif;color:#fff}
-li b{font-size:25px;font-weight:800;overflow-wrap:anywhere}li span{overflow-wrap:anywhere;color:#f7e6da}
+body{margin:0;background:var(--tief);color:#fff;font:17px/1.45 "Sofia Sans","Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,b,nav a{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;line-height:1.05;margin:0}
+a{color:inherit;text-decoration:none}:focus-visible{outline:4px solid var(--dk);outline-offset:3px;border-radius:8px;box-shadow:0 0 0 3px #fff}
+header,.kopf,.innen{padding-inline:max(20px,calc(50vw - 600px))}
+header{background:var(--sky);color:var(--ink);padding-block:20px 14px;display:flex;flex-wrap:wrap;gap:12px 32px;align-items:center;justify-content:space-between}
+h1{font-size:clamp(40px,6vw,52px);font-weight:800}h2{font-size:clamp(34px,5vw,44px);font-weight:800}
+#wahl{display:flex;gap:10px}#wahl a{min-height:48px;display:flex;align-items:center;padding:4px 20px;border-radius:8px;border:3px solid #fff;font-size:24px;font-weight:800;background:var(--red);color:#fff}#wahl a+a{background:var(--ye);color:var(--dk)}
+.kopf{color:var(--ink);padding-block:14px 0}.kopf p{margin:4px 0 0;max-width:52ch}
+#alpin{background:var(--snow);color:var(--dk)}#alpin .kopf,#alpin .bild{background:var(--sky)}
+#nah .kopf,#nah .bild{background:var(--abend)}#nah .kopf{padding-top:30px}
+.bild svg{display:block;width:100%;height:auto;max-height:74vh}
+.bild a{cursor:pointer}.bild .t{transition:transform .15s;transform-box:fill-box;transform-origin:50% 100%}.bild a:hover .t{transform:scale(1.04)}
+.bild text{font:800 25px "Sofia Sans Condensed","Arial Narrow",sans-serif;fill:#fff}.s{fill:var(--red);stroke:#fff}#nah .s{fill:var(--ye);stroke:var(--dk)}#nah .bild text{fill:var(--dk)}
+.innen{padding-block:22px 40px}
+ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:0 32px}#alpin ul{grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr))}
+li{display:flex;border-top:2px solid #ffffff3d;align-items:stretch}#alpin li{border-color:#1b151330}li>a{flex:1;display:grid;grid-template-columns:44px minmax(0,1fr);gap:2px 14px;padding:14px 0 16px;align-content:start}li>a:hover b{text-decoration:underline;text-underline-offset:4px}
+li i{grid-row:span 2;width:44px;height:44px;border-radius:9px;background:var(--ye);display:grid;place-items:center;font:800 25px "Sofia Sans Condensed",sans-serif;color:var(--dk)}#alpin li i{background:var(--red);color:#fff}
+li b{font-size:25px;font-weight:800;overflow-wrap:anywhere}li span{overflow-wrap:anywhere}
 button,input{font:500 17px/1.2 "Sofia Sans","Segoe UI",sans-serif;min-height:48px;border-radius:8px;border:0;padding:8px 16px}
 button{background:var(--ye);color:#1b1513;font-weight:700;cursor:pointer}button.l{background:none;color:#fff;text-decoration:underline;padding:8px}button:disabled{opacity:.6}
 input{width:100%;background:#fff;color:#1b1513;border:2px solid #fff}label{display:grid;gap:5px}
-#eig{margin-top:38px}form{display:grid;grid-template-columns:1fr 1.4fr 1.4fr auto;gap:12px;align-items:end;margin-top:18px}#st{min-height:26px;margin:10px 0 0}
-@media(max-width:860px){form{grid-template-columns:minmax(0,1fr)}}@media(max-width:640px){#bild{overflow-x:auto}#bild svg{width:auto;min-width:780px;height:430px}}
+#eig{background:var(--erde)}#eig h2{font-size:32px;margin-bottom:12px}form{display:grid;grid-template-columns:1fr 1.4fr 1.4fr auto;gap:12px;align-items:end;margin-top:18px}#st{min-height:26px;margin:10px 0 0}
+@media(max-width:860px){form{grid-template-columns:minmax(0,1fr)}}@media(max-width:640px){.bild{overflow-x:auto}.bild svg{width:auto;height:330px;max-height:none}#nah .bild svg{height:390px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><h1>Leitstand</h1><p>Vom Gipfel bis in den Tunnel: Tippe an, was du heute fahren willst.</p></header>
-<div id="bild"></div>
-<main><h2>Alle Spiele</h2><ul id="liste"></ul>
-<section id="eig"><h2>Weitere Spiele</h2><ul id="mein"></ul>
+<header><h1>Leitstand</h1><nav id="wahl" aria-label="Bereiche"><a href="#alpin">Alpin</a><a href="#nah">Nahverkehr</a></nav></header>
+<main><section id="alpin"><div class="kopf"><h2>Alpin</h2><p>Seilbahnen fahren und ein ganzes Skigebiet führen.</p></div><div class="bild" id="b-alpin"></div><div class="innen"><ul id="l-alpin"></ul></div></section>
+<section id="nah"><div class="kopf"><h2>Nahverkehr</h2><p>Im Führerstand durch die Stadt oder am Stellpult den Verkehr lenken.</p></div><div class="bild" id="b-nah"></div><div class="innen"><ul id="l-nah"></ul></div></section>
+<section id="eig"><div class="innen"><h2>Weitere Spiele</h2><ul id="mein"></ul>
 <form id="f" hidden><label>Name<input id="n" maxlength="60" required autocomplete="off"></label><label>Link<input id="u" type="url" placeholder="https://claude.ai/artifact/…" required autocomplete="off"></label><label>Kurzbeschreibung<input id="d" maxlength="140" autocomplete="off"></label><button id="ok">Hinzufügen</button></form>
-<p id="st" role="status">Deine Liste wird geladen.</p></section></main>
+<p id="st" role="status">Deine Liste wird geladen.</p></div></section></main>
 <script>
 {
 const A='https://claude.ai/artifact/',G=[
- ['pendel','Pendelbahn','Falkenkarbahn: zwei Kabinen für je 80 Gäste, von Hand gefahren und auf den Zentimeter angelegt.','https://claude.ai/artifact/RuWu7xQeBEg2cjeS6nxmaP','P'],
- ['gondel','Gondelbahn','Zirmkogelbahn: Kabinen beschicken, Betrieb führen, Verletzte und Material befördern, Strecke räumen.',A+'QdpYP5iwMKqTfpZ5dytjp4','G'],
- ['sessel','Sesselbahn','Schwarzeggbahn: 48 Sessel für je sechs Gäste, Stürze am Einstieg, Hauben und Räumung.',A+'VdkmY5iZ4bApGd1DdyDE3v','S'],
- ['berg','Skigebiet','Pulverberg: Ein ganzes Skigebiet in 3D bauen und führen, auf neun Bergen oder einem Zufallsberg. Mit deinen Gästen fährst du in Lift und Piste mit.',A+'EfMGTqNGjFUUDnYeQbf4s6','B'],
- ['stell','Stellwerk','Amstetten: Fahrstraßen stellen und die Züge pünktlich durch den Bahnhof bringen.',A+'VY2wtpkQwUDWwz3UQWzz8A','W'],
- ['ubahn','U-Bahn','Im Fahrerstand durch ein Netz mit fünf Linien und 36 Bahnhöfen. Eigene Linien und Fahrstrecken stellst du auf dem Netzplan zusammen.',A+'3nk3DaJDKwagtZfuBsTZPm','U'],
- ['sbahn','S-Bahn','Drei Linien vom See durch den Stadttunnel in die Berge und zum Flughafen: 18 Bahnhöfe, Signale, Fernzüge und Gegenverkehr nach Fahrplan. Mit Umstieg zur U-Bahn.',A+'Es5skN7oq2g9HJAsPbhr1N','S'],
- ['tram','Straßenbahn','Im Fahrerstand durch ein Netz mit vier Linien: zum Hafen, durch die Altstadt, in den Bergwald oder zum Flughafen. Die Weichen stellst du selbst.',A+'EW5fEcq6c7wcYC4g73zPmZ','T'],
- ['dispopc','Zugdisposition am PC','München Ost bis Rosenheim: Zuglauf überwachen, Überholungen und Reihenfolge festlegen. Für Maus und Tastatur, alles auf einem Bildschirm.','','Z'],
- ['dispotab','Zugdisposition am Tablet','Dieselbe Strecke mit Zeit-Weg-Bild und großen Tasten für die Finger. Der Spielstand gilt für beide Fassungen auf demselben Gerät.','','Z']];
+ ['pendel','Pendelbahn','Falkenkarbahn: zwei Kabinen für je 80 Gäste, von Hand gefahren und auf den Zentimeter angelegt.','https://claude.ai/artifact/RuWu7xQeBEg2cjeS6nxmaP','P','alpin'],
+ ['gondel','Gondelbahn','Zirmkogelbahn: Kabinen beschicken, Betrieb führen, Verletzte und Material befördern, Strecke räumen.',A+'QdpYP5iwMKqTfpZ5dytjp4','G','alpin'],
+ ['sessel','Sesselbahn','Schwarzeggbahn: 48 Sessel für je sechs Gäste, Stürze am Einstieg, Hauben und Räumung.',A+'VdkmY5iZ4bApGd1DdyDE3v','S','alpin'],
+ ['berg','Skigebiet','Pulverberg: Ein ganzes Skigebiet in 3D bauen und führen, auf neun Bergen oder einem Zufallsberg. Mit deinen Gästen fährst du in Lift und Piste mit.',A+'EfMGTqNGjFUUDnYeQbf4s6','B','alpin'],
+ ['tram','Straßenbahn','Im Fahrerstand durch ein Netz mit vier Linien: zum Hafen, durch die Altstadt, in den Bergwald oder zum Flughafen. Die Weichen stellst du selbst.',A+'EW5fEcq6c7wcYC4g73zPmZ','T','nah'],
+ ['sbahn','S-Bahn','Drei Linien vom See durch den Stadttunnel in die Berge und zum Flughafen: 18 Bahnhöfe, Signale, Fernzüge und Gegenverkehr nach Fahrplan. Mit Umstieg zur U-Bahn.',A+'Es5skN7oq2g9HJAsPbhr1N','S','nah'],
+ ['ubahn','U-Bahn','Im Fahrerstand durch ein Netz mit fünf Linien und 36 Bahnhöfen. Eigene Linien und Fahrstrecken stellst du auf dem Netzplan zusammen.',A+'3nk3DaJDKwagtZfuBsTZPm','U','nah'],
+ ['stell','Stellwerk','Amstetten: Fahrstraßen stellen und die Züge pünktlich durch den Bahnhof bringen.',A+'VY2wtpkQwUDWwz3UQWzz8A','W','nah'],
+ ['dispopc','Zugdisposition am PC','München Ost bis Rosenheim: Zuglauf überwachen, Überholungen und Reihenfolge festlegen. Für Maus und Tastatur, alles auf einem Bildschirm.','https://likeabird120181.github.io/spiele/#dispopc','Z','nah'],
+ ['dispotab','Zugdisposition am Tablet','Dieselbe Strecke mit Zeit-Weg-Bild und großen Tasten für die Finger. Der Spielstand gilt für beide Fassungen auf demselben Gerät.','https://likeabird120181.github.io/spiele/#dispotab','Z','nah']];
 const FINGER=matchMedia('(pointer:coarse)').matches,$=i=>document.getElementById(i),url=k=>G.find(g=>g[0]===k)[3];
-$('liste').innerHTML=G.map(g=>`<li><a href="${g[3]}"><i>${g[4]}</i><b>${g[1]}</b><span>${g[2]}</span></a></li>`).join('');
+for(const t of['alpin','nah'])$('l-'+t).innerHTML=G.filter(g=>g[5]===t).map(g=>`<li><a href="${g[3]}"><i>${g[4]}</i><b>${g[1]}</b><span>${g[2]}</span></a></li>`).join('');
 /* Bild */
 const baum=(x,y,s)=>`<path d="M${x} ${y-34*s}l${11*s} ${18*s}h${-5*s}l${9*s} ${15*s}h${-30*s}l${9*s} ${-15*s}h${-5*s}z" fill="var(--wood)"/>`;
-const tafel=(x,y,t)=>{const w=t.length*13+34;return`<g transform="translate(${x} ${y})"><rect x="${-w/2}" y="-20" width="${w}" height="40" rx="8" fill="var(--red)" stroke="#fff" stroke-width="3"/><text text-anchor="middle" y="9">${t}</text></g>`};
+const tafel=(x,y,t)=>{const w=t.length*13+34;return`<g transform="translate(${x} ${y})"><rect x="${-w/2}" y="-20" width="${w}" height="40" rx="8" class="s" stroke-width="3"/><text text-anchor="middle" y="9">${t}</text></g>`};
 const link=(k,name,hx,hy,hw,hh,art,tx,ty)=>`<a href="${url(k)}" aria-label="${name} starten"><rect x="${hx}" y="${hy}" width="${hw}" height="${hh}" fill="transparent"/><g class="t">${art}</g>${tafel(tx,ty,name)}</a>`;
 const kabine=(x,y,c)=>`<path d="M${x} ${y}v26" stroke="#1b1513" stroke-width="5"/><rect x="${x-18}" y="${y-5}" width="36" height="8" rx="3" fill="#1b1513"/><rect x="${x-44}" y="${y+26}" width="88" height="52" rx="8" fill="${c}"/><rect x="${x-37}" y="${y+33}" width="74" height="21" rx="3" fill="#d6eefa"/><path d="M${x-12} ${y+33}v21M${x+12} ${y+33}v21" stroke="${c}" stroke-width="5"/>`;
 const gond=(x,y)=>`<path d="M${x} ${y}v14" stroke="#1b1513" stroke-width="3.5"/><rect x="${x-15}" y="${y+13}" width="30" height="31" rx="8" fill="var(--red)"/><rect x="${x-11}" y="${y+18}" width="22" height="12" rx="3" fill="#d6eefa"/>`;
 const sess=(x,y)=>`<path d="M${x} ${y}v20h-15v12h30v-12h-15" fill="none" stroke="#1b1513" stroke-width="3.5"/><path d="M${x-15} ${y+32}h30" stroke="var(--ye)" stroke-width="7"/><circle cx="${x-7}" cy="${y+19}" r="4.5" fill="var(--red)"/><circle cx="${x+6}" cy="${y+19}" r="4.5" fill="#1f66c4"/><path d="M${x-7} ${y+23}v7M${x+6} ${y+23}v7" stroke="#22314a" stroke-width="7"/>`;
 const mast=(x,y,h)=>`<path d="M${x} ${y}v${h}" stroke="#59646c" stroke-width="7"/><path d="M${x-15} ${y}h30" stroke="#59646c" stroke-width="6"/>`;
 const wag=(x,y,c)=>`<rect x="${x}" y="${y}" width="112" height="42" rx="7" fill="${c}"/>${[0,1,2,3].map(i=>`<rect x="${x+9+i*25}" y="${y+9}" width="18" height="15" rx="2" fill="#fbe9ad"/>`).join('')}<circle cx="${x+22}" cy="${y+44}" r="6" fill="#1b1513"/><circle cx="${x+90}" cy="${y+44}" r="6" fill="#1b1513"/>`;
-$('bild').innerHTML=`<svg viewBox="0 0 1280 640" preserveAspectRatio="xMidYMax slice" role="group" aria-label="Querschnitt vom Gipfel bis zum Tunnel">
+$('b-alpin').innerHTML=`<svg viewBox="0 20 1280 440" preserveAspectRatio="xMidYMax slice" role="group" aria-label="Winterberg mit Seilbahnen und Skigebiet">
 <path d="M0 270L110 170L200 232L330 95L450 215L560 130L720 250L860 165L1000 235L1130 120L1280 220V460H0z" fill="var(--far)"/>
-<path d="M0 372C90 330 150 262 236 176L322 74L372 112L420 172C500 262 590 330 700 372C830 408 960 330 1062 292C1150 262 1220 262 1280 250V470H0z" fill="var(--snow)"/>
+<path d="M0 372C90 330 150 262 236 176L322 74L372 112L420 172C500 262 590 330 700 372C830 408 960 330 1062 292C1150 262 1220 262 1280 250V480H0z" fill="var(--snow)"/>
 <path d="M322 74L372 112L420 172C500 262 590 330 700 372C600 372 470 350 400 268C372 226 340 170 322 74zM1062 292C1150 262 1220 262 1280 250V380C1200 330 1130 310 1062 292z" fill="var(--shade)"/>
 ${[[34,395,1],[72,380,.8],[120,392,1.1],[640,392,.9],[676,402,1.1],[845,398,1],[880,384,.8],[1010,352,.8],[1240,330,1],[1205,322,.8],[560,372,.8]].map(b=>baum(...b)).join('')}
-<path d="M0 430C300 418 900 436 1280 420V640H0z" fill="var(--earth)"/><path d="M0 520H1280V640H0z" fill="var(--deep)"/><path d="M0 430C300 418 900 436 1280 420V432C900 448 300 430 0 442z" fill="var(--snow)"/>
 ${link('pendel','Pendelbahn',20,60,300,250,`<path d="M10 376L330 84" stroke="#1b1513" stroke-width="3"/><path d="M296 66h52v34h-52z" fill="#f4f0ea" stroke="#1b1513" stroke-width="3"/><path d="M290 68h64l-6-13h-52z" fill="var(--red)"/>${kabine(176,225,'var(--red)')}`,120,190)}
 ${link('gondel','Gondelbahn',362,110,330,290,`<path d="M346 92L520 262L700 388" fill="none" stroke="#1b1513" stroke-width="2.5"/>${mast(520,262,62)}${gond(420,165)}${gond(472,216)}${gond(580,305)}${gond(640,346)}<path d="M690 372h78v52h-78z" fill="#f4f0ea" stroke="#1b1513" stroke-width="3"/><path d="M682 374h94l-10-16h-74z" fill="var(--red)"/>`,600,232)}
 ${link('sessel','Sesselbahn',790,180,260,220,`<path d="M800 392L940 300L1060 262" fill="none" stroke="#1b1513" stroke-width="2.5"/>${mast(940,300,46)}${sess(846,362)}${sess(892,332)}${sess(1000,281)}`,905,240)}
 ${link('berg','Skigebiet',1080,130,200,200,`<path d="M1108 292v-38l34-26l34 26v38z" fill="#9a6240" stroke="#1b1513" stroke-width="3"/><path d="M1096 258l46-37l46 37" fill="none" stroke="#fff" stroke-width="10" stroke-linejoin="round"/><path d="M1122 292v-24h16v24M1150 262h14v13h-14z" fill="#fbe9ad"/><path d="M1206 282V202" stroke="#1b1513" stroke-width="4"/><path d="M1208 204l36 11l-36 12z" fill="var(--ye)"/>`,1150,180)}
+</svg>`;
+const haus=([x,w,h,c])=>{let f='';for(let y=446-h+14;y<420;y+=26)for(let i=0;i<Math.floor((w-10)/20);i++)if((x+i*7+y*3)%5<3)f+=`<rect x="${x+9+i*20}" y="${y}" width="10" height="14" fill="var(--licht)"/>`;return`<path d="M${x} ${446-h}h${w}v${h}h${-w}z" fill="var(--${c})"/>${f}`};
+const mensch=(x,c)=>`<circle cx="${x}" cy="566" r="5" fill="#f0c8a4"/><path d="M${x-6} 574q6-5 12 0v14h-2v12h-8v-12h-2z" fill="${c}"/>`;
+$('b-nah').innerHTML=`<svg viewBox="0 150 1280 490" preserveAspectRatio="xMidYMax slice" role="group" aria-label="Stadt mit Straßenbahn, S-Bahn auf dem Viadukt und U-Bahn im Tunnel">
+<path d="M0 270h70v-34h60v20h70v-46h54v60h90v-36h80v26h70v-70l22-34l22 34v70h110v-44h70v30h90v-52h60v46h100v-30h76v44h90v-66h60v50h86V450H0z" fill="var(--dunst)"/>
+${[[-14,92,170,'haus2'],[84,110,222,'haus'],[200,74,150,'haus2'],[280,120,196,'haus'],[408,90,236,'haus2'],[504,108,166,'haus'],[618,84,206,'haus2'],[1010,96,214,'haus2'],[1112,74,168,'haus'],[1192,110,238,'haus2'],[708,130,176,'haus'],[846,70,226,'haus2'],[922,82,160,'haus']].map(haus).join('')}
+${[80,320,560,800,1040,1240].map(x=>`<path d="M${x-13} 326h26l-5 122h-16z" fill="#8b8f95"/><path d="M${x+3} 326h10l-5 122h-5z" fill="#6c7078"/>`).join('')}
+<path d="M0 306h1280v22H0z" fill="#a4a8ae"/><path d="M0 322h1280v6H0z" fill="#6c7078"/><path d="M0 304h1280" stroke="#3a3e45" stroke-width="4"/>
+<path d="M0 434H1280V484H0z" fill="#4a4d55"/><path d="M0 434H1280" stroke="#c9ccd1" stroke-width="5"/>
+<path d="M0 482H1280V640H0z" fill="var(--erde)"/><path d="M0 632H1280V640H0z" fill="var(--tief)"/>
+${link('sbahn','S-Bahn',500,220,350,90,`<g transform="translate(-459 -457) scale(1.66)"><path d="M604 428h142q20 2 30 30H604q-8 0-8-8v-14q0-8 8-8z" fill="#f4f0ea"/><path d="M597 447h174l5 11H604q-6 0-7-6z" fill="#0f6b57"/>${[606,632,658,684,710].map(x=>`<rect x="${x}" y="433" width="20" height="11" rx="2" fill="#22314a"/>`).join('')}<path d="M738 433h9q8 1 14 11h-23z" fill="#22314a"/><path d="M678 428v30" stroke="#1b1513" stroke-width="3"/></g>`,676,346)}
 ${link('tram','Straßenbahn',30,352,280,132,`<path d="M30 434H300" stroke="#1b1513" stroke-width="4"/><path d="M44 434V352M286 434V352" stroke="#59646c" stroke-width="5"/><path d="M36 358H294" stroke="#1b1513" stroke-width="2"/><path d="M150 384l14-13l-14-12" fill="none" stroke="#1b1513" stroke-width="3"/><path d="M72 384h186q12 0 14 12l4 32H60l2-34q1-10 10-10z" fill="var(--ye)"/><path d="M60 418h215l1 10H60z" fill="#1b1513"/>${[70,104,138,180,214].map(x=>`<rect x="${x}" y="391" width="28" height="18" rx="3" fill="#d6eefa"/>`).join('')}<path d="M248 391h15l4 18h-19z" fill="#d6eefa"/><path d="M173 384v44" stroke="#1b1513" stroke-width="5"/>${[88,128,212,250].map(x=>`<circle cx="${x}" cy="429" r="6" fill="#1b1513"/>`).join('')}`,165,462)}
-${link('stell','Stellwerk',790,398,480,74,`<path d="M770 471H1280" stroke="#1b1513" stroke-width="5"/>${wag(990,424,'#1f66c4')}${wag(1106,424,'#1f66c4')}<path d="M806 471v-62h66v62z" fill="#f4f0ea" stroke="#1b1513" stroke-width="3"/><path d="M798 410h82" stroke="var(--red)" stroke-width="9"/><path d="M813 420h52v20h-52z" fill="#fbe9ad"/><path d="M968 471v-58" stroke="#1b1513" stroke-width="4"/><rect x="960" y="396" width="17" height="33" rx="5" fill="#1b1513"/><circle cx="968.500" cy="405" r="5" fill="#35c26f"/><circle cx="968.500" cy="420" r="5" fill="#5b2020"/>`,918,494)}
-${link(FINGER?'dispotab':'dispopc','Zugdisposition',330,384,240,100,`<path d="M352 432v-34h166v34z" fill="#f4f0ea" stroke="#1b1513" stroke-width="3"/><path d="M344 399h182" stroke="var(--red)" stroke-width="9"/><path d="M364 407h142v19h-142z" fill="#14201f"/><path d="M367 424l34-15M388 424l26-15M409 409l40 15M436 424l24-15M462 409l40 15" stroke="var(--ye)" stroke-width="2.500"/>`,435,462)}
-${link('sbahn','S-Bahn',584,424,196,84,`<path d="M584 460H780" stroke="#59646c" stroke-width="7"/>${[606,650,694,738,770].map(x=>`<path d="M${x} 462v14" stroke="#59646c" stroke-width="8"/>`).join('')}<path d="M604 428h142q20 2 30 30H604q-8 0-8-8v-14q0-8 8-8z" fill="#f4f0ea"/><path d="M597 447h174l5 11H604q-6 0-7-6z" fill="#0f6b57"/>${[606,632,658,684,710].map(x=>`<rect x="${x}" y="433" width="20" height="11" rx="2" fill="#22314a"/>`).join('')}<path d="M738 433h9q8 1 14 11h-23z" fill="#22314a"/><path d="M678 428v30" stroke="#1b1513" stroke-width="3"/>`,682,492)}
-${link('ubahn','U-Bahn',80,510,660,125,`<rect x="60" y="528" width="700" height="86" rx="43" fill="#17110e"/><path d="M90 606H730" stroke="#8d7a6d" stroke-width="4"/>${[180,330,480,630].map(x=>`<circle cx="${x}" cy="538" r="5" fill="var(--ye)"/>`).join('')}${wag(330,555,'#f4f0ea')}${wag(446,555,'#f4f0ea')}${wag(562,555,'#f4f0ea')}<path d="M674 562l86-14v52l-86-10z" fill="#f6c31355"/>`,206,572)}
+${link(FINGER?'dispotab':'dispopc','Zugdisposition',380,340,270,150,`<g transform="translate(-120 -192) scale(1.45)"><path d="M352 432v-34h166v34z" fill="#f4f0ea" stroke="#1b1513" stroke-width="3"/><path d="M344 399h182" stroke="var(--red)" stroke-width="9"/><path d="M364 407h142v19h-142z" fill="#14201f"/><path d="M367 424l34-15M388 424l26-15M409 409l40 15M436 424l24-15M462 409l40 15" stroke="var(--ye)" stroke-width="2.500"/></g>`,510,462)}
+${link('stell','Stellwerk',790,398,480,74,`<path d="M770 471H1280" stroke="#1b1513" stroke-width="5"/>${wag(990,424,'#1f66c4')}${wag(1106,424,'#1f66c4')}<path d="M806 471v-62h66v62z" fill="#f4f0ea" stroke="#1b1513" stroke-width="3"/><path d="M798 410h82" stroke="var(--red)" stroke-width="9"/><path d="M813 420h52v20h-52z" fill="#fbe9ad"/><path d="M968 471v-58" stroke="#1b1513" stroke-width="4"/><rect x="960" y="396" width="17" height="33" rx="5" fill="#1b1513"/><circle cx="968.500" cy="405" r="5" fill="#35c26f"/><circle cx="968.500" cy="420" r="5" fill="#5b2020"/>`,839,499)}
+<path d="M0 520H1280V632H0z" fill="#17110e"/><path d="M880 526H1280V600H880z" fill="#e9e2d2"/><path d="M880 548H1280" stroke="#1f66c4" stroke-width="7"/><path d="M880 600H1280V632H880z" fill="#8b8f95"/><path d="M880 602H1280" stroke="var(--ye)" stroke-width="5"/>
+${[[930,'#1f66c4'],[958,'#d3201f'],[1040,'#2f6a52'],[1130,'#22314a'],[1160,'#8c4650'],[1236,'#1f66c4']].map(p=>mensch(...p)).join('')}<rect x="1072" y="534" width="30" height="30" rx="4" fill="#1f66c4"/><path d="M1080 541v10q0 6 7 6t7-6v-10" fill="none" stroke="#fff" stroke-width="4"/>
+${link('ubahn','U-Bahn',80,510,660,125,`<path d="M0 606H880" stroke="#8d7a6d" stroke-width="4"/>${[180,330,480,630].map(x=>`<circle cx="${x}" cy="538" r="5" fill="var(--ye)"/>`).join('')}${wag(330,555,'#f4f0ea')}${wag(446,555,'#f4f0ea')}${wag(562,555,'#f4f0ea')}<path d="M674 562l86-14v52l-86-10z" fill="#f6c31355"/>`,206,572)}
 </svg>`;
 /* Eigene Spiele */
 const st=$('st'),f=$('f');let col=null,zeit=setTimeout(()=>st.textContent='Deine Liste ist gerade nicht erreichbar.',12000),offen=null;
