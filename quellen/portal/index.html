@@ -52,7 +52,7 @@ const A='https://claude.ai/artifact/',G=[
  ['tram','Straßenbahn','Im Fahrerstand durch ein Netz mit vier Linien: zum Hafen, durch die Altstadt, in den Bergwald oder zum Flughafen. Die Weichen stellst du selbst.',A+'EW5fEcq6c7wcYC4g73zPmZ','T','nah'],
  ['sbahn','S-Bahn','Drei Linien vom See durch den Stadttunnel in die Berge und zum Flughafen: 18 Bahnhöfe, Signale, Fernzüge und Gegenverkehr nach Fahrplan. Mit Umstieg zur U-Bahn.',A+'Es5skN7oq2g9HJAsPbhr1N','S','nah'],
  ['ubahn','U-Bahn','Im Fahrerstand durch ein Netz mit fünf Linien und 36 Bahnhöfen. Eigene Linien und Fahrstrecken stellst du auf dem Netzplan zusammen.',A+'3nk3DaJDKwagtZfuBsTZPm','U','nah'],
- ['stell','Stellwerk','Amstetten: Fahrstraßen stellen und die Züge pünktlich durch den Bahnhof bringen.',A+'VY2wtpkQwUDWwz3UQWzz8A','W','nah']];
+ ['stell','Stellwerk','Hauptbahnhof: Fahrstraßen stellen für S1, S2, S3, Fernzüge und Güterzüge, am selben Bahnhof, durch den du im S-Bahn-Simulator fährst.',A+'VY2wtpkQwUDWwz3UQWzz8A','W','nah']];
 const $=i=>document.getElementById(i),url=k=>G.find(g=>g[0]===k)[3];
 for(const t of['alpin','nah'])$('l-'+t).innerHTML=G.filter(g=>g[5]===t).map(g=>`<li><a href="${g[3]}"><i>${g[4]}</i><b>${g[1]}</b><span>${g[2]}</span></a></li>`).join('');
 /* Bild */

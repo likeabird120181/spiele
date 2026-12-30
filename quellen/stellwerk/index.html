@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
-<title>Stellwerk Amstetten</title>
-<meta name="claude:search" content="Stellwerkssimulation im Stil eines Spurplan-Drucktastenstellwerks SpDrS60 für einen an Amstetten angelehnten Bahnhof. Man stellt Fahrstraßen mit Start- und Zieltaste oder am Tablet durch Antippen von Zug und Ziel, setzt Loks um, liest Zeit-Weg-Linien, lagert Fahrplan und Linien in ein zweites Fenster oder Gerät aus, spricht mit Zugüberwachung und Bautrupps, wählt zwischen drei Fahrplänen, wechselt Erlaubnisse, lässt Güterzüge überholen und wendet Regionalzüge. Heller Stelltisch, blaue Fahrplananzeige. Auch: Fahrdienstleiter-Spiel, train dispatcher, signal box simulator.">
+<title>Stellwerk Hauptbahnhof</title>
+<meta name="claude:search" content="Stellwerkssimulation im Stil eines Spurplan-Drucktastenstellwerks SpDrS60 für den fiktiven Hauptbahnhof aus dem S-Bahn- und U-Bahn-Simulator, mit den Linien S1, S2, S3, Fernbahn und Güterzügen. Man stellt Fahrstraßen mit Start- und Zieltaste oder am Tablet durch Antippen von Zug und Ziel, setzt Loks um, liest Zeit-Weg-Linien, lagert Fahrplan und Linien in ein zweites Fenster oder Gerät aus, spricht mit Zugüberwachung und Bautrupps, wählt zwischen drei Fahrplänen, wechselt Erlaubnisse, lässt Güterzüge überholen und wendet Regionalzüge. Heller Stelltisch, blaue Fahrplananzeige. Auch: Fahrdienstleiter-Spiel, train dispatcher, signal box simulator.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&display=swap">
 <style>
@@ -111,9 +111,10 @@ a.kn{display:inline-flex;align-items:center;min-height:44px;padding:8px 13px;bor
 </style></head><body>
 <div id="anzk"><div id="aclk" role="timer" aria-label="Betriebszeit">--:--:--</div><div id="ast" role="status"></div><div class="grp" id="anzv" role="group" aria-label="Anzeige"><button data-a="fahrplan">Fahrplan</button><button data-a="zeit-weg">Zeit-Weg-Linien</button><button data-a="beides">Beides</button></div><button id="anzx">Zum Stellwerk</button></div>
 <header>
- <h1>Stellwerk Amstetten</h1><div id="clock" role="timer" aria-label="Betriebszeit">00:00:00</div>
+ <h1>Stellwerk Hauptbahnhof</h1><div id="clock" role="timer" aria-label="Betriebszeit">00:00:00</div>
  <div class="grp" id="speed" role="group" aria-label="Zeitraffer"></div>
  <div id="optpc"><div id="opts"><label class="c"><input type="checkbox" id="zl">Zuglenkung</label>
+ <label class="c"><input type="checkbox" id="zs">S-Bahn selbsttätig</label>
  <label class="c"><input type="checkbox" id="lern">Ziele anzeigen</label>
  <label class="c"><input type="checkbox" id="stoer">Störungen</label>
  <label class="c" id="funkl"><input type="checkbox" id="funk">Bautrupps und ZÜ</label>
@@ -122,7 +123,7 @@ a.kn{display:inline-flex;align-items:center;min-height:44px;padding:8px 13px;bor
  <button id="zoom" aria-pressed="false">Tisch vergrößern</button>
  <details class="neu"><summary>Menü</summary><div id="menu">
   <label>Dienstbeginn<select id="nz"><option value="5">05:28</option><option value="7" selected>07:28</option><option value="12">12:28</option><option value="16">16:28</option><option value="21">21:28</option></select></label>
-  <label>Fahrplan<select id="nd"><option value="0">ruhig, um 11 Züge je Stunde</option><option value="1" selected>mittel, um 18 Züge je Stunde</option><option value="2">stark, um 22 Züge je Stunde</option></select></label>
+  <label>Fahrplan<select id="nd"><option value="0">ruhig, um 20 Züge je Stunde</option><option value="1" selected>mittel, um 33 Züge je Stunde</option><option value="2">stark, um 54 Züge je Stunde</option></select></label>
   <button id="ns">Schicht beginnen</button><span style="font-size:14px">Der laufende Betrieb wird dabei verworfen.</span><button id="ansicht">Zur Tablet-Ansicht</button><hr><b>Fahrplan und Linien auslagern</b><p>Im neuen Fenster öffnen oder auf dem zweiten Gerät dieses Stellwerk öffnen und dort „Nur anzeigen“ wählen.</p><a class="kn" target="_blank" rel="noopener" href="https://claude.ai/artifact/VY2wtpkQwUDWwz3UQWzz8A#fahrplan">Fahrplan, neues Fenster</a><a class="kn" target="_blank" rel="noopener" href="https://claude.ai/artifact/VY2wtpkQwUDWwz3UQWzz8A#zeit-weg">Zeit-Weg-Linien, neues Fenster</a><a class="kn" target="_blank" rel="noopener" href="https://claude.ai/artifact/VY2wtpkQwUDWwz3UQWzz8A#beides">Beides, neues Fenster</a><button id="anzan">Auf diesem Gerät nur anzeigen</button></div></details>
 </header>
 <div class="desk" id="desk" tabindex="0" aria-label="Stelltisch"></div>
@@ -130,44 +131,49 @@ a.kn{display:inline-flex;align-items:center;min-height:44px;padding:8px 13px;bor
 <section id="komm"><div><div class="bar"><h2>Funk und Telefon</h2><button id="zua">Zugüberwachung anrufen</button></div><div id="rufe" aria-live="polite"></div></div><div><h2>Arbeiten im Bahnhof</h2><ul id="arb"></ul></div></section>
 <section id="lokbox"><h2>Loks</h2><div id="loks"></div></section>
 <nav class="grp" id="tabs" aria-label="Unterer Bereich"><button data-v="plan">Fahrplan</button><button data-v="zw">Zeit-Weg-Linien</button><button data-v="lok">Loks</button><button data-v="log">Meldungen</button><button data-v="hilfe">Anleitung</button></nav>
-<section id="zwbox"><div class="bar"><h2>Zeit-Weg-Linien</h2><p class="leg"><i style="opacity:.55;border-width:1px"></i>Soll<i style="border-width:4px"></i>Ist<i style="border-style:dashed"></i>Prognose</p><a class="kn" target="_blank" rel="noopener" href="https://claude.ai/artifact/VY2wtpkQwUDWwz3UQWzz8A#zeit-weg">Neues Fenster</a><div class="grp" id="zws"><button data-z="30" aria-pressed="false">30 min</button><button data-z="60" aria-pressed="true">1 h</button><button data-z="120" aria-pressed="false">2 h</button><button id="zwg">Größer</button></div></div><div id="zwd"></div></section>
+<section id="zwbox"><div class="bar"><h2>Zeit-Weg-Linien</h2><p class="leg"><i style="opacity:.55;border-width:1px"></i>Soll<i style="border-width:4px"></i>Ist<i style="border-style:dashed"></i>Prognose</p><a class="kn" target="_blank" rel="noopener" href="https://claude.ai/artifact/VY2wtpkQwUDWwz3UQWzz8A#zeit-weg">Neues Fenster</a><div class="grp" id="zws"><button data-n="f" aria-pressed="true">Fernbahn</button><button data-n="s" aria-pressed="false">S-Bahn</button><button data-z="30" aria-pressed="false">30 min</button><button data-z="60" aria-pressed="true">1 h</button><button data-z="120" aria-pressed="false">2 h</button><button id="zwg">Größer</button></div></div><div id="zwd"></div></section>
 <section class="low">
  <div id="pplan"><div class="bar"><h2>Fahrplan <span id="fpn"></span> mit Soll und Ist</h2><a class="kn" target="_blank" rel="noopener" href="https://claude.ai/artifact/VY2wtpkQwUDWwz3UQWzz8A#fahrplan">Neues Fenster</a><div class="grp" id="filt" role="group" aria-label="Filter"></div></div>
  <div class="board"><table><thead><tr><th>Zug</th><th>Von</th><th>Nach</th><th>Gleis</th><th>An Soll</th><th>An Ist</th><th>Ab Soll</th><th>Ab Ist</th><th>+/−</th><th>Lage</th></tr></thead><tbody id="tb"></tbody></table></div>
- <p style="font-size:14px;margin:10px 0 0">Zugnummern und Zeiten sind erfunden und nur an das wirkliche Angebot angelehnt. Zeiten mit ≈ sind Prognosen.</p></div>
+ <p style="font-size:14px;margin:10px 0 0">Bahnhof, Züge und Strecken sind erfunden. Die S-Bahn fährt hier zu denselben Minuten wie im S-Bahn-Simulator. Zeiten mit ≈ sind Prognosen.</p></div>
  <div id="plog"><h2>Schichtbilanz</h2><div class="nums" id="nums"></div><h2>Meldungen</h2><ol id="log" reversed></ol></div>
 </section>
 <section class="help">
  <div class="nt"><h2>Am Tablet</h2><ol><li>Zug antippen: die Zugnummer im Gleis oder am Streckenrand.</li><li>Ziel antippen: das Bahnhofsgleis oder das Streckengleis. Mögliche Ziele sind blau umringt. Du musst die Taste nicht genau treffen.</li><li>Fehlt bei einer Ausfahrt die Erlaubnis, wird sie automatisch angefragt. Blinkt ein Pfeil rot, will der Nachbar sie zurück: antippen.</li><li>„Signal Halt“ und dann „Hilfsauflösung“ nehmen eine Fahrstraße zurück: Taste, dann Signal antippen.</li><li>Blinkt eine Weiche dauerhaft, antippen, sie läuft nochmals um.</li></ol></div>
- <div><h2>Lok umsetzen</h2><p>Die Güterzüge von und nach Böhlerwerk wenden auf Gleis 7 oder 8. Zwei Minuten nach der Ankunft kuppelt die Lok ab.</p><ol><li>Frische Lok aus dem Lokgleis auf das Zuggleis stellen, sie kuppelt am Westende von selbst an.</li><li>Alte Lok vom Ostende ins Ausziehgleis rechts stellen.</li><li>Von dort über das freie Gleis 7 oder 8 zurück ins Lokgleis links.</li></ol><p>Ist das Lokgleis leer, setzt du dieselbe Lok um: rechts hinaus, durchs Nachbargleis, ins linke Ausziehgleis und von Westen an den Zug. Nach drei Minuten Bremsprobe ist er abfahrbereit.</p><p>Die frische Lok verlässt Amstetten mit ihrem Zug. Die alte nimmt ihren Platz im Lokgleis ein und bespannt einen späteren Zug. Unter „Loks“ steht für jede Lok, wo sie ist, zu welchem Zug sie gehört und was als Nächstes zu tun ist.</p></div>
+ <div><h2>Lok umsetzen</h2><p>Die Güterzüge zwischen Weststrecke und Güterbahnhof wenden auf Gleis 9 oder 10. Zwei Minuten nach der Ankunft kuppelt die Lok ab.</p><ol><li>Frische Lok aus dem Lokgleis auf das Zuggleis stellen, sie kuppelt am Westende von selbst an.</li><li>Alte Lok vom Ostende ins Ausziehgleis rechts stellen.</li><li>Von dort über das freie Gleis 9 oder 10 zurück ins Lokgleis links.</li></ol><p>Ist das Lokgleis leer, setzt du dieselbe Lok um: rechts hinaus, durchs Nachbargleis, ins linke Ausziehgleis und von Westen an den Zug. Nach drei Minuten Bremsprobe ist er abfahrbereit.</p><p>Die frische Lok verlässt den Hauptbahnhof mit ihrem Zug. Die alte nimmt ihren Platz im Lokgleis ein und bespannt einen späteren Zug. Unter „Loks“ steht für jede Lok, wo sie ist, zu welchem Zug sie gehört und was als Nächstes zu tun ist.</p></div>
  <div><h2>Zweites Fenster oder Gerät</h2><p>Fahrplan und Zeit-Weg-Linien lassen sich einzeln oder zusammen auslagern. Am PC öffnet „Neues Fenster“ einen Tab, den du auf einen zweiten Bildschirm ziehen kannst. Auf einem zweiten Gerät öffnest du dieses Stellwerk mit demselben Claude-Konto und wählst im Menü „Auf diesem Gerät nur anzeigen“.</p><p>Das Stellwerk selbst muss sichtbar bleiben. Liegt es in einem verdeckten Tab, hält der Betrieb an.</p></div>
  <div class="np"><h2>Fahrstraße stellen</h2><ol><li>Starttaste am Signal drücken, vor dem der Zug steht oder auf das er zufährt.</li><li>Zieltaste drücken: bei Einfahrten die gelbe Taste im Bahnhofsgleis, bei Ausfahrten die gelbe Taste am Streckengleis.</li><li>Die Weichen laufen um, der Fahrweg leuchtet gelb, der Festlegemelder am Signal geht an, das Signal kommt auf Grün.</li><li>Für eine Durchfahrt stellst du Ein- und Ausfahrt. Hinter dem Zug löst der Fahrweg stückweise auf.</li></ol></div>
- <div class="np"><h2>Tasten für den Regelbetrieb</h2><ul><li><b>WGT</b>, <b>WSpT</b> und Weichentaste: umstellen, sperren und entsperren.</li><li><b>HaGT</b> und Signaltaste: Signal auf Halt.</li><li><b>SBT</b> und Signaltaste: Dieses Signal stellt sich nach Fahrplan selbst. Am Signal steht dann SB.</li><li><b>SpT</b>, Start, Ziel: Fahrstraße speichern. Sie läuft ein, sobald der Weg frei ist. Ein Klick auf den Eintrag löscht sie.</li><li><b>GSpT</b> und Gleistaste: Gleis sperren, die Gleisnummer wird rot.</li><li>Blaue Taste an Gleis 7 und 8, dann Ziel: Rangierfahrt. <b>RGT</b> und Signaltaste tut dasselbe.</li><li>Escape nimmt eine Taste zurück, P hält die Zeit an.</li></ul></div>
+ <div class="np"><h2>Tasten für den Regelbetrieb</h2><ul><li><b>WGT</b>, <b>WSpT</b> und Weichentaste: umstellen, sperren und entsperren.</li><li><b>HaGT</b> und Signaltaste: Signal auf Halt.</li><li><b>SBT</b> und Signaltaste: Dieses Signal stellt sich nach Fahrplan selbst. Am Signal steht dann SB.</li><li><b>SpT</b>, Start, Ziel: Fahrstraße speichern. Sie läuft ein, sobald der Weg frei ist. Ein Klick auf den Eintrag löscht sie.</li><li><b>GSpT</b> und Gleistaste: Gleis sperren, die Gleisnummer wird rot.</li><li>Blaue Taste an Gleis 9 und 10, dann Ziel: Rangierfahrt. <b>RGT</b> und Signaltaste tut dasselbe.</li><li>Escape nimmt eine Taste zurück, P hält die Zeit an.</li></ul></div>
  <div class="np"><h2>Hilfstasten mit Zählwerk</h2><ul><li><b>FHT</b> und Signaltaste: Fahrstraße auflösen, das Signal muss Halt zeigen.</li><li><b>ErsGT</b> und Signaltaste: Ersatzsignal bei gestörtem Signal, Vorbeifahrt mit 40 km/h.</li><li><b>AzGrT</b> und Weichentaste: Abschnitt freimelden, der fälschlich rot blinkt.</li><li><b>WHT</b> und Weichentaste: Weiche trotz falscher Rotausleuchtung umstellen.</li><li><b>DRT</b> und Gleistaste: Durchrutschweg sofort auflösen, wenn der Zug steht.</li></ul></div>
  <div class="np"><h2>Zugüberwachung</h2><p>Die Zugüberwachung ordnet Überholungen an oder lässt einen Güterzug vorziehen, wenn der schnelle Zug zu spät ist. Du bestätigst oder sagst, dass es nicht geht. Ob die Reihenfolge gepasst hat, steht in der Schichtbilanz. Du kannst auch selbst anrufen: Zug anklicken, dann „Zugüberwachung anrufen“.</p></div>
  <div class="np"><h2>Bautrupps</h2><p>Techniker bitten ab und zu um ein Gleis oder eine Weiche, mit Beginn und voraussichtlicher Dauer. Ohne dein Ja wird nichts gesperrt. Du kannst die Zeit in zwei oder drei kürzere Abschnitte teilen, um 20 Minuten verschieben oder ablehnen. Vor jedem weiteren Abschnitt fragen sie neu.</p><p>Gesperrtes leuchtet orange. Die Arbeit beginnt erst, wenn dort kein Zug mehr steht. Nach der Freimeldung hebst du die Sperre auf.</p></div>
  <div class="np"><h2>Durchrutschweg und Flankenschutz</h2><p>Hinter dem Zielsignal jeder Einfahrt werden 300 m freigehalten, zu sehen als schmale gelbe Linie. 60 Sekunden nach dem Halt lösen sie auf. Ist dort kein Platz, stellst du mit <b>KDT</b>, Start, Ziel ohne Durchrutschweg ein, dann mit 40 km/h.</p><p>Weichen, die eine Fahrstraße seitlich schützen, laufen mit um und sind festgelegt. Ihre Taste wird grün.</p></div>
- <div><h2>Strecken und Erlaubnis</h2><p>Links geht es zweigleisig nach Linz, darunter eingleisig nach Waidhofen und Villach, rechts zweigleisig nach St. Pölten und Wien. Gefahren wird rechts. Die Pfeiltaste wechselt die Erlaubnis. Auf der eingleisigen Strecke brauchst du das für fast jede Ausfahrt. Blinkt der Pfeil rot, bittet der Nachbar um die Erlaubnis. So geht auch eine Fahrt auf dem Gegengleis.</p></div>
- <div><h2>Züge und Gleise</h2><p>Reisezüge halten an den Gleisen 1 bis 6 und fahren nie vor Plan ab. Güterzüge fahren selten nach Plan, mal 20 Minuten zu früh, mal eine Stunde zu spät. Sie gehören zur Überholung auf Gleis 2 (Richtung Linz) oder Gleis 5 und 7 (Richtung Wien). Sie fahren, sobald das Signal frei ist, auch vor Plan. Bis zum Nachbarbahnhof brauchen sie etwa 6 bis 7 Minuten, ein RJX knapp 3. Kommt der schnelle Zug später, kann sich der Güterzug also bis dorthin retten. Ob die Zeit reicht, steht im Fahrplan unter Lage. Fährt er zu knapp, läuft der schnelle Zug auf und verliert Zeit. Wendezüge wechseln zwei Minuten nach Ankunft die Richtung und die Nummer.</p></div>
+ <div><h2>Strecken und Erlaubnis</h2><p>Oben liegen die beiden S-Bahn-Gleise: links Westkreuz, rechts der Stadttunnel zum Theaterplatz. Darunter die Fernbahn: links zweigleisig die Weststrecke nach Marktfeld, rechts zweigleisig die Südstrecke in die Berge. Links unten geht es eingleisig zum Güterbahnhof und nach Flusswiesen. Gefahren wird rechts. Die Pfeiltaste wechselt die Erlaubnis. Auf der eingleisigen Strecke brauchst du das für fast jede Ausfahrt. Blinkt der Pfeil rot, bittet der Nachbar um die Erlaubnis. So geht auch eine Fahrt auf dem Gegengleis.</p></div>
+ <div><h2>S-Bahn</h2><p>S1, S2 und S3 fahren auf Gleis 1 Richtung Westkreuz und auf Gleis 2 Richtung Theaterplatz. Im Berufsverkehr enden zusätzliche S2 aus Rosenfeld auf Gleis 3 und fahren dort zurück. Gleis 3 ist das einzige, das von der S-Bahn und von der Fernbahn aus erreichbar ist.</p><p>Wird es zu viel, schaltest du „S-Bahn selbsttätig“ ein. Dann stellen sich nur die S-Bahn-Fahrstraßen selbst. Gleis 3 musst du dafür frei halten.</p></div>
+ <div><h2>Züge und Gleise</h2><p>Reisezüge halten an den Gleisen 1 bis 8 und fahren nie vor Plan ab. Güterzüge fahren selten nach Plan, mal 20 Minuten zu früh, mal eine Stunde zu spät. Sie gehören zur Überholung auf Gleis 4 (nach Westen) oder Gleis 7 und 9 (nach Süden). Sie fahren, sobald das Signal frei ist, auch vor Plan. Bis zum Nachbarbahnhof brauchen sie etwa 8 Minuten, ein ICE gut 3. Kommt der schnelle Zug später, kann sich der Güterzug also bis dorthin retten. Ob die Zeit reicht, steht im Fahrplan unter Lage. Fährt er zu knapp, läuft der schnelle Zug auf und verliert Zeit. Wendezüge wechseln zwei Minuten nach Ankunft die Richtung und die Nummer.</p></div>
 </section>
 <script>
 {
 // ---------- Gleisplan ----------
-const ROWS=[[1,13,34],[2,11,36],[3,0,46],[4,0,46],[5,5,37],[6,0,35],[7,8,39],[8,6,12],[8,17,31]];
-const DIAG=[[4,3,4],[4,6,5],[6,5,4],[8,4,3],[10,3,2],[12,2,1],[10,4,5],[12,5,6],[14,6,7],[16,7,8],[12,8,7],[31,8,7],[33,7,6],[35,6,5],[37,5,4],[34,1,2],[36,2,3],[39,4,3],[41,3,4]];
+// Gleise 1 und 2 S-Bahn, 3 bis 8 Fernbahn mit Bahnsteig, 9 und 10 Güterzüge. Gleis 3 ist von beiden Seiten erreichbar
+const GN=10,ROWS=[[1,0,46],[2,0,46],[3,12,36],[4,11,36],[5,0,46],[6,0,46],[7,5,37],[8,0,35],[9,8,39],[10,6,12],[10,17,31]];
+const DIAG=[[5,2,1],[8,1,2],[11,2,3],[33,1,2],[36,3,2],[40,2,1],[4,5,6],[4,8,7],[6,7,6],[8,6,5],[10,5,4],[12,4,3],[10,6,7],[12,7,8],[14,8,9],[16,9,10],[12,10,9],[31,10,9],[33,9,8],[35,8,7],[37,7,6],[34,3,4],[36,4,5],[39,6,5],[41,5,6]];
 const XW=18,XE=30,k=(x,y)=>x+'_'+y,C={};
-for(const[y,a,b]of ROWS)for(let x=a;x<=b;x++)C[k(x,y)]={x,y:+y,len:(x<3||x>43)?3000:60};
+for(const[y,a,b]of ROWS)for(let x=a;x<=b;x++)C[k(x,y)]={x,y:+y,len:x<3?(y<3?500:3000):x>43?(y<3?400:3000):y<3?35:60};
 for(const[x,a,b]of DIAG){C[k(x,a)].d=[1,b-a];C[k(x+1,b)].d=[-1,a-b]}
 let wn=0;
 for(const c of Object.values(C).sort((a,b)=>a.x-b.x||a.y-b.y))if(c.d&&C[k(c.x-1,c.y)]&&C[k(c.x+1,c.y)])c.sw=++wn;
-const LN={W1:{y:3,s:-1,sig:'AA',to:'L',name:'Linz',def:'out',nb:'Mauer-Öhling'},W2:{y:4,s:-1,sig:'A',to:'L',name:'Linz',def:'in',nb:'Mauer-Öhling'},Y:{y:6,s:-1,sig:'K',to:'Y',name:'Waidhofen',def:'in',nb:'Ulmerfeld-Hausmening'},E1:{y:3,s:1,sig:'Z',to:'S',name:'St. Pölten',def:'in',nb:'Blindenmarkt'},E2:{y:4,s:1,sig:'ZZ',to:'S',name:'St. Pölten',def:'out',nb:'Blindenmarkt'}};
+const LN={SW1:{y:1,s:-1,sig:'BB',to:'M',name:'Westkreuz',def:'out',nb:'Westkreuz'},SW2:{y:2,s:-1,sig:'B',to:'M',name:'Westkreuz',def:'in',nb:'Westkreuz'},SE1:{y:1,s:1,sig:'T',to:'T',name:'Theaterplatz',def:'in',nb:'Theaterplatz'},SE2:{y:2,s:1,sig:'TT',to:'T',name:'Theaterplatz',def:'out',nb:'Theaterplatz'},
+W1:{y:5,s:-1,sig:'AA',to:'L',name:'Weststrecke',def:'out',nb:'Marktfeld'},W2:{y:6,s:-1,sig:'A',to:'L',name:'Weststrecke',def:'in',nb:'Marktfeld'},Y:{y:8,s:-1,sig:'K',to:'Y',name:'Güterbahnhof',def:'in',nb:'Güterbahnhof'},E1:{y:5,s:1,sig:'Z',to:'S',name:'Südstrecke',def:'in',nb:'Südtor'},E2:{y:6,s:1,sig:'ZZ',to:'S',name:'Südstrecke',def:'out',nb:'Südtor'}};
+// Regelgleis je Richtung, Länge eines Blockabschnitts, S-Bahn oder nicht
+const AUS={L:'W1',S:'E2',Y:'Y',M:'SW1',T:'SE2'},blk=l=>C[LN[l].out[0]].len,istS=t=>t.ty[0]==='S';
 for(const id in LN){const l=LN[id];l.id=id;l.out=(l.s<0?[2,1,0]:[44,45,46]).map(x=>k(x,l.y));l.inn=[...l.out].reverse()}
 const SG={};
 for(const id in LN){const l=LN[id];SG[l.sig]={id:l.sig,cell:l.out[0],dir:-l.s,line:id}}
-for(let n=1;n<=8;n++){SG['R'+n]={id:'R'+n,cell:k(XW,n),dir:-1,gl:n};SG['H'+n]={id:'H'+n,cell:k(XE,n),dir:1,gl:n}}
+for(let n=1;n<=GN;n++){SG['R'+n]={id:'R'+n,cell:k(XW,n),dir:-1,gl:n};SG['H'+n]={id:'H'+n,cell:k(XE,n),dir:1,gl:n}}
 // Rangiergleise: Ausziehgleise West/Ost und Lokgleis
-const TR={AW:{y:7,a:8,b:12,d:1,sig:'AW',name:'Ausziehgleis West'},LG:{y:8,a:6,b:11,d:1,sig:'LG',name:'Lokgleis'},AO:{y:7,a:34,b:39,d:-1,sig:'AO',name:'Ausziehgleis Ost'}};
-for(let n=1;n<=8;n++)TR[n]={y:n,a:XW,b:XE,name:'Gleis '+n};
+const TR={AW:{y:9,a:8,b:12,d:1,sig:'AW',name:'Ausziehgleis West'},LG:{y:10,a:6,b:11,d:1,sig:'LG',name:'Lokgleis'},AO:{y:9,a:34,b:39,d:-1,sig:'AO',name:'Ausziehgleis Ost'}};
+for(let n=1;n<=GN;n++)TR[n]={y:n,a:XW,b:XE,name:'Gleis '+n};
 for(const n of['AW','LG','AO']){const t=TR[n];SG[n]={id:n,cell:k(t.d>0?t.b:t.a,t.y),dir:t.d,gl:n,rg:1}}
 const sigAt=(c,d)=>SA[c+d],SA={};for(const s of Object.values(SG))if(!s.rg)SA[s.cell+s.dir]=s;
 // alle Fahrstraßen vorab suchen, je Start/Ziel die mit den wenigsten Ablenkungen
@@ -181,12 +187,12 @@ function find(sig,tab=RT,ende){
   for(const[nk,v]of s){const nc=C[nk],w={...sw};if(c.sw&&c.d[0]===sig.dir)w[key]=v;if(nc.sw&&nc.d[0]===-sig.dir)w[nk]=v;go(nk,[...path,nk],w,n+v)}};
  go(sig.cell,[],{},0)}
 Object.values(SG).filter(s=>!s.rg).forEach(s=>find(s));
-for(const g of[7,8]){find(SG['H'+g],RG,c=>k(c.x,c.y)==='39_7'?'AO':null);find(SG['R'+g],RG,c=>({'8_7':'AW','6_8':'LG'})[k(c.x,c.y)])}
+for(const g of[9,10]){find(SG['H'+g],RG,c=>k(c.x,c.y)==='39_9'?'AO':null);find(SG['R'+g],RG,c=>({'8_9':'AW','6_10':'LG'})[k(c.x,c.y)])}
 for(const n of['AW','LG','AO'])find(SG[n],RG,c=>c.x===(SG[n].dir>0?XE:XW)?c.y:null);
-for(const r of Object.values(RT)){const s=C[r.cells[0]].y;r.v=(r.n?60:r.cells.some(c=>C[c].y===6)||s===6?100:230)/3.6}
+for(const r of Object.values(RT)){const s=C[r.cells[0]].y;r.v=(r.n?60:r.cells.some(c=>C[c].y===8)||s===8?80:s<3?80:160)/3.6}
 
 // ---------- Zustand ----------
-const TY={RJX:{v:200,len:400,a:.45,b:.7,p:5},RJ:{v:200,len:400,a:.45,b:.7,p:4},WB:{v:200,len:200,a:.5,b:.7,p:4},CJX:{v:160,len:160,a:.6,b:.7,p:3},REX:{v:140,len:160,a:.5,b:.7,p:3},R:{v:140,len:105,a:.6,b:.7,p:2},G:{v:100,len:600,a:.2,b:.4,p:1}};
+const TY={ICE:{v:200,len:400,a:.45,b:.7,p:5},IC:{v:180,len:260,a:.5,b:.7,p:4},RE:{v:140,len:160,a:.6,b:.7,p:3},RB:{v:120,len:105,a:.6,b:.7,p:2},S1:{v:80,len:135,a:.9,b:.8,p:3},S2:{v:80,len:135,a:.9,b:.8,p:3},S3:{v:80,len:135,a:.9,b:.8,p:3},G:{v:80,len:600,a:.2,b:.4,p:1}};
 const pad=n=>String(n).padStart(2,'0'),hm=t=>{t=((Math.round(t)%86400)+86400)%86400;return pad(t/3600|0)+':'+pad(t%3600/60|0)};
 let S;
 const msg=(t,w)=>{S.log.unshift([S.now,t,w?1:0]);S.log.length=Math.min(S.log.length,60);logDirty=true;if(w)beep()};
@@ -198,51 +204,56 @@ const nb_=t=>!!t.turn;
 function gzAb(wende){const q=Math.random();return 60*(q<.25?rnd(-2,3):q<.57?-rnd(3,wende?8:22):Math.min(wende?25:70,4-Math.log(Math.random()+.001)*17))}
 // Fahrpläne als Taktmuster: Gattung, Nummernbasis, von, nach, Ein, Richtung, Gleis, an, ab, Halt/Wende (Nummernbasis neu), Stunden
 const g2=H=>H%2===0,u2=H=>H%2===1,TAG=H=>H>=5;
+// S-Bahn: dieselben Minuten wie im S-Bahn-Simulator, dort alle zehn Minuten je Linie
+const SB=(Z,V)=>[...Z.flatMap((m,k)=>[['S1',1101+100*k,'Seebad','Steinach','SW2','T',2,2.33],['S3',3101+100*k,'Seebad','Flughafen','SW2','T',2,5.67],['S2',2101+100*k,'Rosenfeld','Flughafen','SW2','T',2,9],
+  ['S2',2100+100*k,'Flughafen','Rosenfeld','SE1','M',1,1],['S1',1100+100*k,'Steinach','Seebad','SE1','M',1,4.33],['S3',3100+100*k,'Flughafen','Seebad','SE1','M',1,7.67]].map(z=>[...z,m+z[7],1]).map(z=>[...z.slice(0,7),z[8],z[8]+.75,1])),
+ ...V.map(([a,d,w],k)=>['S2',2901+50*k,'Rosenfeld','Rosenfeld','SW2','M',3,a,d,1,2900+50*k,w])];
+const HVZ=H=>H>5&&H<9||H>14&&H<19;
 const TAKT=[
- {name:'ruhig',puls:.6,z:[
-  ['RJX',160,'Wien Hbf','Salzburg','E1','L',3,6,6],['RJ',540,'Wien Hbf','Linz','E1','L',3,22,24,1,0,g2],['WB',900,'Wien Westbf','Salzburg','E1','L',3,36,38,1,0,u2],['CJX',1800,'St. Pölten','St. Valentin','E1','L',3,53,55,1],
-  ['RJX',161,'Salzburg','Wien Hbf','W2','S',4,32,32],['RJ',541,'Linz','Wien Hbf','W2','S',4,10,12,1,0,u2],['WB',901,'Salzburg','Wien Westbf','W2','S',4,56,58,1,0,g2],['CJX',1801,'St. Valentin','St. Pölten','W2','S',4,43,45,1],
-  ['R',5701,'Linz','Linz','W2','L',1,18,33,1,5750],['R',6901,'Waidhofen','Waidhofen','Y','Y',6,20,38,1,6950],['REX',1901,'Villach','Villach','Y','Y',6,53,68,1,1950,g2],
-  ['G',54301,'Linz Vbf','Böhlerwerk','W2','Y',8,38,84,1,54350,H=>H===8||H===14],['G',54401,'Böhlerwerk','Linz Vbf','Y','L',7,33,75,1,54450,H=>H===10||H===16],
-  ['G',41200,'Wien Zvbf','Linz Vbf','E1','L',2,3,12,0,0,H=>u2(H)||H<5],['G',47700,'St. Pölten Vbf','Passau','E1','L',3,43,43,0,0,g2],
-  ['G',41201,'Linz Vbf','Wien Zvbf','W2','S',5,29,37,0,0,H=>u2(H)||H<5],['G',47701,'Passau','St. Pölten Vbf','W2','S',4,49,49,0,0,u2]]},
- {name:'mittel',puls:1,z:[
-  ['RJX',160,'Wien Hbf','Salzburg','E1','L',3,6,6],['RJ',540,'Wien Hbf','Linz','E1','L',3,22,24,1],['WB',900,'Wien Westbf','Salzburg','E1','L',3,36,38,1],['CJX',1800,'St. Pölten','St. Valentin','E1','L',3,53,55,1],['RJX',860,'Wien Hbf','Innsbruck','E1','L',3,46,46,0,0,u2],
-  ['RJX',161,'Salzburg','Wien Hbf','W2','S',4,32,32],['RJ',541,'Linz','Wien Hbf','W2','S',4,10,12,1],['WB',901,'Salzburg','Wien Westbf','W2','S',4,56,58,1],['CJX',1801,'St. Valentin','St. Pölten','W2','S',4,43,45,1],
-  ['R',5701,'Linz','Linz','W2','L',1,18,33,1,5750],['R',5601,'Linz','Linz','W2','L',1,48,63,1,5650,H=>[6,7,8,15,16,17,18].includes(H)],['R',6901,'Waidhofen','Waidhofen','Y','Y',6,20,38,1,6950],['R',6801,'Waidhofen','Waidhofen','Y','Y',6,53,68,1,6850,u2],['REX',1901,'Villach','Villach','Y','Y',6,53,68,1,1950,g2],
-  ['G',54301,'Linz Vbf','Böhlerwerk','W2','Y',8,38,84,1,54350,H=>H%3===2&&H<20],['G',54401,'Böhlerwerk','Linz Vbf','Y','L',7,33,75,1,54450,H=>H%3===1&&H>5&&H<20],
-  ['G',41200,'Wien Zvbf','Linz Vbf','E1','L',2,3,11,0,0,0],['G',43500,'Hegyeshalom','Wels Vbf','E1','L',2,43,58,0,0,0],['G',47700,'St. Pölten Vbf','Passau','E1','L',3,29,29,0,0,g2],
-  ['G',41201,'Linz Vbf','Wien Zvbf','W2','S',5,29,37,0,0,0],['G',43501,'Wels Vbf','Hegyeshalom','W2','S',5,9,17,0,0,0],['G',47701,'Passau','St. Pölten Vbf','W2','S',4,51,51,0,0,u2]]},
- {name:'stark',puls:1,z:[
-  ['RJX',160,'Wien Hbf','Salzburg','E1','L',3,6,6],['RJX',760,'Wien Hbf','Bregenz','E1','L',3,17,17],['RJ',540,'Wien Hbf','Linz','E1','L',3,22,24,1],['WB',900,'Wien Westbf','Salzburg','E1','L',3,36,38,1],['RJX',860,'Wien Hbf','Innsbruck','E1','L',3,47,47],['CJX',1800,'St. Pölten','St. Valentin','E1','L',3,52,54,1],
-  ['RJ',541,'Linz','Wien Hbf','W2','S',4,10,12,1],['RJX',761,'Bregenz','Wien Hbf','W2','S',4,22,22],['RJX',161,'Salzburg','Wien Hbf','W2','S',4,32,32],['CJX',1801,'St. Valentin','St. Pölten','W2','S',4,42,44,1],['WB',901,'Salzburg','Wien Westbf','W2','S',4,54,56,1],
-  ['R',5701,'Linz','Linz','W2','L',1,17,33,1,5750],['R',5601,'Linz','Linz','W2','L',1,48,63,1,5650],['R',6901,'Waidhofen','Waidhofen','Y','Y',6,20,38,1,6950],['R',6801,'Waidhofen','Waidhofen','Y','Y',6,53,68,1,6850,u2],['REX',1901,'Villach','Villach','Y','Y',6,53,68,1,1950,g2],
-  ['G',54301,'Linz Vbf','Böhlerwerk','W2','Y',8,38,84,1,54350,H=>H%3===2&&H<20],['G',54401,'Böhlerwerk','Linz Vbf','Y','L',7,33,86,1,54450,H=>H%3===1&&H>5&&H<20],
-  ['G',41200,'Wien Zvbf','Linz Vbf','E1','L',2,3,11,0,0,0],['G',47700,'St. Pölten Vbf','Passau','E1','L',2,35,40,0,0,0],['G',43500,'Hegyeshalom','Wels Vbf','E1','L',2,44,58,0,0,0],
-  ['G',43501,'Wels Vbf','Hegyeshalom','W2','S',5,9,14,0,0,0],['G',41201,'Linz Vbf','Wien Zvbf','W2','S',5,29,37,0,0,0],['G',47701,'Passau','St. Pölten Vbf','W2','S',5,53,60,0,0,0]]}];
+ {name:'ruhig',puls:.6,z:[...SB([0,30],[]),
+  ['ICE',510,'Falkental','Königsau','E1','L',5,6,9,1],['IC',2240,'Zirmkogel','Königsau','E1','L',5,22,25,1,0,g2],['RE',4800,'Pulverberg','Marktfeld','E1','L',5,52,54,1],
+  ['ICE',511,'Königsau','Falkental','W2','S',6,32,35,1],['IC',2241,'Königsau','Zirmkogel','W2','S',6,10,13,1,0,u2],['RE',4801,'Marktfeld','Pulverberg','W2','S',6,43,45,1],
+  ['RB',5701,'Marktfeld','Marktfeld','W2','L',3,18,33,1,5750],['RB',6901,'Flusswiesen','Flusswiesen','Y','Y',8,20,38,1,6950],
+  ['G',54301,'Königsau Gbf','Güterbahnhof','W2','Y',10,38,84,1,54350,H=>H===8||H===14],['G',54401,'Güterbahnhof','Königsau Gbf','Y','L',9,33,75,1,54450,H=>H===10||H===16],
+  ['G',41200,'Falkental Gbf','Königsau Gbf','E1','L',4,3,13,0,0,H=>u2(H)||H<5],['G',47700,'Zirmtal','Königsau Gbf','E1','L',5,43,43,0,0,g2],
+  ['G',41201,'Königsau Gbf','Falkental Gbf','W2','S',7,29,39,0,0,H=>u2(H)||H<5],['G',47701,'Königsau Gbf','Zirmtal','W2','S',6,51,51,0,0,u2]]},
+ {name:'mittel',puls:1,z:[...SB([0,20,40],[[37.2,43.2,HVZ]]),
+  ['ICE',510,'Falkental','Königsau','E1','L',5,6,9,1],['IC',2240,'Zirmkogel','Königsau','E1','L',5,22,25,1],['IC',2140,'Falkental','Marktfeld','E1','L',5,37,40,1,0,u2],['RE',4800,'Pulverberg','Marktfeld','E1','L',5,52,54,1],
+  ['ICE',511,'Königsau','Falkental','W2','S',6,32,35,1],['IC',2241,'Königsau','Zirmkogel','W2','S',6,10,13,1],['IC',2141,'Marktfeld','Falkental','W2','S',6,55,58,1,0,g2],['RE',4801,'Marktfeld','Pulverberg','W2','S',6,43,45,1],
+  ['RB',5701,'Marktfeld','Marktfeld','W2','L',3,18,33,1,5750],['RB',6901,'Flusswiesen','Flusswiesen','Y','Y',8,20,38,1,6950],['RB',6801,'Flusswiesen','Flusswiesen','Y','Y',8,53,68,1,6850,u2],
+  ['G',54301,'Königsau Gbf','Güterbahnhof','W2','Y',10,38,84,1,54350,H=>H%3===2&&H<20],['G',54401,'Güterbahnhof','Königsau Gbf','Y','L',9,33,75,1,54450,H=>H%3===1&&H>5&&H<20],
+  ['G',41200,'Falkental Gbf','Königsau Gbf','E1','L',4,3,13,0,0,0],['G',47700,'Zirmtal','Königsau Gbf','E1','L',5,30,30,0,0,g2],['G',43500,'Zirmtal','Königsau Gbf','E1','L',4,18,29,0,0,0],
+  ['G',43501,'Königsau Gbf','Zirmtal','W2','S',7,6,17,0,0,0],['G',41201,'Königsau Gbf','Falkental Gbf','W2','S',7,29,39,0,0,0],['G',47701,'Königsau Gbf','Zirmtal','W2','S',6,50,50,0,0,u2]]},
+ {name:'stark',puls:1,z:[...SB([0,10,20,30,40,50],[[7.2,13.2,HVZ],[37.2,43.2,HVZ]]),
+  ['ICE',510,'Falkental','Königsau','E1','L',5,6,9,1],['IC',2240,'Zirmkogel','Königsau','E1','L',5,22,25,1],['IC',2140,'Falkental','Marktfeld','E1','L',5,37,40,1],['RE',4800,'Pulverberg','Marktfeld','E1','L',5,52,54,1],
+  ['ICE',511,'Königsau','Falkental','W2','S',6,32,35,1],['IC',2241,'Königsau','Zirmkogel','W2','S',6,10,13,1],['IC',2141,'Marktfeld','Falkental','W2','S',6,55,58,1],['RE',4801,'Marktfeld','Pulverberg','W2','S',6,43,45,1],
+  ['RB',5701,'Marktfeld','Marktfeld','W2','L',3,18,33,1,5750],['RB',5601,'Marktfeld','Marktfeld','W2','L',3,48,63,1,5650,HVZ],['RB',6901,'Flusswiesen','Flusswiesen','Y','Y',8,20,38,1,6950],['RB',6801,'Flusswiesen','Flusswiesen','Y','Y',8,53,68,1,6850,u2],
+  ['G',54301,'Königsau Gbf','Güterbahnhof','W2','Y',10,38,84,1,54350,H=>H%3===2&&H<20],['G',54401,'Güterbahnhof','Königsau Gbf','Y','L',9,33,86,1,54450,H=>H%3===1&&H>5&&H<20],
+  ['G',41200,'Falkental Gbf','Königsau Gbf','E1','L',4,3,13,0,0,0],['G',43500,'Zirmtal','Königsau Gbf','E1','L',4,47,58,0,0,0],['G',47700,'Zirmtal','Königsau Gbf','E1','L',4,18,29,0,0,0],
+  ['G',43501,'Königsau Gbf','Zirmtal','W2','S',7,4,17,0,0,0],['G',41201,'Königsau Gbf','Falkental Gbf','W2','S',7,29,39,0,0,0],['G',47701,'Königsau Gbf','Zirmtal','W2','S',7,51,62,0,0,0]]}];
 function gen(h){ // eine Stunde Fahrplan
  const H=h%24,o=h*3600,P=TAKT[S.dicht]||TAKT[1],G=[];
  for(const[ty,b,von,nach,fr,to,trk,a,d,halt,nb,wann]of P.z)if((wann===0||ty==='G'&&wann||TAG(H))&&(!wann||wann(H)))
   G.push({ty,nr:ty+' '+(b+2*H),von,nach,fr,to,trk,arr:o+a*60,dep:o+d*60,...(halt?{halt:1}:{}),...(nb?{turn:1,nr2:ty+' '+(nb+2*H)}:{})});
  for(const t of G){const y=TY[t.ty],v=y.v/3.6,q=Math.random();
   t.id=++S.tid;t.len=t.ty==='G'?420+Math.round(Math.random()*20)*10:y.len;
-  t.dl=t.ty==='G'?gzAb(nb_(t)):q<.5?0:-Math.log(Math.random()+.01)*110*P.puls;
+  t.dl=t.ty==='G'?gzAb(nb_(t)):q<.5?0:-Math.log(Math.random()+.01)*(istS(t)?35:110)*P.puls;
   t.dl=Math.round(Math.min(t.dl,t.ty==='G'?4200:1500));
-  t.run=10600/v+(t.halt||t.dep>t.arr?v/2/y.b+20:0)+([3,4].includes(t.trk)?0:20);
+  t.run=(3*blk(t.fr)+1600)/v+(t.halt||t.dep>t.arr?v/2/y.b+20:0)+([1,2,5,6].includes(t.trk)?0:20);
   t.st='plan';t.v=0}
  S.tr.push(...G)}
 function neu(h=7,dicht=1){
- S={...NEUF(),v5:1,lo:[],lid:0,rf:0,lw:0,now:h*3600+28*60,dicht,tid:0,rid:0,tr:[],rt:[],lock:{},sw:{},perm:{},req:{},log:[],cnt:0,n:0,pt:0,extra:0,ueb:0,gen:h+1,zl:!!(S&&S.zl)};
+ S={...NEUF(),hbf:1,lo:[],lid:0,rf:0,lw:0,now:h*3600+28*60,dicht,tid:0,rid:0,tr:[],rt:[],lock:{},sw:{},perm:{},req:{},log:[],cnt:0,n:0,pt:0,extra:0,ueb:0,gen:h+1,zl:!!(S&&S.zl),zs:!!(S&&S.zs)};
  for(const c in C)if(C[c].sw)S.sw[c]={p:0,t:0,blk:0,bad:0};
  for(const l in LN)S.perm[l]=LN[l].def;
  gen(h+23);S.tr.forEach(t=>{t.arr-=86400;t.dep-=86400});gen(h);gen(h+1);
  const voll=new Set;
  S.tr=S.tr.filter(t=>{if(t.arr-t.run+Math.max(0,t.dl)>=S.now-30&&(t.arr>=S.now||t.ty==='G'&&t.arr+t.dl>S.now)){if(t.ty==='G')t.dl=Math.max(t.dl,S.now-t.arr+t.run+rnd(0,400));return 1}
-  if(t.arr>=S.now&&!voll.has(t.fr)){voll.add(t.fr);const l=LN[t.fr],v=TY[t.ty].v/3.6,D=Math.min(6500,Math.max(300,9000-Math.max(0,(t.arr-S.now)*v-1000))),i=D/3000|0; // schon auf der Strecke
+  if(t.arr>=S.now&&!voll.has(t.fr)){voll.add(t.fr);const l=LN[t.fr],v=TY[t.ty].v/3.6,L=blk(t.fr),D=Math.min(2.16*L,Math.max(.1*L,3*L-Math.max(0,(t.arr-S.now)*v-1000))),i=D/L|0; // schon auf der Strecke
    t.dl=0;t.st='line';t.dir=-l.s;t.path=l.inn.slice(0,i+1);t.vl=t.path.map(()=>64);t.pos=D;t.v=v;return 1}
-  if(t.arr<S.now-60&&t.dep>S.now+60){t.dl=0;t.st='stat';t.gl=t.trk;t.dir=-LN[t.fr].s;t.path=glc(t.gl,t.dir);t.vl=t.path.map(()=>17);t.pos=770;t.arrI=t.arr+20;t.hold=1;return 1}});
+  if(t.arr<S.now-60&&t.dep>S.now+60){t.dl=0;t.st='stat';t.gl=t.trk;t.dir=-LN[t.fr].s;t.path=glc(t.gl,t.dir);t.vl=t.path.map(()=>17);t.pos=glen(t.gl)-10;t.arrI=t.arr+20;t.hold=1;return 1}});
  lokStart();occ();sel=grp=null;starts=[];msg('Dienst übernommen, Fahrplan '+TAKT[S.dicht].name+'. Guten Dienst am Stelltisch!')}
-const glc=(g,d)=>{const a=[];for(let x=XW;x<=XE;x++)a.push(k(x,g));return d>0?a:a.reverse()};
+const glen=g=>glc(g,1).reduce((s,c)=>s+C[c].len,0),glc=(g,d)=>{const a=[];for(let x=XW;x<=XE;x++)a.push(k(x,g));return d>0?a:a.reverse()};
 let OC={};
 function occ(){OC={};for(const t of S.tr)if(t.path){let s=0;for(const c of t.path){const e=s+C[c].len;if(t.pos>s&&t.pos-t.len<e)OC[c]=t.id;s=e}}
  for(const l of S.lo){let s=0;for(const c of l.path){const e=s+C[c].len;if(l.pos>s&&l.pos-l.len<e)OC[c]=l.id;s=e}}
@@ -323,7 +334,7 @@ function zuSuche(f,frage){
  const p=S.tr.filter(o=>o.ty!=='G'&&o.to===f.to&&!o.depI&&['plan','line'].includes(o.st)&&f.arr<=o.dep&&o.dep<f.dep).sort((a,b)=>a.dep-b.dep)[0];
  if(p&&(frage||p.dl>180||eta(f)<f.arr-150)){const q=prog(p);return{typ:'vor',o:p,ed:q.ed,ea:q.ea}}
  return null}
-function zuOrdnung(f,z){f.zug=1;const g=f.gl||(f.to==='L'?[2,1]:[5,7]).find(g=>!S.gs[g])||f.trk,d=min(z.o.dl),fz=min(bisNb(f,f.st==='stat'));
+function zuOrdnung(f,z){f.zug=1;const g=f.gl||(f.to==='L'?[4,3]:[7,9]).find(g=>!S.gs[g])||f.trk,d=min(z.o.dl),fz=min(bisNb(f,f.st==='stat'));
  ruf({von:'Zugüberwachung',typ:'z',f:f.id,o:z.o.id,a:z.typ,exp:S.now+360,
   txt:z.typ==='ueb'?`${f.nr} bitte auf Gleis ${g} überholen lassen. ${z.o.nr} ist um ${hm(z.ea)} bei dir und würde vor ${nbVon(f)} auflaufen.`:`${z.o.nr} kommt erst um ${hm(z.ea)}${z.o.dl>90?`, plus ${d}`:''}. ${f.nr} schafft es vorher bis ${nbVon(f)}, etwa ${fz} min. Nicht warten lassen.`,
   opt:[['Verstanden, wird gemacht','zj'],['Geht hier nicht','zn']]})}
@@ -343,8 +354,8 @@ function zuAbf(t){S.auf=S.auf.filter(a=>{if(a.f!==t.id&&a.o!==t.id)return byId(a
 const GRUND={g:['Schwellen tauschen','Gleis stopfen','Schienen schleifen','Oberleitung prüfen','Schienenbruch-Verdacht prüfen'],w:['Weichenantrieb schmieren','Weichenheizung prüfen','Zungenprüfer einstellen','Stellstrom messen']};
 const wo=a=>a.wo==='g'?'Gleis '+a.z:'Weiche '+C[a.z].sw,teile=(D,n)=>n===1?D:Math.ceil(D/n)+2;
 function teAnfrage(){const w=Math.random()<.4,bel=S.arb.map(a=>String(a.z));let z,D;
- if(w){const L=Object.keys(S.sw).filter(c=>!bel.includes(c)&&!S.sw[c].arb);z=L[Math.random()*L.length|0];D=[3,4].includes(C[z].y)?Math.round(rnd(6,10)):Math.round(rnd(10,20))}
- else{const L=[1,2,2,5,5,6,7,7,8,8,3,4].filter(g=>!bel.includes(String(g))&&!S.gs[g]);z=L[Math.random()*L.length|0];D=[3,4].includes(z)?Math.round(rnd(9,14)):Math.round(rnd(4,9))*5}
+ if(w){const L=Object.keys(S.sw).filter(c=>!bel.includes(c)&&!S.sw[c].arb);z=L[Math.random()*L.length|0];D=[1,2,5,6].includes(C[z].y)?Math.round(rnd(6,10)):Math.round(rnd(10,20))}
+ else{const L=[3,4,4,7,7,8,9,9,10,10,1,2,5,6].filter(g=>!bel.includes(String(g))&&!S.gs[g]);z=L[Math.random()*L.length|0];D=[1,2,5,6].includes(z)?Math.round(rnd(9,14)):Math.round(rnd(4,9))*5}
  if(z==null)return;const t=w?'w':'g',a={wo:t,z,D,n:1,i:1,team:w?'Signaltechnik':'Bautrupp',grund:GRUND[t][Math.random()*GRUND[t].length|0],start:Math.ceil((S.now+rnd(240,540))/60)*60,sp:0};teRuf(a)}
 function teRuf(a){const o=[[`Zustimmen, 1 × ${a.D} min`,'t1']];if(a.D>=9)o.push([`Nur 2 × ${teile(a.D,2)} min`,'t2']);if(a.D>=15)o.push([`Nur 3 × ${teile(a.D,3)} min`,'t3']);if(!a.sp)o.push(['20 min später','ts']);o.push(['Ablehnen','tn']);
  ruf({von:a.team,typ:'t',arb:a,exp:S.now+900,txt:`Wir möchten ${wo(a)} ab ${hm(a.start)} sperren: ${a.grund}. Voraussichtlich ${a.D} min, also bis ${hm(a.start+a.D*60)}. Stimmst du zu?`,opt:o})}
@@ -406,7 +417,7 @@ function hilfs(sig){
  S.rt=S.rt.filter(r=>!ok.includes(r));S.dws=S.dws.filter(d=>!ok.some(r=>r.rid===d.rid&&!r.tr));
  S.cnt++;msg('Hilfsauflösung an Signal '+sig+', Zählwerk '+S.cnt+'.');hint('Fahrstraße aufgelöst, Zählwerk steht auf '+S.cnt+'.')}
 const inRoute=r=>{const t=byId(r.tr);return!!(t&&t.path&&t.st!=='done'&&t.path.some(c=>S.lock[c]===r.rid))};
-// Eingleisige Strecke: Ulmerfeld schickt immer nur einen Zug und wartet, bis Amstetten Platz hat
+// Eingleisige Strecke: der Güterbahnhof schickt immer nur einen Zug und wartet, bis hier Platz ist
 function haelt(t){if(t.fr!=='Y')return false;let n=0;for(const o of S.tr){if(o===t)continue;if(o.st==='line'&&o.fr==='Y')return true;
   if(o.st==='stat'&&o.to==='Y'){n++;if(o.arrI&&ready(o)&&S.now<spawn(t)+900)return true}}
  return n>2}
@@ -421,7 +432,7 @@ const spawn=t=>t.arr+t.dl-t.run;
 // ---------- Züge ----------
 const isStat=c=>C[c].x>=XW&&C[c].x<=XE;
 function ready(t){if(t.turn&&!t.turned)return false;if(!t.halt)return true;return!!t.arrI&&S.now>=tmin(t)}
-const tmin=t=>Math.max(t.dep,t.arrI+(t.turn&&t.ty!=='G'?240:50),t.bp||0);
+const tmin=t=>Math.max(t.dep,t.arrI+(t.turn&&t.ty!=='G'?240:istS(t)?35:50),t.bp||0);
 function may(t,s,r){ // darf der Zug an diesem offenen Signal vorbei?
  if(!s.gl)return true;
  if(LN[RT[r.id].ziel].to!==t.to){if(!t.turn||t.turned){if(t.wr!==r.rid){t.wr=r.rid;msg(name(t)+': Tf verweigert die Abfahrt, falscher Fahrweg. Ziel ist '+t.nach+'.',1)}}return false}
@@ -461,7 +472,7 @@ function move(t,dt){
  if(t.st==='out'){const e=t.path.reduce((s,c)=>s+C[c].len,0);if(!block(t,t.path[t.path.length-1])&&t.pos-t.len>=e){S.extra+=t.bh||0;t.path.forEach(c=>{const q=S.rt.find(q=>q.rid===S.lock[c]);if(q&&q.tr===t.id)free(c)});t.st='done';t.path=null}return}
  if(t.v===0&&t.st==='stat'&&!t.hold&&isStat(t.path[0])&&t.path.every(isStat)&&t.pos>0){
   t.hold=1;t.path.forEach(c=>{const q=S.rt.find(q=>q.rid===S.lock[c]);if(q&&q.tr===t.id)free(c)});
-  if(!t.arrI){t.arrI=S.now;if(t.halt&&t.ty!=='G'&&t.gl>6)msg(name(t)+' steht auf Gleis '+t.gl+' ohne Bahnsteig, Fahrgäste können nicht aussteigen.',1);
+  if(!t.arrI){t.arrI=S.now;if(t.halt&&t.ty!=='G'&&t.gl>8)msg(name(t)+' steht auf Gleis '+t.gl+' ohne Bahnsteig, Fahrgäste können nicht aussteigen.',1);
    else if(t.halt&&t.ty!=='G'&&t.gl!==t.trk)msg(name(t)+' hält auf Gleis '+t.gl+' statt '+t.trk+', Bahnsteigwechsel angesagt.')}}
  if(t.v===0&&t.st==='line'&&!t.wa&&!block(t,t.path[t.path.length-1])){t.wa=1;msg(t.nr+' steht vor Signal '+LN[t.fr].sig+'.',1)}}
 // ---------- Loks und Rangieren ----------
@@ -469,8 +480,8 @@ const CUM=[0];for(let x=0;x<47;x++)CUM[x+1]=CUM[x]+(x<3||x>43?3000:60);
 function ext(v){const a=[];let s=0;for(const c of v.path){const L=C[c].len,p=Math.max(0,v.pos-v.len-s),q=Math.min(L,v.pos-s);if(q>p)a.push(v.dir>0?[c,p,q]:[c,L-q,L-p]);s+=L}return a}
 const alle=()=>[...S.tr.filter(t=>t.path),...S.lo];
 const tc=(T,d)=>{const t=TR[T],a=[];for(let x=t.a;x<=t.b;x++)a.push(k(x,t.y));return d>0?a:a.reverse()};
-const nrs=()=>(Math.random()<.5?'1116 ':'1144 ')+String(10+Math.floor(Math.random()*180)).padStart(3,'0');
-function lokStart(){['1116 118','2016 031'].forEach((nr,i)=>S.lo.push({id:'L'+(++S.lid),nr,T:'LG',path:tc('LG',1),vl:[],pos:45+i*25,len:20,dir:1,v:0}))}
+const nrs=()=>(Math.random()<.5?'185 ':'151 ')+String(10+Math.floor(Math.random()*180)).padStart(3,'0');
+function lokStart(){['185 118','294 031'].forEach((nr,i)=>S.lo.push({id:'L'+(++S.lid),nr,T:'LG',path:tc('LG',1),vl:[],pos:45+i*25,len:20,dir:1,v:0}))}
 // Loks im Lokgleis nach hinten aufrücken (alte Spielstände)
 function aufruecken(){const m=l=>l.dir>0?l.pos:tc('LG',-1).length*60-(l.pos-l.len);
  S.lo.filter(l=>l.T==='LG'&&!l.go&&l.v===0&&l.path.length<8).sort((a,b)=>m(a)-m(b)).forEach((l,i)=>{l.dir=1;l.path=tc('LG',1);l.pos=45+i*25})}
@@ -480,7 +491,7 @@ function lokAn(sig){const g=SG[sig],T=TR[g.gl];if(!T)return null;let best=null,b
   const m=g.dir>0?CUM[T.b+1]-CUM[x.x]-q:CUM[x.x]+p-CUM[T.a];if(m<bd-.01){bd=m;best=v}}
  return best&&best.T!=null&&S.lo.includes(best)?best:null}
 // Was jede Lok gerade tut und was als Nächstes kommt
-function lokListe(){const out=[],weg=new Set,o=g=>g===7?8:7,
+function lokListe(){const out=[],weg=new Set,o=g=>g===9?10:9,
   zug=t=>t.nr+' auf Gleis '+(t.gl||t.trk),
   not=S.tr.filter(t=>t.nl).sort((a,b)=>a.arrI-b.arrI),
   bald=S.tr.filter(t=>t.ty==='G'&&t.turn&&!t.turned&&!t.nl&&['plan','line','stat'].includes(t.st)&&(t.st!=='plan'||spawn(t)<S.now+3600)).sort((a,b)=>eta(a)-eta(b));
@@ -490,7 +501,7 @@ function lokListe(){const out=[],weg=new Set,o=g=>g===7?8:7,
  for(const l of fahrt){const t=nrT(l);
   if(t){weg.add(t.id);add(l,'fährt nach Gleis '+t.gl,'Kuppelt dort an und bringt '+t.nr2+' nach '+t.nach+', ab '+hm(Math.max(t.dep,S.now+240))+'.',t)}
   else if(l.T==='LG')add(l,'fährt ins Lokgleis','Wird dort abgestellt und bespannt einen späteren Zug.');
-  else if(l.T==='AO')add(l,'fährt ins Ausziehgleis rechts','Danach über Gleis 7 oder 8 zurück nach links.');
+  else if(l.T==='AO')add(l,'fährt ins Ausziehgleis rechts','Danach über Gleis 9 oder 10 zurück nach links.');
   else if(l.T==='AW')add(l,'fährt ins Ausziehgleis links','Danach von Westen an den Zug.');
   else add(l,'fährt nach Gleis '+l.T,'Zwischenhalt. Danach weiter nach links.')}
  const vorn=l=>l.dir>0?l.pos:1e4-l.pos,lg=steht.filter(l=>l.T==='LG').sort((a,b)=>(lokAn('LG')===b)-(lokAn('LG')===a)||vorn(b)-vorn(a));
@@ -499,9 +510,9 @@ function lokListe(){const out=[],weg=new Set,o=g=>g===7?8:7,
   add(l,'im Lokgleis',t?'Jetzt an '+zug(t)+' stellen. Fährt dann als '+t.nr2+' nach '+t.nach+'.'+v:b?'Vorgesehen für '+b.nr+(b.arrI?', steht auf Gleis '+b.gl:', an ≈'+hm(eta(b))+' Gleis '+(b.gl||b.trk))+'. Erst losschicken, wenn dessen Lok abgekuppelt ist.'+v:'Kein Auftrag. Bleibt stehen, bis ein Güterzug eine neue Lok braucht.',t||b,!!t&&!i)});
  for(const l of steht){if(l.T==='LG'||l.T==='AW')continue;const a=alt(l),t=not.find(t=>!weg.has(t.id));
   if(a){if(t===a)weg.add(a.id);add(l,'auf Gleis '+l.T+', am Ostende',(t===a?'Das Lokgleis ist leer, sie bespannt '+a.nr2+' selbst: ':'Hat '+a.nr+' gebracht und ist frei: ')+'nach rechts ins Ausziehgleis, dann über Gleis '+o(a.gl)+(t===a?' und das linke Ausziehgleis an den Zug.':' ins Lokgleis.'),a,1)}
-  else if(l.T==='AO'){if(t)weg.add(t.id);add(l,'im Ausziehgleis rechts','Weiter über ein freies Gleis 7 oder 8 '+(t?'nach links, dann an '+zug(t)+'.':'ins Lokgleis.'),t,1)}
+  else if(l.T==='AO'){if(t)weg.add(t.id);add(l,'im Ausziehgleis rechts','Weiter über ein freies Gleis 9 oder 10 '+(t?'nach links, dann an '+zug(t)+'.':'ins Lokgleis.'),t,1)}
   else{if(t)weg.add(t.id);add(l,'auf Gleis '+l.T,t?'Weiter ins Ausziehgleis links, dann an '+zug(t)+'.':'Weiter ins Lokgleis.',t,1)}}
- for(const t of S.tr)if(t.lok&&t.turned&&t.ty==='G'&&(t.st==='stat'||t.st==='out'))out.push({nr:t.lok,wo:t.st==='out'?'unterwegs mit '+t.nr2:'an '+t.nr2+', Gleis '+t.gl,was:t.st==='out'?'Hat Amstetten verlassen und kommt nicht zurück.':(t.bp>S.now?'Bremsprobe bis '+hm(t.bp)+'. ':'')+'Fährt ab '+hm(tmin(t))+' nach '+t.nach+' und bleibt an diesem Zug.',t});
+ for(const t of S.tr)if(t.lok&&t.turned&&t.ty==='G'&&(t.st==='stat'||t.st==='out'))out.push({nr:t.lok,wo:t.st==='out'?'unterwegs mit '+t.nr2:'an '+t.nr2+', Gleis '+t.gl,was:t.st==='out'?'Hat den Hauptbahnhof verlassen und kommt nicht zurück.':(t.bp>S.now?'Bremsprobe bis '+hm(t.bp)+'. ':'')+'Fährt ab '+hm(tmin(t))+' nach '+t.nach+' und bleibt an diesem Zug.',t});
  return out}
 let lastL='',LL=[];
 function lokBild(){LL=lokListe();const h=LL.map((e,i)=>{const a=e.l&&!e.l.go,g=a?'button':'div';return`<${g}${a?` id="lk${e.l.id}"`:''} data-i="${i}"${e.j?' class="jetzt"':''}><b>${esc(e.nr)}</b><i>${esc(e.wo)}</i><span>${esc(e.was)}</span></${g}>`}).join('');
@@ -527,8 +538,8 @@ function moveLok(l,dt){
 function abkuppeln(t){const nr=t.lok||nrs(),base=glc(t.gl,t.dir),off=base.indexOf(t.path[0])*60;
  S.lo.push({id:'L'+(++S.lid),nr,T:t.gl,path:[...base],vl:[],pos:off+t.pos,len:20,dir:t.dir,v:0});
  t.pos-=21;t.len-=20;t.nl=1;msg(t.nr+' auf Gleis '+t.gl+': Lok '+nr+' ist abgekuppelt. Am Westende wird eine neue Lok gebraucht.',1)}
-function wende(t){const g=glc(t.gl,t.dir),off=g.indexOf(t.path[0])*60,tail=off+t.pos-t.len;
- t.dir=-t.dir;t.path=glc(t.gl,t.dir);t.vl=t.path.map(()=>17);t.pos=780-tail;t.turned=1;msg(t.nr+' auf Gleis '+t.gl+' ist jetzt '+t.nr2+'.')}
+function wende(t){const g=glc(t.gl,t.dir),off=g.indexOf(t.path[0])*C[g[0]].len,tail=off+t.pos-t.len;
+ t.dir=-t.dir;t.path=glc(t.gl,t.dir);t.vl=t.path.map(()=>17);t.pos=glen(t.gl)-tail;t.turned=1;msg(t.nr+' auf Gleis '+t.gl+' ist jetzt '+t.nr2+'.')}
 function abf(t){const d=t.depI-t.dep;S.n++;if(t.ty!=='G'){S.rz=(S.rz||0)+1;if(d<330)S.pt++}zuAbf(t);S.extra+=Math.max(0,d-Math.max(0,t.dl));
  for(const o of S.tr)if(o!==t&&o.st==='stat'&&!o.turn&&o.to===t.to&&o.arrI&&o.arrI<t.depI-20&&o.ty==='G'&&TY[t.ty].p>1){S.ueb++;msg(name(t)+' überholt '+o.nr+' auf Gleis '+o.gl+'.')}}
 function step(dt){
@@ -543,20 +554,20 @@ function step(dt){
     if(S.perm[l.id]!=='in'){if(S.req[l.id]!==t.id){S.req[l.id]=t.id;msg('Fdl '+l.nb+' bittet um die Erlaubnis für '+t.nr+'.',1)}}
     else{t.st='line';t.dir=-l.s;t.path=[l.inn[0]];t.vl=t.path.map(()=>64);t.pos=1;t.v=TY[t.ty].v/3.6;t.path.forEach(c=>OC[c]=OC[c]||0);OC[t.path[0]]=t.id;if(S.perm[l.id]==='in')delete S.req[l.id];beep(1)}}}
   else if(t.path){if(t.turn&&!t.turned&&t.st==='stat'&&t.hold&&S.now>t.arrI+120&&!t.nl){
-   if(t.ty!=='G')wende(t);else if(t.gl>6)abkuppeln(t);else if(S.now>t.arrI+900){t.bp=S.now+60;wende(t)}
-   else if(!t.nw){t.nw=1;msg(t.nr+' steht auf Gleis '+t.gl+'. Umsetzen geht nur auf 7 und 8, die Ersatzlok braucht 15 Minuten.',1)}}
+   if(t.ty!=='G')wende(t);else if(t.gl>8)abkuppeln(t);else if(S.now>t.arrI+900){t.bp=S.now+60;wende(t)}
+   else if(!t.nw){t.nw=1;msg(t.nr+' steht auf Gleis '+t.gl+'. Umsetzen geht nur auf 9 und 10, die Ersatzlok braucht 15 Minuten.',1)}}
    move(t,dt)}}
  if((S.zp=(S.zp||0)+dt)>=12){S.zp=0;S.tr.forEach(spur)}
  occ();for(const l of[...S.lo])moveLok(l,dt);if(S.lo.length)occ();rtick(dt);
  if(S.tr.length>90)S.tr=S.tr.filter(t=>t.st!=='done'||t.depI>S.now-1500);
- if((S.zl||Object.keys(S.sb).length)&&(S.zt=(S.zt||0)+dt)>=3){S.zt=0;lenk()}}
+ if((S.zl||S.zs||Object.keys(S.sb).length)&&(S.zt=(S.zt||0)+dt)>=3){S.zt=0;lenk()}}
 // ---------- Zuglenkung ----------
 const eta=t=>{if(t.arrI)return t.arrI;const y=TY[t.ty],v=y.v/3.6;
- if(t.st==='line'){const a=LN[t.fr].inn,i=a.indexOf(t.path[t.path.length-1]),e=t.path.reduce((s,c)=>s+C[c].len,0);return S.now+(e-t.pos+(2-i)*3000+1000)/v+(t.halt?v/2/y.b+15:0)}
+ if(t.st==='line'){const a=LN[t.fr].inn,i=a.indexOf(t.path[t.path.length-1]),e=t.path.reduce((s,c)=>s+C[c].len,0);return S.now+(e-t.pos+(2-i)*blk(t.fr)+1000)/v+(t.halt?v/2/y.b+15:0)}
  return t.st==='plan'?Math.max(t.arr+t.dl,S.now+t.run):Math.max(t.arr+t.dl,S.now)};
 // Fahrzeit bis zum Nachbarbahnhof, bei Halt mit Anfahren
-const bisNb=(t,steht)=>{const y=TY[t.ty],v=y.v/3.6;return(9400+(t.ty==='G'?t.len:0))/v+(steht?v/2/y.a:0)};
-const nbVon=t=>t.to==='S'?'Blindenmarkt':t.to==='Y'?'Ulmerfeld':'Mauer-Öhling';
+const bisNb=(t,steht)=>{const y=TY[t.ty],v=y.v/3.6;return(3*blk(AUS[t.to])+400+(t.ty==='G'?t.len:0))/v+(steht?v/2/y.a:0)};
+const nbVon=t=>LN[AUS[t.to]].nb;
 // erster schnellerer Zug, der einen Güterzug vor dem Nachbarbahnhof einholen würde
 function gefahr(t,ab){const an=ab+bisNb(t,t.st==='stat')+60;let z=null;
  for(const o of S.tr){if(o===t||o.ty==='G'||o.to!==t.to||o.depI||!['plan','line','stat'].includes(o.st))continue;
@@ -568,7 +579,7 @@ function schneller(t){
  if(t.ueb&&byId(t.ueb)&&!byId(t.ueb).depI)return true;
  if(t.st==='stat'&&t.arrI&&S.now-t.arrI>2100)return false;
  return!!gefahr(t,t.st==='stat'?S.now+(t.hold?0:45):eta(t))}
-const darf=s=>S.zl||S.sb[s];
+const darf=(s,t)=>S.zl||S.sb[s]||S.zs&&istS(t);
 function lenk(){
  if(S.zl){for(const l in S.req)erl(l,1);for(const c in S.fb)if(OC[c]==='F')azgr(c);for(const r of S.rt)if(S.sf[r.sig]&&!r.tr&&!r.ers&&!r.halt)ers(r.sig,1);
  for(const c in S.sw)if(S.sw[c].bad)lauf(S.sw[c]);
@@ -577,19 +588,20 @@ function lenk(){
  const a=S.tr.filter(t=>t.path&&t.st!=='out').sort((x,y)=>TY[y.ty].p-TY[x.ty].p);
  for(const t of a){let g=t.gl;const fr=t.ty==='G'&&!t.turn;
   if(t.st==='line'){if(block(t,t.path[t.path.length-1]))continue;const s=LN[t.fr].sig,r=live(s);
-   if(r)g=RT[r.id].ziel;else if(!darf(s))continue;else{let c;
-    if(t.turn)c=t.fr==='Y'?[t.trk,6,5,7]:t.ty==='G'?[8,7]:[1,2,5];
-    else if(fr)c=t.to==='S'?(schneller(t)?[5,7,8,4]:[4,5,7]):(schneller(t)?[2,1,3]:[3,2]);
-    else c=t.to==='S'?[4,5,6]:[3,2,1];
+   if(r)g=RT[r.id].ziel;else if(!darf(s,t))continue;else{let c;
+    if(istS(t)){const n=t.turn?3:t.to==='T'?2:1;if(t.v<.1)t.wz=t.wz||S.now;c=S.gs[n]?t.turn?[2]:[3,3-n]:t.turn&&t.wz&&S.now>t.wz+150?[3,2]:[n]}
+    else if(t.turn)c=t.fr==='Y'?[t.trk,8,7,9]:t.ty==='G'?[10,9]:[3,4,7];
+    else if(fr)c=t.to==='S'?(schneller(t)?[7,9,10,6]:[6,7,9]):(schneller(t)?[4,3,5]:[5,4]);
+    else c=t.to==='S'?[6,7,8]:[5,4,3];
     g=c.find(g=>setRoute(s,g,1)||PC()&&setRoute(s,g,1,1))}}
   if(!g||(t.turn&&!t.turned))continue;
   if(t.halt&&!(t.arrI&&S.now>=tmin(t)-15))continue;
   if(fr&&schneller(t))continue;
-  const s=(t.st==='line'?t.dir:t.dir)>0?'H'+g:'R'+g;if(live(s)||!darf(s))continue;
-  const L=t.to==='L'?'W1':t.to==='S'?'E2':'Y';if(S.perm[L]==='in')erl(L,1);setRoute(s,L,1)}}
+  const s=(t.st==='line'?t.dir:t.dir)>0?'H'+g:'R'+g;if(live(s)||!darf(s,t))continue;
+  const L=AUS[t.to];if(S.perm[L]==='in')erl(L,1);setRoute(s,L,1)}}
 
 function lenkLok(){
- const leer=g=>!glc(g,1).some(c=>OC[c]||S.lock[c]),frei=()=>[7,8].find(leer);
+ const leer=g=>!glc(g,1).some(c=>OC[c]||S.lock[c]),frei=()=>[9,10].find(leer);
  for(const l of S.lo){if(l.v||l.go||l.T==='LG')continue;
   const w=S.tr.find(t=>t.nl&&t.gl===l.T),n=S.tr.find(t=>t.nl&&lokAn('R'+t.gl)===null&&!S.lo.some(o=>o!==l&&o.T===t.gl&&o.dir===t.dir&&o.go));
   if(l.T==='AO'){const g=frei();if(g)setRg('AO',g,1)}
@@ -599,30 +611,30 @@ function lenkLok(){
  for(const t of S.tr)if(t.nl&&lokAn('LG')&&!S.rt.some(r=>r.rg&&RG[r.id].ziel===t.gl))setRg('LG',t.gl,1)}
 
 // ---------- Stelltisch zeichnen ----------
-const TW=36,TH=58,OY=30,W=47*TW,HH=8*TH+OY+8,X=x=>(x+.5)*TW,Y=y=>(y-.5)*TH+OY,esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const TW=36,TH=50,OY=30,W=47*TW,HH=GN*TH+OY+8,X=x=>(x+.5)*TW,Y=y=>(y-.5)*TH+OY,esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 let BT=[];const btn=(id,x,y,col,lab,r=8)=>{BT.push({id,x,y});if(mode==='tablet'&&r===8)r=11;return`<g class="b" data-b="${id}" tabindex="0" role="button" aria-label="${lab}"><rect x="${x-15}" y="${y-13}" width="30" height="26" fill="transparent"/><circle class="ring" cx="${x}" cy="${y}" r="${r+5}"/><circle class="cap" cx="${x}" cy="${y}" r="${r}" fill="${col}"/></g>`};
 function draw(){let h='';const tab=mode==='tablet';BT=[];
- for(let x=0;x<=47;x++)h+=`<path class="tile" d="M${x*TW} 0V${HH}"/>`;for(let y=0;y<=8;y++)h+=`<path class="tile" d="M0 ${OY+y*TH}H${W}"/>`;
- for(const[a,t]of[[.5,'Bahnsteig 1'],[2.5,'Bahnsteig 2 / 3'],[4.5,'Bahnsteig 4 / 5'],[6.5,'Bahnsteig 6']]){const y=a===.5?16:Y(a);h+=`<rect class="bst" x="${21*TW}" y="${y-7}" width="${7*TW}" height="14"/><text class="btx" x="${24.5*TW}" y="${y+4}" text-anchor="middle">${t}</text>`}
+ for(let x=0;x<=47;x++)h+=`<path class="tile" d="M${x*TW} 0V${HH}"/>`;for(let y=0;y<=GN;y++)h+=`<path class="tile" d="M0 ${OY+y*TH}H${W}"/>`;
+ for(const[a,t]of[[1.5,'S-Bahn 1 / 2'],[3.5,'Bahnsteig 3 / 4'],[5.5,'Bahnsteig 5 / 6'],[7.5,'Bahnsteig 7 / 8']]){const y=Y(a);h+=`<rect class="bst" x="${21*TW}" y="${y-7}" width="${7*TW}" height="14"/><text class="btx" x="${24.5*TW}" y="${y+4}" text-anchor="middle">${t}</text>`}
  let bed='',lamp='';
  for(const key in C){const c=C[key],cx=X(c.x),cy=Y(c.y),d=c.d;
   const half=s=>`M${cx} ${cy}H${cx+s*TW/2}`,lh=s=>`M${cx+s*3} ${cy}H${cx+s*15}`;
   let dg='',ld='';if(d){const ex=d[0]*TW/2,ey=d[1]*TH/2;dg=`M${cx} ${cy}L${cx+ex} ${cy+ey}`;ld=`M${cx+ex*.3} ${cy+ey*.3}L${cx+ex*.88} ${cy+ey*.88}`}
   if(c.sw){bed+=half(1)+half(-1)+dg;lamp+=`<path class="l" id="t${key}" d="${lh(-d[0])}"/><path class="l" id="s${key}" d="${lh(d[0])}"/><path class="l" id="d${key}" d="${ld}"/>`;
-   const by=cy-d[1]*18;if(tab)BT.push({id:'w'+key,x:cx,y:cy});else h+=btn('w'+key,cx-7,by,'#f4f4ee','Weiche '+c.sw,6)+`<text x="${cx+4}" y="${by+5}" style="font-size:15px">${c.sw}</text>`}
+   const by=cy-d[1]*18;if(tab)BT.push({id:'w'+key,x:cx,y:cy});else h+=btn('w'+key,cx-7,by,'#f4f4ee','Weiche '+c.sw,6)+`<text x="${cx+(c.x>41?-29:4)}" y="${by+5}" style="font-size:15px">${c.sw}</text>`}
   else if(d){bed+=half(-d[0])+dg;lamp+=`<path class="l" id="t${key}" d="${lh(-d[0])+ld}"/>`}
   else{bed+=half(1)+half(-1);lamp+=`<path class="l" id="t${key}" d="${lh(1)+lh(-1)}"/>`}}
  h+=`<path class="bed" d="${bed}"/>`+lamp;
  const zn=(id,x,y,w)=>{BT.push({id:id[0]==='g'||id[0]==='u'?id:'x'+id,x,y,zn:1});return`<g id="z${id}" class="b" data-b="${id[0]==='g'||id[0]==='u'?id:'x'+id}"><rect class="zn" x="${x-w/2}" y="${y-10}" width="${w}" height="20" rx="2"/><text class="znt" x="${x}" y="${y+6}"></text></g>`};
- for(const s of Object.values(SG)){const c=C[s.cell],cx=X(c.x),y=Y(c.y)+s.dir*18,o=-s.dir;
-  h+=`<g id="q${s.id}"><rect x="${cx+o*36-20+(o>0?-2:2)}" y="${y-7}" width="40" height="14" rx="7" fill="#171b18"/><circle class="sr" cx="${cx+o*36-9}" cy="${y}" r="5"/><circle class="sg" cx="${cx+o*36+3}" cy="${y}" r="5"/><rect class="fm" x="${cx+o*36+10}" y="${y-3}" width="6" height="6"/></g><text x="${cx+o*66}" y="${y+5}" text-anchor="middle" style="font-size:17px">${s.id}</text>`+btn('s'+s.id,cx,y,s.rg?'#3d8fe0':'#d8322a','Signal '+s.id)+(!tab&&!s.rg&&s.gl>6?btn('m'+s.id,cx-o*24,y,'#3d8fe0','Rangiersignal '+s.id,7):'')+(tab?'':`<text id="b${s.id}" class="sbt" x="${cx+o*(s.rg?66:84)}" y="${y+4}" text-anchor="middle"></text>`)}
- for(let n=1;n<=8;n++){h+=zn('g'+n,X(24.5),Y(n),92)+btn('g'+n,X(22),Y(n),'#ffd21f','Ziel Gleis '+n)+`<rect x="${X(20.5)-11}" y="${Y(n)-11}" width="22" height="22" rx="2" fill="#f4f4ee" stroke="#171b18" id="n${n}"/><text x="${X(20.5)}" y="${Y(n)+6}" text-anchor="middle" style="font-size:17px">${n}</text>`}
+ for(const s of Object.values(SG)){const c=C[s.cell],cx=X(c.x),y=Y(c.y)+s.dir*16,o=-s.dir;
+  h+=`<g id="q${s.id}"><rect x="${cx+o*36-20+(o>0?-2:2)}" y="${y-7}" width="40" height="14" rx="7" fill="#171b18"/><circle class="sr" cx="${cx+o*36-9}" cy="${y}" r="5"/><circle class="sg" cx="${cx+o*36+3}" cy="${y}" r="5"/><rect class="fm" x="${cx+o*36+10}" y="${y-3}" width="6" height="6"/></g><text x="${cx+o*66}" y="${y+(s.line?4-s.dir*2:5)}" text-anchor="middle" style="font-size:${s.line?14:17}px">${s.id}</text>`+btn('s'+s.id,cx,y,s.rg?'#3d8fe0':'#d8322a','Signal '+s.id)+(!tab&&!s.rg&&s.gl>8?btn('m'+s.id,cx-o*24,y,'#3d8fe0','Rangiersignal '+s.id,7):'')+(tab?'':`<text id="b${s.id}" class="sbt" x="${cx+o*(s.rg?66:84)}" y="${y+4}" text-anchor="middle"></text>`)}
+ for(let n=1;n<=GN;n++){h+=zn('g'+n,X(24.5),Y(n),92)+btn('g'+n,X(22),Y(n),'#ffd21f','Ziel Gleis '+n)+`<rect x="${X(20.5)-11}" y="${Y(n)-11}" width="22" height="22" rx="2" fill="#f4f4ee" stroke="#171b18" id="n${n}"/><text x="${X(20.5)}" y="${Y(n)+6}" text-anchor="middle" style="font-size:17px">${n}</text>`}
  for(const[u,zx,bx,tx,ty]of[['AW',9.1,10.9,9.6,-16],['LG',7.6,9.4,8,-16],['AO',37.8,35.9,37.3,25]]){const y=Y(TR[u].y);h+=zn('u'+u,X(zx),y,82)+btn('u'+u,X(bx),y,'#ffd21f','Rangierziel '+TR[u].name)+`<text x="${X(tx)}" y="${y+ty}" text-anchor="middle" style="font-size:15px">${TR[u].name.replace(/ (West|Ost)/,'')}</text>`}
- for(const l of Object.values(LN)){const x0=l.s<0?0:46,cy=Y(l.y),y=cy+l.s*19,xz=l.s<0?41:W-41,xa=X(l.s<0?2.7:43.3),L=l.s<0?-1:1;
+ for(const l of Object.values(LN)){const x0=l.s<0?0:46,cy=Y(l.y),y=cy+l.s*17,xz=l.s<0?41:W-41,xa=X(l.s<0?2.9:43.1),L=l.s<0?-1:1;
   h+=zn('l'+l.id,xz,y,74)+btn('l'+l.id,X(x0),cy,'#ffd21f','Ziel Strecke '+l.name+' '+l.id);
   BT.push({id:"e"+l.id,x:xa,y});h+=`<g class="b" id="e${l.id}" data-b="e${l.id}" tabindex="0" role="button" aria-label="Erlaubnis Gleis ${l.name} ${l.id}"><rect class="cap" x="${xa-25}" y="${y-10}" width="50" height="20" rx="3" fill="#f4f4ee"/><path class="erl" data-d="${-1}" d="M${xa-20} ${y}l9 -7v4h8v6h-8v4z"/><path class="erl" data-d="1" d="M${xa+20} ${y}l-9 -7v4h-8v6h8v4z"/></g>`}
  const tx=(x,y,t,a)=>`<text x="${x}" y="${y}" text-anchor="${a}" style="font-size:20px">${t}</text>`;
- h+=tx(8,Y(2)+8,'Linz','start')+tx(8,Y(7)-6,'Waidhofen, Villach','start')+tx(W-8,Y(2)+8,'St. Pölten, Wien','end');
+ h+=tx(8,19,'S-Bahn Westkreuz','start')+tx(W-8,Y(3)-2,'S-Bahn Theaterplatz','end')+tx(8,Y(4)+2,'Weststrecke, Marktfeld','start')+tx(W-8,Y(4)+14,'Südstrecke, Zirmkogel','end')+tx(8,Y(9)-2,'Güterbahnhof, Flusswiesen','start');
  desk.innerHTML=`<svg viewBox="0 0 ${W} ${HH}" role="group" aria-label="Gleisplan mit Tasten">${h}</svg>`}
 const $=i=>document.getElementById(i),desk=$('desk'),stoer=$('stoer'),lern=$('lern'),ton=$('ton');
 let sel=null,starts=[],srg=false,grp=null,lastC={},mode='pc',anz=null;
@@ -636,10 +648,10 @@ function paint(){if(anz)return;
   else cls('t'+key,'l '+st)}
  for(const s in SG){const r=S.rt.find(r=>r.sig===s&&!r.tr),o=r&&r.open?r:null,er=r&&r.ers,q=(o?1:0)+(er?8:0)+(S.sf[s]?16:0)+(r?2:0)+(r&&r.rg?4:0);if(lastC['q'+s]!==q){lastC['q'+s]=q;const e=$('q'+s).children;e[1].setAttribute('class','sr'+(o?'':S.sf[s]?' on bl':' on'));e[2].setAttribute('class','sg'+(er?' on rgl bl':o?r.rg?' on rgl':' on':''));e[3].setAttribute('class','fm'+(r?' on':''))}}
  if(PC()){for(const s in SG){const v=S.sb[s]?'SB':'';if(lastC['b'+s]!==v){lastC['b'+s]=v;$('b'+s).textContent=v}}
-  for(let n=1;n<=8;n++){const v=S.gs[n]?S.gs[n]===1?'#ff8a7d':'#ff9d2e':'#f4f4ee';if(lastC['n'+n]!==v){lastC['n'+n]=v;$('n'+n).setAttribute('fill',v)}}
+  for(let n=1;n<=GN;n++){const v=S.gs[n]?S.gs[n]===1?'#ff8a7d':'#ff9d2e':'#f4f4ee';if(lastC['n'+n]!==v){lastC['n'+n]=v;$('n'+n).setAttribute('fill',v)}}
   for(const g of ZAE){const v=String(g==='FHT'?S.cnt:S.zw[g]).padStart(4,'0');if(lastC['k'+g]!==v){lastC['k'+g]=v;$('k'+g).querySelector('i').textContent=v}}
   const t=byId(sel),v=t&&t.path?name(t)+', '+Math.round(t.v*3.6)+' km/h, '+t.len+' m, nach '+t.nach:'';if(lastC.info!==v){lastC.info=v;$('info').textContent=v}}
- for(let n=1;n<=8;n++){const t=S.tr.find(t=>t.st==='stat'&&t.gl===n)||S.tr.find(t=>t.st==='out'&&t.gl===n&&t.path.some(isStat));const l=S.lo.find(l=>l.T===n&&(!l.go||l.path.length<14));const ar=!t&&!l&&S.arb.find(a=>a.id===S.gs[n]);txt('zg'+n,t?name(t):l?l.nr:ar?ar.st==='laeuft'||ar.st==='raeumt'?'bis '+hm(ar.bis):'gesperrt':'');cls('zg'+n,'b'+(t&&t.id===sel?' sel':''))}
+ for(let n=1;n<=GN;n++){const t=S.tr.find(t=>t.st==='stat'&&t.gl===n)||S.tr.find(t=>t.st==='out'&&t.gl===n&&t.path.some(isStat));const l=S.lo.find(l=>l.T===n&&(!l.go||l.path.length<14));const ar=!t&&!l&&S.arb.find(a=>a.id===S.gs[n]);txt('zg'+n,t?name(t):l?l.nr:ar?ar.st==='laeuft'||ar.st==='raeumt'?'bis '+hm(ar.bis):'gesperrt':'');cls('zg'+n,'b'+(t&&t.id===sel?' sel':''))}
  for(const u of['AW','LG','AO']){const a=S.lo.filter(l=>l.T===u&&!l.go);txt('zu'+u,a.length?(lokAn(u)||a[0]).nr+(a.length>1?' +'+(a.length-1):''):'')}
  for(const l in LN){const zs=strecke(LN[l]),t=zs[0];txt('zl'+l,t?name(t)+(zs.length>1?' +'+(zs.length-1):''):'');cls('zl'+l,'b'+(t&&t.id===sel?' sel':''));
   const p=S.perm[l],q=p+(S.req[l]?1:0);if(lastC['e'+l]!==q){lastC['e'+l]=q;const d=p==='out'?LN[l].s:-LN[l].s;$('e'+l).querySelectorAll('.erl').forEach(a=>a.setAttribute('class','erl'+(+a.dataset.d===d?' on'+(S.req[l]?' bl':''):'')));$('e'+l).setAttribute('class','b'+(S.req[l]?' req':''));$('e'+l).querySelectorAll('.erl').forEach(a=>a.style.opacity=+a.dataset.d===d?'':'.25')}}
@@ -658,10 +670,10 @@ function ziel(z){const s=von(z);if(!s){hint('Dieses Ziel ist von hier nicht erre
  if(mo==='SpT'){if(live(s)||S.q.some(e=>e.s===s)){hint('Für '+s+' ist schon eine Fahrstraße eingestellt oder gespeichert.');return false}S.q.push({s,z:isNaN(z)?z:+z,rg:g?1:0,k:0});speicher();hint('Gespeichert: '+s+' nach '+zn_(z)+'. Sie läuft ein, sobald der Weg frei ist.');return true}
  if(g)return setRg(s,z);if(mode==='tablet'&&LN[z]&&S.perm[z]==='in'&&!erl(z))return false;return setRoute(s,z,0,mo==='KDT')}
 const lokText=l=>{const e=lokListe().find(e=>e.l===l);return'Lok '+l.nr+': '+(e?e.was:'')};
-function zugWahl(g){ // Zug oder Lok im Gleis als Start
+function zugWahl(g,lok){ // Zug oder Lok im Gleis als Start
  const t=S.tr.find(t=>t.st==='stat'&&String(t.gl)===g),l=S.lo.filter(l=>String(l.T)===g&&!l.go);
  if(t){sel=t.id;board()}
- if(l.length&&(!t||t.nl)){const a=isNaN(g)?[g]:['R'+g,'H'+g].filter(s=>lokAn(s)&&Object.values(RG).some(r=>r.sig===s));
+ if(l.length&&(!t||t.nl||lok)){const a=isNaN(g)?[g]:['R'+g,'H'+g].filter(s=>lokAn(s)&&Object.values(RG).some(r=>r.sig===s));
   if(a.length)return wahl(a,true,lokText(lokAn(a[0]))+' Rangierziel '+DR()+'.')}
  if(t){if(t.nl)return hint(t.nr+' hat keine Lok am Westende.');
   const d=t.turn&&!t.turned?-t.dir:t.dir;return wahl([(d>0?'H':'R')+g],false,name(t)+' nach '+t.nach+' ausgewählt. Jetzt das Ziel '+DR()+'.')}
@@ -693,7 +705,7 @@ function press(b){const t=b[0],a=b.slice(1);
   marks();paint();return}
  if(t==='s'){if(starts.includes(a)&&!(srg&&!SG[a].rg)){starts=[];modus=null;hint(idle)}
   else{const s=SG[a],q=starts.length===1&&SG[starts[0]];if(q&&!srg&&!q.gl&&s.gl&&s.dir===q.dir)ziel(s.gl);
-   else{modus=null;const rg=!!s.rg||!!(mode==='tablet'&&s.gl>6&&!S.tr.some(t=>t.path&&t.gl===s.gl&&t.st==='stat'&&!t.nl)&&lokAn(a));wahl([a],rg,(rg?'Rangierstart ':'Start ')+a+'. Jetzt die Zieltaste drücken.')}}}
+   else{modus=null;const rg=!!s.rg||!!(mode==='tablet'&&s.gl>8&&!S.tr.some(t=>t.path&&t.gl===s.gl&&t.st==='stat'&&!t.nl&&t.dir===s.dir)&&lokAn(a));wahl([a],rg,(rg?'Rangierstart ':'Start ')+a+'. Jetzt die Zieltaste drücken.')}}}
  else if('glu'.includes(t)){if(starts.length&&von(a))ziel(a);else if(t==='l')hint(starts.length?'Dieses Ziel ist von hier nicht erreichbar.':'Erst Zug oder Signal wählen.');else zugWahl(a)}
  else if(t==='w'&&mode==='tablet'&&S.sw[a].bad){lauf(S.sw[a]);hint('Weiche '+C[a].sw+' läuft nochmals um.')}
  else if(t==='w')hint('Weiche '+C[a].sw+': zuerst WGT oder WSpT drücken.');
@@ -708,9 +720,9 @@ function lage(t){if(t.st==='plan')return S.now>=spawn(t)?(S.req[t.fr]===t.id?'wa
  if(t.ty==='G'&&t.st==='stat'&&t.hold&&(!t.turn||t.turned&&S.now>=tmin(t)-300)&&t.to!=='Y'){const g=gefahr(t,S.now);return g?'warten auf '+g.o.nr+', ab '+hm(g.ed):'kann fahren, Zeit reicht bis '+nbVon(t)}
  if(t.nl){const l=S.lo.find(l=>l.go&&l.T===t.gl);return l?'Lok '+l.nr+' kommt, Gleis '+t.gl:'braucht Lok am Westende, Gleis '+t.gl}if(t.bp>S.now)return'Bremsprobe auf Gleis '+t.gl;
  if(t.turn&&!t.turned)return t.ty==='G'?'Lok kuppelt ab, Gleis '+t.gl:'wendet auf Gleis '+t.gl;return ready(t)&&(t.ty!=='G'||!t.turn||1)?(t.ty==='G'&&S.now<t.dep?'Überholung, Gleis '+t.gl:'abfahrbereit, wartet auf '+s):'hält auf Gleis '+t.gl}
-const prog=t=>{const ea=t.arrI||eta(t),ed=t.depI||Math.max(t.dep,ea+(t.turn?240:t.halt?50:0),S.now,t.bp||0);return{ea,ed,wt:t.depI?t.depI-t.dep:t.arrI?ed-t.dep:ea-t.arr}};
+const prog=t=>{const ea=t.arrI||eta(t),ed=t.depI||Math.max(t.dep,ea+(t.turn?240:istS(t)?35:t.halt?50:0),S.now,t.bp||0);return{ea,ed,wt:t.depI?t.depI-t.dep:t.arrI?ed-t.dep:ea-t.arr}};
 function board(){
- const a=S.tr.filter(t=>(t.st!=='done'||t.depI>S.now-420)&&(t.st!=='plan'||spawn(t)<S.now+3000)&&(fl==='alle'||(fl==='g')===(t.ty==='G'))).sort((x,y)=>(x.st==='done')-(y.st==='done')||x.arr-y.arr);
+ const a=S.tr.filter(t=>(t.st!=='done'||t.depI>S.now-420)&&(t.st!=='plan'||spawn(t)<S.now+3000)&&(fl==='alle'||fl===(t.ty==='G'?'g':istS(t)?'s':'p'))).sort((x,y)=>(x.st==='done')-(y.st==='done')||x.arr-y.arr);
  const L=['Zug','Von','Nach','Gleis','An Soll','An Ist','Ab Soll','Ab Ist','+/−','Lage'];
  const bh=a.map(t=>{const thru=!t.halt&&t.arr===t.dep,{ea,ed,wt}=prog(t),m=Math.round(wt/60),
    z=(v,i)=>i?hm(v):`<span class="est">≈${hm(v)}</span>`,g=t.gl||t.trk;
@@ -720,22 +732,22 @@ function board(){
  $('nums').innerHTML=[[S.n,'Züge abgefertigt'],[S.rz?Math.round(100*S.pt/S.rz)+' %':'–','Reisezüge pünktlich, unter 5:30 min'],['+'+Math.round(S.extra/60)+' min','hier entstandene Verspätung'],[S.ueb,'Überholungen'],[S.lw,'Lokwechsel'],[S.rf,'Rangierfahrten'],...(PC()?[[S.au+' / '+S.ao,'ZÜ-Anordnungen erfüllt'],[S.af,'Arbeiten erledigt']]:[])].map(x=>`<div><b>${x[0]}</b>${x[1]}</div>`).join('');
  if(logDirty){logDirty=false;$('log').innerHTML=S.log.map(l=>`<li class="${l[2]?'w':''}"><time>${hm(Math.floor(l[0]/60)*60)}</time>${esc(l[1])}</li>`).join('')}}
 // ---------- Zeit-Weg-Linien ----------
-let span=60;const MX=CUM[47];
+let span=60,zwn='f';const MX=CUM[47];
 function spur(t){ // Ist-Punkte auf der Strecke mitschreiben
- if(t.st!=='line'&&t.st!=='out')return;let s=0;for(const c of t.path){const L=C[c].len;if(t.pos<=s+L||c===t.path[t.path.length-1]){const x=C[c].x;if(x<3||x>43){const f=Math.min(L,Math.max(0,t.pos-s)),m=CUM[x]+(t.dir>0?f:L-f),k2=t.st==='line'?'zi':'zo';(t[k2]=t[k2]||[]).push([Math.round(S.now),Math.round(m)])}return}s+=L}}
+ if(t.st!=='line'&&t.st!=='out')return;let s=0;for(const c of t.path){const L=C[c].len;if(t.pos<=s+L||c===t.path[t.path.length-1]){const x=C[c].x;if(x<3||x>43){const f=Math.min(L,Math.max(0,t.pos-s))/L*(x<3||x>43?3000:60),m=CUM[x]+(t.dir>0?f:3000-f),k2=t.st==='line'?'zi':'zo';(t[k2]=t[k2]||[]).push([Math.round(S.now),Math.round(m)])}return}s+=L}}
 function zwDraw(){const el=$('zwd');if(!el.offsetParent)return;const w=el.clientWidth,h=el.clientHeight;if(w<50||h<60)return;
- const L=w<600?70:128,T=22,t0=S.now-span*15,t1=S.now+span*60*.9,tx=t=>L+(t-t0)/(t1-t0)*(w-L-8),hy=h*.26,hm1=h-T-hy-14,yb=T+hm1+10;
+ const L=w<600?70:128,T=22,t0=S.now-span*15,t1=S.now+span*60*.9,tx=t=>L+(t-t0)/(t1-t0)*(w-L-8),sb=zwn==='s',hy=sb?0:h*.26,hm1=h-T-hy-(sb?6:14),yb=T+hm1+10;
  const wm=m=>{const a=CUM[3],b=CUM[44];return m<a?m/a*.3:m>b?.7+(m-b)/(MX-b)*.3:.3+(m-a)/(b-a)*.4};
- const ym=(m,Y)=>Y?yb+Math.min(1,m/CUM[3])*hy*.62:T+wm(m)*hm1,yg=(g,Y)=>Y?yb+hy*(.62+.38*(g/8)):T+(.32+.36*(g-.5)/8)*hm1;
- let o=`<rect x="${L}" y="${ym(CUM[3])}" width="${w-L-8}" height="${ym(CUM[44])-ym(CUM[3])}" fill="#1a4c98"/><rect x="${L}" y="${yb+hy*.62}" width="${w-L-8}" height="${hy*.38}" fill="#1a4c98"/>`;
+ const ym=(m,Y)=>Y?yb+Math.min(1,m/CUM[3])*hy*.62:T+wm(m)*hm1,yg=(g,Y)=>Y?yb+hy*(.62+.38*(g/10)):T+(.32+.36*(sb?g-.5:g-2.5)/(sb?3:8))*hm1;
+ let o=`<rect x="${L}" y="${ym(CUM[3])}" width="${w-L-8}" height="${ym(CUM[44])-ym(CUM[3])}" fill="#1a4c98"/>${sb?'':`<rect x="${L}" y="${yb+hy*.62}" width="${w-L-8}" height="${hy*.38}" fill="#1a4c98"/>`}`;
  for(let t=Math.ceil(t0/600)*600;t<t1;t+=600)o+=`<path d="M${tx(t)} ${T}V${h}" stroke="${t%3600?'#2f62ad':'#7fa3da'}"/>`+(w<600&&t%1200?'':`<text x="${tx(t)}" y="15" text-anchor="middle">${hm(t)}</text>`);
  const nm=(y,a,b)=>`<text x="4" y="${y}">${w<600?b:a}</text>`;
- o+=nm(T+12,'Mauer-Öhling','Mauer-Ö.')+nm(T+hm1*.5+5,'Amstetten','Amst.')+nm(T+hm1-2,'Blindenmarkt','Blindenm.')+nm(yb+12,'Ulmerfeld-Hsm.','Ulmerf.')+nm(yb+hy-4,'Amstetten','Amst.');
- for(const y of[T,T+hm1,yb])o+=`<path d="M${L} ${y}H${w-8}" stroke="#7fa3da"/>`;
+ o+=(sb?nm(T+12,'Westkreuz','Westkr.')+nm(T+hm1-2,'Theaterplatz','Theater.'):nm(T+12,'Marktfeld','Marktf.')+nm(T+hm1-2,'Südtor','Südtor')+nm(yb+12,'Güterbahnhof','Güterbf')+nm(yb+hy-4,'Hauptbahnhof','Hbf'))+nm(T+hm1*.5+5,'Hauptbahnhof','Hbf');
+ for(const y of sb?[T,T+hm1]:[T,T+hm1,yb])o+=`<path d="M${L} ${y}H${w-8}" stroke="#7fa3da"/>`;
  const used=[],P=a=>'M'+a.map(p=>tx(p[0]).toFixed(1)+' '+p[1].toFixed(1)).join('L');let lab='';
- const list=S.tr.filter(t=>prog(t).ed>t0-400&&t.arr-t.run<t1+300).sort((a,b)=>(b.id===sel)-(a.id===sel)||a.arr-b.arr);
- for(const t of list){const F=t.fr==='Y',Z=t.to==='Y',g=t.gl||t.trk,v=TY[t.ty].v/3.6,ro=9800/v+(t.halt||t.dep>t.arr?v/2/TY[t.ty].a:0)+10;
-  const mi=LN[t.fr].s<0?0:MX,mo=t.to==='S'?MX:0,cl=t.ty==='G'?'#ffb35c':'R REX CJX'.split(' ').includes(t.ty)?'#8fe0ff':'#ffffff',on=t.id===sel,{ea,ed}=prog(t);
+ const list=S.tr.filter(t=>istS(t)===sb&&prog(t).ed>t0-400&&t.arr-t.run<t1+300).sort((a,b)=>(b.id===sel)-(a.id===sel)||a.arr-b.arr);
+ for(const t of list){const F=t.fr==='Y',Z=t.to==='Y',g=t.gl||t.trk,v=TY[t.ty].v/3.6,ro=(3*blk(AUS[t.to])+800)/v+(t.halt||t.dep>t.arr?v/2/TY[t.ty].a:0)+10;
+  const mi=LN[t.fr].s<0?0:MX,mo=t.to==='S'||t.to==='T'?MX:0,cl=t.ty==='G'?'#ffb35c':istS(t)?{S1:'#8fe39a',S2:'#ffa3d4',S3:'#a9d2ff'}[t.ty]:'RB RE'.split(' ').includes(t.ty)?'#8fe0ff':'#ffffff',on=t.id===sel,{ea,ed}=prog(t);
   const weg=(a,d,g,r0)=>{const i=[[a-r0,ym(mi,F)],[a,yg(g,F)],[d,yg(g,F)]],u=[[d,yg(g,Z)],[d+ro,ym(mo,Z)]];return F===Z?P([...i,...u]):P(i)+P(u)};
   const soll=weg(t.arr,t.dep,t.trk,t.run);let ist='',pr='';
   if(t.path||t.st==='done'){const i=(t.zi||[]).map(p=>[p[0],ym(p[1],F)]);if(t.arrI)i.push([t.arrI,yg(g,F)],[t.depI||S.now,yg(g,F)]);
@@ -750,8 +762,8 @@ function zwDraw(){const el=$('zwd');if(!el.offsetParent)return;const w=el.client
 let ac;function beep(soft){if(!ton.checked||!ac)return;const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.type='triangle';o.frequency.value=soft?1250:880;g.gain.setValueAtTime(.12,n);g.gain.exponentialRampToValueAtTime(.001,n+(soft?.35:.7));o.connect(g).connect(ac.destination);o.start();o.stop(n+.7)}
 let sp=2,spv=2;const SP=[[0,'Pause'],[1,'1×'],[2,'2×'],[5,'5×'],[10,'10×'],[30,'30×']];
 const drawSp=()=>$('speed').innerHTML=SP.map(s=>`<button id="sp${s[0]}" data-s="${s[0]}" aria-pressed="${s[0]===sp}">${s[1]}</button>`).join('');
-const FL=[['alle','Alle'],['p','Reisezüge'],['g','Güterzüge']],drawF=()=>$('filt').innerHTML=FL.map(f=>`<button id="f-${f[0]}" data-f="${f[0]}" aria-pressed="${f[0]===fl}">${f[1]}</button>`).join('');
-const KEY='stw-amstetten-1',opt=()=>({sp,zl:$('zl').checked,lern:lern.checked,stoer:stoer.checked,ton:ton.checked,funk:$('funk').checked,mode});
+const FL=[['alle','Alle'],['s','S-Bahn'],['p','Fern und Regio'],['g','Güterzüge']],drawF=()=>$('filt').innerHTML=FL.map(f=>`<button id="f-${f[0]}" data-f="${f[0]}" aria-pressed="${f[0]===fl}">${f[1]}</button>`).join('');
+const KEY='stw-hbf-1',opt=()=>({sp,zl:$('zl').checked,lern:lern.checked,stoer:stoer.checked,ton:ton.checked,funk:$('funk').checked,mode});
 const save=()=>{if(anz)return;try{localStorage.setItem(KEY,JSON.stringify({S,o:opt()}))}catch{}};
 const ZAE=['WHT','ErsGT','FHT','DRT','AzGrT'];
 $('keys').insertAdjacentHTML('afterbegin',[['Weichen',['WGT','umstellen'],['WSpT','sperren'],['WHT','Hilfsumstellung']],['Signale',['HaGT','Signal Halt'],['ErsGT','Ersatzsignal'],['SBT','Selbststellen']],['Fahrstraßen',['FHT','Hilfsauflösung'],['SpT','speichern'],['KDT','kurzer D-Weg'],['DRT','D-Weg auflösen'],['RGT','Rangierfahrt']],['Gleise',['AzGrT','Achszähler'],['GSpT','Gleis sperren']]].map(([n,...g])=>`<div class="kg" role="group" aria-label="${n}"><em>${n}</em>${g.map(g=>`<button id="k${g[0]}" data-g="${g[0]}" aria-pressed="false"><b>${g[0]}${ZAE.includes(g[0])?'<i>0000</i>':''}</b><span>${g[1]}</span></button>`).join('')}</div>`).join(''));
@@ -780,6 +792,7 @@ $('speed').onclick=e=>{const b=e.target.closest('button');if(b){sp=+b.dataset.s;
 $('filt').onclick=e=>{const b=e.target.closest('button');if(b){fl=b.dataset.f;drawF();board()}};
 $('tb').onclick=e=>{const r=e.target.closest('[data-t]');if(r){sel=sel===+r.dataset.t?null:+r.dataset.t;board();paint()}};
 $('zl').onchange=e=>{S.zl=e.target.checked;hint(S.zl?'Die Zuglenkung stellt jetzt alle Fahrstraßen selbst.':'Zuglenkung aus. Du stellst wieder von Hand.')};
+$('zs').onchange=e=>{S.zs=e.target.checked;hint(S.zs?'Die S-Bahn stellt sich selbst. Du kümmerst dich um Fern- und Güterzüge.':'Die S-Bahn stellst du wieder von Hand.')};
 lern.onchange=marks;ton.onchange=()=>{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();beep()};
 $('zoom').onclick=e=>{const g=desk.classList.toggle('gross');e.target.setAttribute('aria-pressed',g)};
 $('ns').onclick=()=>{neu(+$('nz').value,+$('nd').value);document.querySelector('.neu').open=false;hint(idle);marks();speicher();paint();board();save()};
@@ -793,9 +806,9 @@ $('ansicht').onclick=()=>{ansicht(mode==='tablet'?'pc':'tablet');document.queryS
 $('tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(b){tabv=b.dataset.v;tabs();document.body.classList.remove('gross');$('zwg').textContent='Größer'}};
 $('zwb').onclick=e=>{const o=document.body.classList.toggle('zw');e.currentTarget.setAttribute('aria-pressed',o);zwDraw()};
 $('zwg').onclick=e=>{const o=document.body.classList.toggle('gross');e.currentTarget.textContent=o?'Kleiner':'Größer';zwDraw()};
-$('zws').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.z){span=+b.dataset.z;document.querySelectorAll('[data-z]').forEach(x=>x.setAttribute('aria-pressed',x===b));zwDraw()}};
+$('zws').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.n){zwn=b.dataset.n;document.querySelectorAll('[data-n]').forEach(x=>x.setAttribute('aria-pressed',x===b));zwDraw()}if(b&&b.dataset.z){span=+b.dataset.z;document.querySelectorAll('[data-z]').forEach(x=>x.setAttribute('aria-pressed',x===b));zwDraw()}};
 $('zwd').onclick=e=>{const g=e.target.closest('[data-t]');sel=g?+g.dataset.t:null;board();paint();zwDraw()};
-$('loks').onclick=e=>{const b=e.target.closest('button');const x=b&&LL[+b.dataset.i];if(x){srg=false;starts=[];grp=null;zugWahl(String(x.T));marks();paint()}};
+$('loks').onclick=e=>{const b=e.target.closest('button');const x=b&&LL[+b.dataset.i];if(x){srg=false;starts=[];grp=null;zugWahl(String(x.T),1);marks();paint()}};
 $('ab').onclick=()=>{grp=null;starts=[];hint(idle);marks()};
 const zro=new ResizeObserver(()=>zwDraw());zro.observe($('zwd'));
 drawSp();drawF();
@@ -805,24 +818,24 @@ drawSp();drawF();
 const ANZ=['fahrplan','zeit-weg','beides'],ICH=(()=>{let i;try{i=localStorage.getItem('stw-geraet');if(!i)localStorage.setItem('stw-geraet',i=Math.random().toString(36).slice(2,10))}catch{}return i||Math.random().toString(36).slice(2,10)})();
 const ANZID=Math.random().toString(36).slice(2,10),gesehen=new Set;
 let kan=null,ORD=null,gebucht=0,hoer=[],rufB=-1e9,rufD=-1e9,rufT=0,letzt='',busy=false,naechst=0,zw_=0,eigen=null,emp=null;
-try{kan=new BroadcastChannel('stw-amstetten');kan.onmessage=e=>{const m=e.data||{};if(m.ruf&&!anz)rufB=performance.now();if(m.S&&anz)nimmAn(m,'b')}}catch{}
+try{kan=new BroadcastChannel('stw-hbf');kan.onmessage=e=>{const m=e.data||{};if(m.ruf&&!anz)rufB=performance.now();if(m.S&&anz)nimmAn(m,'b')}}catch{}
 function stand(){const jetzt=S.now,tr=S.tr.filter(t=>t.st==='plan'||t.path||t.depI>jetzt-2700).map(t=>{const u={...t};delete u.vl;if(u.pos)u.pos=Math.round(u.pos);for(const q of['zi','zo'])if(u[q])u[q]=u[q].filter((p,i,a)=>i%3===0||i===a.length-1);return u});
  return{S:{now:jetzt,dicht:S.dicht,tr,req:S.req,lo:S.lo.map(l=>({id:l.id,nr:l.nr,T:l.T,go:l.go}))},sp,von:ICH,name:mode==='tablet'?'Tablet-Ansicht':'PC-Ansicht'}}
-function sende(n){if(anz){if(n>zw_){zw_=n+15000;kan?.postMessage({ruf:1});if(ORD&&!busy){busy=true;ORD.doc('ruf').set({t:Date.now(),a:ANZID}).catch(()=>{}).finally(()=>busy=false)}}return}
+function sende(n){if(anz){if(n>zw_){zw_=n+15000;kan?.postMessage({ruf:1});if(ORD&&!busy){busy=true;ORD.doc('hbf-ruf').set({t:Date.now(),a:ANZID}).catch(()=>{}).finally(()=>busy=false)}}return}
  const b=n-rufB<40000,d=ORD&&n-rufD<75000;if(!b&&!d)return;
  if(b&&n>zw_){zw_=n+1000;kan.postMessage(stand())}
  if(d&&!busy&&n>naechst){const x=stand(),j=JSON.stringify(x);if(j===letzt)return;busy=true;letzt=j;
-  ORD.doc('stand-'+ICH).set({...x,t:Date.now()}).then(()=>naechst=performance.now()+3000,()=>{letzt='';naechst=performance.now()+20000}).finally(()=>busy=false)}}
+  ORD.doc('hbf-stand-'+ICH).set({...x,t:Date.now()}).then(()=>naechst=performance.now()+3000,()=>{letzt='';naechst=performance.now()+20000}).finally(()=>busy=false)}}
 function nimmAn(m,w){const n=performance.now();if(!m.S||!Array.isArray(m.S.tr))return;
  // beim zuletzt gesehenen Stellwerk bleiben, solange es sendet
  if(emp&&emp.von!==m.von&&!emp.alt&&(n-emp.n<15000||m.alt))return;if(emp&&emp.w==='b'&&w==='d'&&n-emp.n<5000)return;if(emp&&m.alt&&!emp.alt)return;
  emp={von:m.von,n,w,sp:+m.sp||0,alt:!!m.alt,name:m.name};
  S={...NEUF(),perm:{},lock:{},sw:{},rt:[],log:[],n:0,pt:0,extra:0,ueb:0,lw:0,rf:0,...m.S};board();zwDraw()}
 function hoeren(){if(!ORD||!anz||hoer.length)return;let erst=true;const t={};
- hoer.push(ORD.onSnapshot(q=>{const D=q.docs.filter(d=>d.id.startsWith('stand-')).map(d=>d.data()).sort((a,b)=>a.t-b.t);
+ hoer.push(ORD.onSnapshot(q=>{const D=q.docs.filter(d=>d.id.startsWith('hbf-stand-')).map(d=>d.data()).sort((a,b)=>a.t-b.t);
   for(const x of D){if(t[x.von]===x.t)continue;t[x.von]=x.t;nimmAn({...x,alt:erst||q.metadata.fromCache},'d')}if(!q.metadata.fromCache)erst=false},()=>{hoer=[]}))}
 (async()=>{try{const[db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);const id=db&&user&&await user.id();if(!id)return;ORD=db.collection('data/users/'+id);
- ORD.doc('ruf').onSnapshot(q=>{const x=q.exists&&q.data();if(!x||anz||x.t===gebucht)return;const neu_=gebucht;gebucht=x.t;if(neu_||Math.abs(Date.now()-x.t)<60000){const n=performance.now();if(n-rufD>60000||!gesehen.has(x.a)){rufT=n;letzt='';gesehen.add(x.a)}rufD=n}},()=>{});
+ ORD.doc('hbf-ruf').onSnapshot(q=>{const x=q.exists&&q.data();if(!x||anz||x.t===gebucht)return;const neu_=gebucht;gebucht=x.t;if(neu_||Math.abs(Date.now()-x.t)<60000){const n=performance.now();if(n-rufD>60000||!gesehen.has(x.a)){rufT=n;letzt='';gesehen.add(x.a)}rufD=n}},()=>{});
  zw_=0;hoeren()}catch{}})();
 function anzeige(v){if(v===anz)return;const war=anz;
  if(!war&&v){save();eigen={S,sp,mode};sp=0;S={...NEUF(),perm:{},lock:{},sw:{},rt:[],log:[],req:{},lo:[],tr:[],now:0,dicht:S.dicht,n:0};emp=null}
@@ -837,9 +850,9 @@ function anzBild(n,d){const a=emp?n-emp.n:0,da=emp&&!emp.alt&&!(emp.sp&&a>(emp.w
  if(da&&emp.sp)S.now+=d*emp.sp;$('aclk').textContent=emp?hm(Math.floor(S.now/60)*60)+':'+String(Math.floor(S.now%60)).padStart(2,'0'):'--:--:--';
  const x=da?(emp.sp?'Verbunden, '+emp.sp+'×':'Verbunden, Stellwerk auf Pause'):emp?'Alter Stand. Warte auf das Stellwerk, es muss geöffnet und sichtbar sein.':'Warte auf das Stellwerk. Öffne es in einem anderen Fenster oder auf dem anderen Gerät.';
  if($('ast').textContent!==x){$('ast').textContent=x;$('ast').classList.toggle('weg',!da)}}
-function boot(d){let o;if(!d||!d.S)try{d=JSON.parse(localStorage.getItem(KEY))}catch{}
+function boot(d){let o;if(!d||!d.S||!d.S.hbf)try{d=JSON.parse(localStorage.getItem(KEY))}catch{}
  lern.checked=true;
- if(d&&d.S&&d.S.tr){S={...NEUF(),...d.S};if(S.rz==null){S.rz=S.tr.filter(t=>t.depI&&t.ty!=='G').length;S.pt=S.tr.filter(t=>t.depI&&t.ty!=='G'&&t.depI-t.dep<330).length}if(!S.v5){S.v5=1;for(const t of S.tr)if(t.st==='plan')t.run+=5400/(TY[t.ty].v/3.6)}o=d.o||{};if(!S.lo){S.lo=[];S.lid=S.rf=S.lw=0;lokStart()}for(const c in C)if(C[c].sw&&!S.sw[c])S.sw[c]={p:0,t:0,blk:0,bad:0};sp=o.sp??2;$('zl').checked=!!S.zl;lern.checked=o.lern!==false;stoer.checked=!!o.stoer;ton.checked=!!o.ton;occ()}
+ if(d&&d.S&&d.S.hbf&&d.S.tr){S={...NEUF(),...d.S};if(S.rz==null){S.rz=S.tr.filter(t=>t.depI&&t.ty!=='G').length;S.pt=S.tr.filter(t=>t.depI&&t.ty!=='G'&&t.depI-t.dep<330).length}o=d.o||{};if(!S.lo){S.lo=[];S.lid=S.rf=S.lw=0;lokStart()}for(const c in C)if(C[c].sw&&!S.sw[c])S.sw[c]={p:0,t:0,blk:0,bad:0};sp=o.sp??2;$('zl').checked=!!S.zl;$('zs').checked=!!S.zs;lern.checked=o.lern!==false;stoer.checked=!!o.stoer;ton.checked=!!o.ton;occ()}
  else neu();
  if(ton.checked)addEventListener('pointerdown',()=>{ac=ac||new(window.AudioContext||window.webkitAudioContext)()},{once:true});
  aufruecken();occ();$('funk').checked=!o||o.funk!==false;$('nd').value=S.dicht;logDirty=true;drawSp();ansicht((o&&o.mode)||(matchMedia('(pointer:coarse)').matches?'tablet':'pc'));board();const v=ausHash()||(d&&ANZ.includes(d.anz)&&d.anz);if(v)anzeige(v);requestAnimationFrame(loop)}
