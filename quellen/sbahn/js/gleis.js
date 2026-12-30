@@ -7,7 +7,7 @@ const zweig=(c,s)=>{const w=WEI.find(w=>w.c===c);if(!w)return null;const k=w.d<0
 // Weichenbereiche, die in [a,b] der Stammtrasse liegen
 const weichen=(c,a,b)=>WEI.filter(w=>w.h===c&&(w.c?Math.max(a,Math.min(w.sM(0),w.sM(WL)))<Math.min(b,Math.max(w.sM(0),w.sM(WL))):Math.max(a,w.a)<Math.min(b,w.b)));
 // Seitenlagen der Zweiggleise bei s der Stammtrasse
-const zlage=(w,s)=>{if(w.c){const k=(s-w.sM(0))*w.d;return k<0||k>WL?[]:[an(w.R[-1],k),an(w.R[1],k)]}return s<w.a||s>w.b?[]:[w.v0*w.h.of[Math.round(s)]+w.sg*w.dl(s-w.a)]};
+const zlage=(w,s)=>{if(w.c){const k=(s-w.sM(0))*w.d;return k<0||k>WL?[]:[an(w.R[-1],k),an(w.R[1],k)]}return s<w.a||s>w.b?[]:[w.lat(s)]};
 const SWH=1.28;
 // Schiene als Profil von s0 bis s1, r(s) Seitenlage, br(s) optional [links, rechts] des Kopfes
 function schiene(S,c,s0,s1,r,o={}){const h=o.h||0,st=o.st||4,n=Math.max(1,Math.ceil((s1-s0)/st));for(let i=0;i<n;i++){const s=mix(s0,s1,i/n),e=mix(s0,s1,(i+1)/n),x=r(s),y=r(e),[l,m]=o.br?o.br(s):[-.036,.036],[L,M]=o.br?o.br(e):[-.036,.036];if(m-l<.003&&M-L<.003)continue;
@@ -23,43 +23,46 @@ function*gleise(S,c,a,b){const G=c.of,ST=8,fw=PL/2;
     if(!tn&&!br){const t=-1.25;F(o0+au,H,o0+au+1.5,t,o1+au,o1+au+1.5);F(-o0-au-1.5,t,-o0-au,H,-o1-au-1.5,-o1-au);if(o0>=3.2||o1>=3.2){F(o0-au-1.2,t,o0-au,H,o1-au-1.2,o1-au);F(-o0+au,H,-o0+au+1.2,t,-o1+au,-o1+au+1.2)}
      // Randweg
      const w2=WEI.find(w=>w.c===c),RW=c.id==='F'?-1.04:w2&&(w2.d<0?c.N-s:s)<420?-1.033:-1.02;S.m('schotter').col(.72,.7,.66);F(o0+au+1.4,RW,o0+au+2.6,RW,o1+au+1.4,o1+au+2.6);F(-o0-au-2.6,RW,-o0-au-1.4,RW,-o1-au-2.6,-o1-au-1.4)}}
+  // Gleisfeld am Ostbahnhof: ein gemeinsames Schotterbett unter allen Gleisen
+  if(c.id==='M')for(let s=Math.max(a,OB-OBL);s<Math.min(b,OB+OBL);s+=ST){const e=Math.min(b,OB+OBL,s+ST),L=x=>-(obx(x)<235?ogl.a(x):c.of[x|0])-2.35,R=x=>Math.max(ogl.b(x),obx(x)<190?ogl.c(x):0,c.of[x|0])+2.35,Q=(r0,h0,r1,h1,R0,R1)=>S.m('schotter').col(1,1,1).q(ort(c,s,r1,h1),ort(c,e,R1,h1),ort(c,e,R0,h0),ort(c,s,r0,h0),s*.4,r1*.4,e*.4,r0*.4);Q(L(s),-.251,R(s),-.251,L(e),R(e));Q(R(s),-.251,R(s)+1.4,-1.27,R(e),R(e)+1.4);Q(L(s)-1.4,-1.27,L(s),-.251,L(e)-1.4,L(e))}
   yield;
   // Schwellen: im Weichenbereich reichen sie als lange Weichenschwellen unter alle Gleise, die sich überschneiden
   const n0=Math.ceil(a/SWL),n1=Math.floor((b-.001)/SWL),wb=weichen(c,a,b);S.m('beton');for(let i=n0;i<=n1;i++){const s=i*SWL,al=wink(c,s),h=h2(i,c.N),o=G[Math.round(s)];S.col(.74+h*.16,.72+h*.16,.68+h*.15);const zw=zweig(c,s),p0=ort(c,s,0,0);let I=[-o,o].map(x=>[x-SWH,x+SWH]);
    if(zw){const kM=zw.k,z=zlage(zw.w,zw.w.sM(kM)),alle=[...z,-2,2];I=I.filter((_,j)=>{const x=z[j];let g=[x];for(let q=0;q<4;q++)g=alle.filter(y=>g.some(r=>Math.abs(r-y)<2*SWH+.22));return!g.some(y=>y===2||y===-2)})}
    for(const w of wb){const z=zlage(w,s);if(!z.length)continue;let Z=z.map(x=>[x-SWH,x+SWH,1]);let K=I.map(q=>[...q]);for(let q=0;q<3;q++)for(const y of Z)for(const k of K)if(!y[3]&&y[0]<k[1]+.22&&y[1]>k[0]-.22){k[0]=Math.min(k[0],y[0]);k[1]=Math.max(k[1],y[1]);y[3]=1}
-    K.sort((a,b)=>a[0]-b[0]);I=[];for(const k of K){const l=I[I.length-1];if(l&&k[0]<l[1]+.22)l[1]=Math.max(l[1],k[1]);else I.push(k)}}
+    if(w.neben)for(const y of Z)if(!y[3])K.push([y[0],y[1]]);K.sort((a,b)=>a[0]-b[0]);I=[];for(const k of K){const l=I[I.length-1];if(l&&k[0]<l[1]+.22)l[1]=Math.max(l[1],k[1]);else I.push(k)}}
    for(const[l,r]of I){const p=ort(c,s,(l+r)/2,0),b2=(r-l)/2;S.r(p[0],p[1],p[2],al).k3(-.13,.13,-b2,b2,-.4,-.19,.8,61-32-16)}if(i%90===0)yield}
   // Schienen: Kopf und Steg
   for(let s=a;s<b;s+=4){const e=Math.min(b,s+4),zw=zweig(c,s),fein=zw&&zw.k<60;for(const v of[-1,1])for(const w of[-1,1])if(fein)schiene(S,c,s,e,x=>v*an(G,x)+w*.755,{st:1,br:x=>zunge(zw.w.sg,zw.w.dl(Math.abs(x-zw.w.sB(0))))});else schiene(S,c,s,e,x=>v*an(G,x)+w*.755)}
   yield;
   // Zweiggleise einer einzelnen Verbindung, Herzstücke, Radlenker und Antriebe
   for(const w of wb){const at=(s,f)=>{if(s>=a&&s<b)f(s)},rad=(s,r,seite)=>at(s,s=>schiene(S,c,s-2.6,s+2.6,x=>r(x)+seite*(.105+.09*Math.max(0,Math.abs(x-s)-1.7)),{h:.012,st:.65,kurz:1,br:()=>[-.022,.022]}));
-   const zr=w.c?[-1,1].map(v=>s=>an(w.R[v],clamp((s-w.sM(0))*w.d,0,WL))):[s=>w.v0*2+w.sg*w.dl(s-w.a)],zs=k=>w.c?w.sM(k):w.a+k;
-   if(!w.c){const r=zr[0];for(let s=Math.max(a,w.a);s<Math.min(b,w.b);s+=2){const e=Math.min(b,w.b,s+2);for(const q of[-1,1])schiene(S,c,s,e,x=>r(x)+q*.755,{st:1,br:x=>{const k=x-w.a;return k<w.L/2?zunge(w.sg,w.dl(k)):zunge(-w.sg,4-w.dl(k))}})}}
+   const zr=w.c?[-1,1].map(v=>s=>an(w.R[v],clamp((s-w.sM(0))*w.d,0,WL))):[w.lat],zs=k=>w.c?w.sM(k):w.a+k;
+   if(!w.c){const r=zr[0];for(let s=Math.max(a,w.a);s<Math.min(b,w.b);s+=2){const e=Math.min(b,w.b,s+2),nah_=w.neben&&w.dl(s-w.a)>.2&&w.dl(e-w.a)>.2;for(const q of[-1,1])schiene(S,c,s,e,x=>r(x)+q*.755,nah_?{st:2}:{st:1,br:x=>{const k=x-w.a;return w.neben?zunge(w.sg,w.dl(k)):k<w.L/2?zunge(w.sg,w.dl(k)):zunge(-w.sg,4-w.dl(k))}})}}
    // jede Kreuzung einer Zweigschiene mit einer Stammschiene
-   for(const r of zr)for(const v of[-1,1])for(const q of[-1,1])for(const t of[-1,1]){const f=k=>r(zs(k))+q*.755-(v*2+t*.755);let k=w.c?16:10;const E=w.c?WL-2:w.L-10;for(;k<E;k++)if(f(k)*f(k+1)<=0&&Math.abs(f(k)-f(k+1))>1e-6){const k0=k+f(k)/(f(k)-f(k+1)),s=zs(k0);at(s,s=>{const p=ort(c,s,v*2+t*.755,0),h=(r(s+1)-r(s-1))/2;S.m('rost').col(.42,.38,.35).r(...p,wink(c,s)+Math.atan(h/2)).k3(-1.5,1.5,-.17,.17,-.18,-.035,.5,61);
+   for(const r of zr)for(const st of w.stamm||[()=>-2,()=>2])for(const q of[-1,1])for(const t of[-1,1]){const f=k=>r(zs(k))+q*.755-(st(zs(k))+t*.755);let k=w.c?16:10;const E=w.c?WL-2:w.L-10;for(;k<E;k++)if(f(k)*f(k+1)<=0&&Math.abs(f(k)-f(k+1))>1e-6){const k0=k+f(k)/(f(k)-f(k+1)),s=zs(k0);at(s,s=>{const p=ort(c,s,st(s)+t*.755,0),h=(r(s+1)-r(s-1))/2;S.m('rost').col(.42,.38,.35).r(...p,wink(c,s)+Math.atan(h/2)).k3(-1.5,1.5,-.17,.17,-.18,-.035,.5,61);
        // Flügelschienen
-       for(const z of[-1,1])schiene(S,c,s-1.7,s+1.7,x=>{const A=v*2+t*.755,B=r(x)+q*.755;return(z>0?Math.max(A,B):Math.min(A,B))+z*(.11+.05*Math.max(0,Math.abs(x-s)-1.1))},{st:.4,kurz:1,h:-.004,br:()=>[-.026,.026]})});
-       rad(s,()=>v*2-t*.755,t);rad(s,x=>r(x)-q*.755,q)}}
+       for(const z of[-1,1])schiene(S,c,s-1.7,s+1.7,x=>{const A=st(x)+t*.755,B=r(x)+q*.755;return(z>0?Math.max(A,B):Math.min(A,B))+z*(.11+.05*Math.max(0,Math.abs(x-s)-1.1))},{st:.4,kurz:1,h:-.004,br:()=>[-.026,.026]})});
+       rad(s,x=>st(x)-t*.755,t);rad(s,x=>r(x)-q*.755,q)}}
    // Zungenspitzen: Stellstange und Antrieb neben dem Gleis
    const an_=(k,x,seite)=>at(zs(k),s=>{const p=ort(c,s,x,0);S.r(...p,wink(c,s)).m('metall').col(.3,.31,.33);for(const l of[-.32,.32])S.k3(l-.035,l+.035,Math.min(seite*2.05,-seite*.8),Math.max(seite*2.05,-seite*.8),-.15,-.09,1);S.m('farbe').col(.78,.6,.1).k3(-.55,.55,Math.min(seite*1.75,seite*2.3),Math.max(seite*1.75,seite*2.3),-.34,.02,1)});
-   if(w.c)for(const v of[-1,1])an_(w.kA+3,v*2,v);else{an_(w.kA+2,w.v0*2,w.v0);an_(w.L-w.kA-2,-w.v0*2,-w.v0)}yield}}
+   if(w.c)for(const v of[-1,1])an_(w.kA+3,v*2,v);else if(w.neben)for(const k of[w.kA+3,w.L-w.kA-3])an_(k,w.stamm[0](zs(k)),w.haupt?-w.v0:w.v0);else{an_(w.kA+2,w.v0*2,w.v0);an_(w.L-w.kA-2,-w.v0*2,-w.v0)}yield}}
 /* Oberleitung */
 const MA=58,MO={M:0,F:0,B:6,D:36}; // Mastabstand und Versatz: an den Abzweigen stehen die Maste beider Trassen auf gleicher Höhe
 const joch=(c,s)=>{for(const w of WEI)if(w.c&&w.h===c){const k=(s-w.sM(0))*w.d;if(k>25&&k<165)return{w,k}}return null};
 function mastR(c,s,v){const q=c.st.find(q=>Math.abs(q.s-s)<PL/2+6),i=clamp(Math.round(s),0,c.N);if(q&&q.q.k==='s')return v*(c.of[i]+6.6);return v*(c.of[i]+3.5)}
 // Querjoch über Stamm- und Zweiggleisen: zwei Maste außen, Gitterträger, Hänger zu jedem Fahrdraht
-function jochbau(S,c,s,J,i){const z=zlage(J.w,s),G=[-c.of[s],c.of[s],...z],l=Math.min(...G)-3.5,r=Math.max(...G)+3.5;S.r(...ort(c,s,0,0),wink(c,s));for(const x of[l,r]){S.m('metall').col(.52,.56,.55).st(0,x,-1.6,0,x,8.1,.15,.12,8);S.m('beton').col(.8,.8,.78).k3(-.4,.4,x-.4,x+.4,-2.6,-.75)}
+function jochbau(S,c,s,z,i){const G=[-c.of[s],c.of[s],...z],l=Math.min(...G)-3.5,r=Math.max(...G)+3.5;S.r(...ort(c,s,0,0),wink(c,s));for(const x of[l,r]){S.m('metall').col(.52,.56,.55).st(0,x,-1.6,0,x,8.1,.15,.12,8);S.m('beton').col(.8,.8,.78).k3(-.4,.4,x-.4,x+.4,-2.6,-.75)}
   S.m('metall').col(.52,.56,.55);const n=Math.round((r-l)/1.1);for(const h of[7.35,7.95])for(const q of[-.16,.16])S.st(q,l,h,q,r,h,.035,.035,4);for(let j=0;j<n;j++){const x=mix(l,r,j/n),y=mix(l,r,(j+1)/n);for(const q of[-.16,.16])S.st(q,x,j%2?7.95:7.35,q,y,j%2?7.35:7.95,.02,.02,4)}
   const O=G.map((x,j)=>x+(i%2?.3:-.3));G.forEach((x,j)=>{const o=O[j],v=j%2?1:-1;S.m('metall').col(.5,.53,.52).st(0,x+v*.55,7.35,0,x+v*.55,5.8,.03,.03,5);S.st(0,x+v*.55,5.85,0,o,5.55,.02,.02,4);S.st(0,o,7.35,0,o,6.95,.02,.02,4);S.m('farbe').col(.42,.24,.17).st(0,o,7.3,0,o,7.02,.07,.07,6)})}
 function*leitung(S,c,a,b){const mo=MO[c.id],n0=Math.ceil((a-mo)/MA),n1=Math.ceil((b-mo)/MA);
-  for(let i=n0;i<n1;i++){const s=i*MA+mo;if(s>c.N-4||c.T[s])continue;if(zweig(c,s)?.k<168)continue;const J=joch(c,s);if(J){jochbau(S,c,s,J,i);continue}const q=c.st.find(q=>Math.abs(q.s-s)<PL/2+20),hall=q&&(q.q.dach==='halle');const al=wink(c,s);
+  for(let i=n0;i<n1;i++){const s=i*MA+mo;if(s>c.N-4||c.T[s])continue;if(zweig(c,s)?.k<168)continue;const J=joch(c,s);if(J){jochbau(S,c,s,zlage(J.w,s),i);continue}if(istOst(c,s)){jochbau(S,c,s,WEI.filter(w=>w.neben&&s>w.a&&s<w.b&&w.dl(s-w.a)>.25).map(w=>w.lat(s)),i);continue}const q=c.st.find(q=>Math.abs(q.s-s)<PL/2+20),hall=q&&(q.q.dach==='halle');const al=wink(c,s);
    for(const v of[-1,1]){const o=v*c.of[s],p=ort(c,s,0,0);S.r(...p,al);if(!hall){let r=mastR(c,s,v);if(c.id==='M'&&v>0&&s>FERN.a&&s<8640&&FERN.off(s)<20)r=v*(c.of[s]+3.1);S.m('metall').col(.52,.56,.55);const g=c.B[s]?-.6:-1.6;S.st(0,r,g,0,r,7.5,.13,.1,6);S.m('beton').col(.8,.8,.78).k3(-.35,.35,r-.35,r+.35,g-1,g+.75);
      S.m('metall').col(.5,.53,.52);S.st(0,r,6.9,0,o-v*.1,6.95,.035,.035,5);S.st(0,r,5.75,0,o-v*.1,6.9,.03,.03,5);S.m('farbe').col(.42,.24,.17);S.st(0,r-v*.25,6.9,0,r-v*.75,6.91,.075,.075,6);S.st(0,r-v*.25,5.84,0,r-v*.7,6.02,.075,.075,6)}
      S.m('metall').col(.5,.53,.52);S.st(0,o-v*.9,5.95,0,o+(i%2?.3:-.3),5.55,.022,.022,4)}}
   yield;S.m('draht');const dr=(A,B,w)=>S.s(A,B,w,w,3);
-  for(let i=Math.floor((a-mo)/MA);i<n1;i++){const s0=i*MA+mo,s1=Math.min(c.N,s0+MA);if(s0<a&&s0>=0||s0>=c.N||s1<=0||s0<0&&a>0)continue;for(const v of[-1,1]){let Pk=null,Pt=null;for(let k=0;k<=6;k++){const t=k/6,s=clamp(s0+MA*t,0,c.N),j=Math.round(s),o=v*c.of[j]+mix(i%2?.3:-.3,i%2?-.3:.3,t),tn=c.T[j],K=ort(c,s,o,5.5),T=ort(c,s,o*.999,tn?5.62:5.72+1.2*(2*t-1)**2);if(Pk){dr(Pk,K,.011);if(!tn)dr(Pt,T,.009)}if(!tn&&k&&k<6)dr(K,T,.006);Pk=K;Pt=T}}}}
+  for(let i=Math.floor((a-mo)/MA);i<n1;i++){const s0=i*MA+mo,s1=Math.min(c.N,s0+MA);if(s0<a&&s0>=0||s0>=c.N||s1<=0||s0<0&&a>0)continue;if(c.id==='M')for(const w of WEI)if(w.neben){let Pk=null,Pt=null;for(let k=0;k<=6;k++){const t=k/6,s=s0+MA*t;if(s<w.a||s>w.b||w.dl(s-w.a)<.2){Pk=null;continue}const o=w.lat(s)+mix(i%2?.3:-.3,i%2?-.3:.3,t),K=ort(c,s,o,5.5),T=ort(c,s,o,5.72+1.2*(2*t-1)**2);if(Pk){dr(Pk,K,.011);dr(Pt,T,.009)}if(k&&k<6)dr(K,T,.006);Pk=K;Pt=T}}
+   for(const v of[-1,1]){let Pk=null,Pt=null;for(let k=0;k<=6;k++){const t=k/6,s=clamp(s0+MA*t,0,c.N),j=Math.round(s),o=v*c.of[j]+mix(i%2?.3:-.3,i%2?-.3:.3,t),tn=c.T[j],K=ort(c,s,o,5.5),T=ort(c,s,o*.999,tn?5.62:5.72+1.2*(2*t-1)**2);if(Pk){dr(Pk,K,.011);if(!tn)dr(Pt,T,.009)}if(!tn&&k&&k<6)dr(K,T,.006);Pk=K;Pt=T}}}}
 /* Tunnelröhre, Portale, Brücken, Viadukte, Trogwände */
 const TUNL={r:5.6}; // halbe Breite
 function*bauwerke(S,c,a,b){const R=7.0;

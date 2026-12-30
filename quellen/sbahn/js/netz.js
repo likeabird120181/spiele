@@ -51,7 +51,7 @@ D:{n:4900,ab:['M',mD,1],st:{'Speicherstadt':1000,'Containerhafen':2850,'Flughafe
  y:[[0,17.4],[350,17],[850,12],[1150,12],[1560,17.5],[2030,17.5],[2650,7],[3050,6.5],[4500,7],[4900,7]],
  g:[[0,-.7,.3,0],[400,-2,0,0],[850,-6.4,-1,-1],[1200,-6.4,-1,-1],[1420,-8,-1,-1],[1520,-13,-2,-2],[1600,-24,-1,-1],[1990,-24,-1,-1],[2080,-12,0,0],[2300,-4,0,0],[2650,-.8,0,-.6],[4000,-.8,.2,-.4],[4900,-.8,0,0]],
  t:[],v:[[700,1510,'v'],[1510,2070,'s']],
- z:[[0,380,'gewerbe','gewerbe'],[380,1520,'speicher','speicher'],[1520,2070,'','' ],[2070,3700,'hafen','hafen'],[3700,4100,'wiese','feld'],[4100,4900,'flughafen','flughafen']],
+ z:[[0,380,'gewerbe','gewerbe'],[380,1520,'speicher','speicher'],[1520,2070,'','' ],[2070,3210,'hafen','hafen'],[3210,3560,'gewerbe','wiese'],[3560,4100,'wiese','feld'],[4100,4900,'flughafen','flughafen']],
  q:[[3780,'bü']]}};
 /* Fernbahn: läuft südlich neben der Hauptstrecke, kommt aus dem Südwesten und biegt vor dem Stadttunnel nach Süden ab */
 const FERN={a:4650,b:9500,off:s=>s<5900?16+((5900-s)/1250)**2*420:s>8560?16+((s-8560)/640)**2*330:16};
@@ -96,7 +96,14 @@ for(const[id,s0,d,sg]of[['B',mB,-1,-1],['D',mD,1,1]]){const c=TRS[id],M=TRS.M,sB
     const r=[];let j=0;for(let k=0;k<=WL;k++){while(j<a.length-2&&a[j+1][0]<k)j++;const t=clamp((k-a[j][0])/(a[j+1][0]-a[j][0]),0,1);r.push(mix(a[j][1],a[j+1][1],t))}R[v]=r}
   for(let k=0;k<=WL;k++)D.push(Math.max(0,sg*(R[1][k]+R[-1][k])/2));
   const w={c,h:M,sg,d,sB,sM,D,R,dl:k=>an(D,k),k:e=>{let k=0;while(k<WL&&D[k]<e)k++;return k?k-1+(e-D[k-1])/(D[k]-D[k-1]):0}};w.kA=w.k(.012);WEI.push(w)}
-for(const[id,a]of[['M',310],['M',TRS.M.N-394],['B',310],['D',TRS.D.N-474]]){const L=84,v0=a<1000?1:-1,dl=k=>4*sst(0,L,k),w={h:TRS[id],a,b:a+L,L,v0,sg:-v0,dl,k:e=>{let l=0,r=L;for(let i=0;i<30;i++){const m=(l+r)/2;dl(m)<e?l=m:r=m}return l}};w.kA=w.k(.012);WEI.push(w)}
+for(const[id,a]of[['M',310],['M',TRS.M.N-394],['B',310],['D',TRS.D.N-474]]){const L=84,v0=a<1000?1:-1,dl=k=>4*sst(0,L,k),w={h:TRS[id],a,b:a+L,L,v0,sg:-v0,dl,lat:s=>v0*2-v0*dl(s-a),stamm:[()=>-2,()=>2],k:e=>{let l=0,r=L;for(let i=0;i<30;i++){const m=(l+r)/2;dl(m)<e?l=m:r=m}return l}};w.kA=w.k(.012);WEI.push(w)}
+/* Ostbahnhof: sechs Gleise. Neben den Gleisen der Stammstrecke (3 und 4) liegen die Überholgleise 2 und 5 für die S2 und südlich die Gleise 6 und 7,
+   an denen Regionalzüge und Verstärker stehen. ogl liefert die Seitenlage bei s */
+const OB=10650,OBL=290,obx=s=>Math.abs(s-OB),istOst=(c,s,m=OBL)=>c.id==='M'&&Math.abs(s-OB)<m;
+const ogl={a:s=>an(TRS.M.of,s)+4.4*(1-sst(88,235,obx(s))),b:s=>2+19*(1-sst(92,OBL,obx(s))),c:s=>ogl.b(s)+4.4*(1-sst(92,190,obx(s)))};
+for(const[v,x,lat,par]of[[-1,235,s=>-ogl.a(s),s=>-an(TRS.M.of,s)],[1,OBL,ogl.b,s=>an(TRS.M.of,s)],[1,235,ogl.a,s=>an(TRS.M.of,s)],[1,190,ogl.c,ogl.b]]){const a=OB-x,L=2*x,dl=k=>Math.abs(lat(a+k)-par(a+k)),w={h:TRS.M,neben:1,a,b:a+L,L,v0:v,sg:v,dl,lat,stamm:[par],haupt:par!==ogl.b,k:e=>{let l=0,r=L/2;for(let i=0;i<30;i++){const m=(l+r)/2;dl(m)<e?l=m:r=m}return l}};w.kA=w.k(.012);WEI.push(w)}
+// Seitenlage des eigenen Gleises einer Linie: Die S2 hält am Ostbahnhof außen
+const spur=(l,c,s,d)=>d*(l.id==='S2'&&istOst(c,s,235)?ogl.a(s):c.of[s]);
 
 /* ───── Linien und Fahrwege ───── */
 const LIN=[
@@ -106,7 +113,7 @@ const LIN=[
 /* Signale je Trasse und Richtung: a Ausfahrt, e Einfahrt, b Block, w vor Verzweigung */
 const SIG={};let sigNr=0;
 for(const k of['M','B','D'])for(const d of[1,-1]){const c=TRS[k],L=[],P=c.st.map(q=>q.s),frei=(s,m)=>L.every(g=>Math.abs(g.s-s)>m);
-  for(const q of c.st){const e=q.s-d*(PL/2+150),a=q.s+d*(PL/2+16);if(e>20&&e<c.N-20)L.push({s:e,t:'e',q});if(a>60&&a<c.N-60)L.push({s:a,t:'a',q})}
+  for(const q of c.st){const e=q.s-d*(PL/2+(q.n==='Ostbahnhof'?250:150)),a=q.s+d*(PL/2+16);if(e>20&&e<c.N-20)L.push({s:e,t:'e',q});if(a>60&&a<c.N-60)L.push({s:a,t:'a',q})}
   if(k==='M')L.push({s:d>0?mB-130:mD+130,t:'w'});if(k==='B'&&d>0)L.push({s:c.N-130,t:'w'});if(k==='D'&&d<0)L.push({s:144,t:'w'});
   L.sort((a,b)=>a.s-b.s);const E=[...L];for(let i=1;i<E.length;i++){const a=E[i-1].s,b=E[i].s,n=Math.round((b-a)/800);for(let j=1;j<n;j++)L.push({s:Math.round(a+(b-a)*j/n),t:'b'})}
   L.sort((a,b)=>(a.s-b.s)*d);L.forEach((g,i)=>{g.c=k;g.d=d;g.i=i;g.k=k+(d>0?'+':'-')+i;g.nr=++sigNr;g.zug=null});SIG[k+d]=L}
@@ -114,10 +121,10 @@ const BEL=new Map(); // Belegung: Abschnitt -> Zug
 function weg(L,d){ // Fahrweg einer Linie in Fahrtrichtung, 1 m Raster, Mitte des eigenen Gleises
   const W=(d>0?L.w:[...L.w].reverse()).map(([k,a,b])=>({c:TRS[k],k,a:d>0?a:b,b:d>0?b:a,l:b-a}));let n=0;for(const w of W){w.u=n;n+=w.l}
   const p={L,d,W,N:n,X:new Float64Array(n+1),Y:new Float64Array(n+1),Z:new Float64Array(n+1),A:new Float64Array(n+1),K:new Float32Array(n+1),V:new Float32Array(n+1),T:new Uint8Array(n+1),st:[],sg:[]};
-  const o=[0,0,0];for(const w of W)for(let i=0;i<=w.l;i++){const s=w.a+d*i,u=w.u+i;ort(w.c,s,d*w.c.of[s],0,o);p.X[u]=o[0];p.Y[u]=o[1];p.Z[u]=o[2];p.K[u]=w.c.K[s]*d;p.V[u]=w.c.V[s];p.T[u]=w.c.T[s]}
+  const o=[0,0,0];for(const w of W)for(let i=0;i<=w.l;i++){const s=w.a+d*i,u=w.u+i;ort(w.c,s,spur(L,w.c,s,d),0,o);p.X[u]=o[0];p.Y[u]=o[1];p.Z[u]=o[2];p.K[u]=w.c.K[s]*d;p.V[u]=L.id==='S2'&&istOst(w.c,s,235)?Math.min(60,w.c.V[s]):w.c.V[s];p.T[u]=w.c.T[s]}
   for(let i=0;i<=n;i++){const a=Math.max(0,i-1),b=Math.min(n,i+1);p.A[i]=Math.atan2(p.Z[b]-p.Z[a],p.X[b]-p.X[a])}for(let i=1;i<=n;i++){while(p.A[i]-p.A[i-1]>Math.PI)p.A[i]-=2*Math.PI;while(p.A[i]-p.A[i-1]<-Math.PI)p.A[i]+=2*Math.PI}
   const g=new Float64Array(n+1);for(let i=0;i<=n;i++)g[i]=(p.Y[Math.min(n,i+10)]-p.Y[Math.max(0,i-10)])/(Math.min(n,i+10)-Math.max(0,i-10));p.G=g;
-  for(const w of W){const in_=s=>(s-w.a)*d>=0&&(w.b-s)*d>=0,U=s=>w.u+(s-w.a)*d;for(const q of w.c.st)if(in_(q.s))p.st.push({...q,u:U(q.s),side:q.q.k==='m'?-1:1});for(const x of SIG[w.k+d])if(in_(x.s)&&Math.abs(x.s-w.b)>1)p.sg.push({x,u:U(x.s)})}
+  for(const w of W){const in_=s=>(s-w.a)*d>=0&&(w.b-s)*d>=0,U=s=>w.u+(s-w.a)*d;for(const q of w.c.st)if(in_(q.s))p.st.push({...q,u:U(q.s),aus:L.id==='S2'&&q.n==='Ostbahnhof'?1:0,side:q.q.k==='m'&&!(L.id==='S2'&&q.n==='Ostbahnhof')?-1:1});for(const x of SIG[w.k+d])if(in_(x.s)&&Math.abs(x.s-w.b)>1)p.sg.push({x,u:U(x.s)})}
   p.st.sort((a,b)=>a.u-b.u);p.sg.sort((a,b)=>a.u-b.u);
   // Belegungen je Abschnitt zwischen zwei Signalen; Abschnitt −1 liegt vor dem ersten Signal
   const bl=(u0,u1)=>{const r=new Set();for(const w of W){const a=Math.max(u0,w.u),b=Math.min(u1,w.u+w.l);if(b-a<2)continue;const s0=w.a+d*(a-w.u)+d,s1=w.a+d*(b-w.u)-d,S=SIG[w.k+d];let i=-1;S.forEach((g,j)=>{if((g.s-s0)*d<=0)i=j});r.add(w.k+(d>0?'+':'-')+i);for(let j=i+1;j<S.length;j++)if((s1-S[j].s)*d>0)r.add(S[j].k)}return r};
@@ -134,6 +141,7 @@ function weg(L,d){ // Fahrweg einer Linie in Fahrtrichtung, 1 m Raster, Mitte de
   for(const w of WEI){const an_=w.c?hat(w.c.id)?w.c:TRS.M:w.h,s=k=>w.c?an_===w.c?w.sB(k):w.sM(k):w.a+k;
    const v=d; // eigenes Gleis: rechts in Fahrtrichtung
    if(w.c){wk(an_.id,s(w.kA));wk(an_.id,s(w.k(HERZ)));const quer=an_===w.c?v===-w.sg:v===w.sg;if(quer)for(const e of[4-HERZ,4,4+HERZ])wk(an_.id,s(w.k(e)))}
+   else if(w.neben){if(w.haupt&&x('M',w.a)>=0&&d===w.v0)for(const k of[w.kA,w.k(HERZ),w.L-w.k(HERZ),w.L-w.kA])wk('M',w.a+k)}
    else if(x(w.h.id,w.a)>=0){const eig=v===w.v0;wk(w.h.id,eig?w.a+w.kA:w.b-w.kA);wk(w.h.id,eig?w.a+w.k(HERZ):w.b-w.k(HERZ))}}
   p.kl.sort((a,b)=>a-b);
   return p}

@@ -47,7 +47,7 @@ vec3 P=-vViewPosition;if(hI>0.){vec3 r=P-hP;float e=length(r)+.01;r/=e;float a=d
 for(int i=0;i<${LN};i++){if(i>=lN)break;vec3 r=lP[i].xyz-P;float d2=dot(r,r);if(d2<700.){r*=inversesqrt(d2);reflectedLight.directDiffuse+=bd*lF*lP[i].w*(1.-d2/700.)*(1.-d2/700.)/(1.+d2*.045)*(.25+.75*max(dot(normal,r),0.))*4.;}}}`)
     .replace('#include <tonemapping_fragment>',`{float e=length(vViewPosition);float f=1.-exp(-pow(e*fd,1.4));vec3 vd=normalize(vW-cameraPosition);vec3 fc=mix(hz,hs,pow(max(dot(vd,sD),0.),6.)*.7);gl_FragColor.rgb=mix(gl_FragColor.rgb,fc,f*(1.-vI));}
 #include <tonemapping_fragment>`)+'';
-    if(boden)s.fragmentShader=s.fragmentShader.replace('void main() {','float felsA(){return smoothstep(26.,60.,vW.y)*.9+.1;}\nvoid main() {');if(fx)s.fragmentShader=fx(s.fragmentShader);M.sh=s};
+    if(boden){s.fragmentShader=s.fragmentShader.replace('void main() {','varying vec3 vgl;float felsA(){return smoothstep(26.,60.,vW.y)*.9+.1;}\nvoid main() {if(abs(vgl.x)<vgl.y&&vgl.z>-1.15&&vgl.z<8.4)discard;');s.vertexShader=s.vertexShader.replace('void main() {','attribute vec3 gl;varying vec3 vgl;\nvoid main() {vgl=gl;')}if(fx)s.fragmentShader=fx(s.fragmentShader);M.sh=s};
   M.customProgramCacheKey=()=>[boden,wind,sn,vx,vb,vc,col,fx].join('|');if(nacht)nachtMat.push([M,nacht]);alleMat.push(M);return M}
 
 /* ───── Himmel ───── */

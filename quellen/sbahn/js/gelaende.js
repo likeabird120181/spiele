@@ -11,7 +11,7 @@ function wasser(x,z){let d=1e9;{const q=Math.hypot((x-600)/2900,(z-1020)/960);d=
   for(let i=0;i<FLUSS.length-1;i++){const[e]=seg(x,z,FLUSS[i],FLUSS[i+1]);d=Math.min(d,e-[330,210,170,150,120,70,45,26,14][i]*.9-(nz(x*.01,z*.01)-.5)*14)}
   for(let i=0;i<2;i++){const[e]=seg(x,z,MUEND[i],MUEND[i+1]);d=Math.min(d,e-260-i*60)}
   // Hafenbecken entlang der Strecke zum Flughafen
-  if(x>10300&&x<13200&&z>400&&z<2700){const f=feld(x,z).find(f=>f[0].id==='D');if(f){const[s,e]=nah(f[0],f[1],x,z);d=Math.min(d,Math.max(235-e,e-780,2330-s,s-3640))}}
+  if(x>10300&&x<13200&&z>400&&z<2700){const f=feld(x,z).find(f=>f[0].id==='D');if(f){const[s,e]=nah(f[0],f[1],x,z);d=Math.min(d,Math.max(235-e,e-780,2330-s,s-3230))}}
   return Math.min(d,(4750-z+(nz(x*.002,5)-.5)*500)+(x<8000?(8000-x)*.8:0))}
 /* Nächster Trassenpunkt je Trasse. Raster aus 256-m-Feldern mit vorsortierten Stützpunkten */
 const FELD=new Map(),TI=['M','B','D','F'];const RW=1050;
@@ -21,7 +21,7 @@ const NP=[0,0];function nah(c,o,x,z){let b=1e18,q=0;for(const s of o){const u=c.
 function naechste(x,z,ohneF){let b=1e9,r=null;for(const[c,o]of feld(x,z)){if(ohneF&&c.id==='F')continue;const[s,d]=nah(c,o,x,z);if(Math.abs(d)<b){b=Math.abs(d);r=[c,s,d]}}return r}
 const fernH=(x,z)=>{let h=9+(fbm(x*.0011,z*.0011,3)-.45)*22;const o=sst(11800,16500,x)*sst(2600,-600,z),n=sst(-1500,-5200,z)*sst(3500,9000,x)*.8,w=sst(-1900,-5000,z)*.35;const b=Math.max(o,n,w);if(b>0){const r=1-Math.abs(fbm(x*.00042+3,z*.00042,5)*2.1-1);h+=b*(70+r*r*560+fbm(x*.004,z*.004,3)*60)}return h};
 // Halbe Breite des ebenen Bahnkörpers
-const breit=(c,s)=>{const i=clamp(s|0,0,c.N);let w=c.of[i]+6.5;for(const q of c.st)if(Math.abs(s-q.s)<PL/2+14)w=Math.max(w,q.q.k==='s'?12.5:12);return w};
+const breit=(c,s)=>{const i=clamp(s|0,0,c.N);let w=c.of[i]+6.5;for(const q of c.st)if(Math.abs(s-q.s)<PL/2+14)w=Math.max(w,q.q.k==='s'?12.5:12);if(istOst(c,s))w=Math.max(w,Math.max(ogl.b(s),obx(s)<190?ogl.c(s):0)+5.5);return w};
 function trog(c,s){return c.id==='M'&&(s>8395&&s<8650||s>10000&&s<10240)}
 function hoehe(x,z){let sw=0,sh=0,mw=0;const F=feld(x,z),Q=[];
   for(const[c,o]of F){const[s,d]=nah(c,o,x,z),e=Math.abs(d);if(e>RW)continue;Q.push(c,s,d);const w=1-sst(300,1000,e);if(w<=0)continue;let r=-.8,a=0,b=0;if(c.id==='F'){const m=s+FERN.a;if(m>5900&&m<8300)continue}else{const g=c.o.g;r=punkte(g,s,1);a=punkte(g,s,2);b=punkte(g,s,3)}
@@ -37,19 +37,22 @@ const zoneBei=(c,s,d)=>{for(const z of c.o.z)if(s>=z[0]&&s<=z[1])return z[d<0?2:
 function grund(x,z){const n=naechste(x,z,true);let a=nz(x*.013,z*.013),f;if(!n||Math.abs(n[2])>650){f=nz(x*.0021+9,z*.0021)>.56?FARBE.wald:nz(x*.0043,z*.0043)>.5?FARBE.feld:FARBE.wiese}else{let k=GRUND[zoneBei(n[0],n[1],n[2])]||'wiese';if((k==='stadt'||k==='gewerbe')&&n[0].id==='M'&&Math.abs(n[2])>520)k='garten';f=FARBE[k];if(k==='stadt'||k==='gewerbe'){const e=(1-sst(24,34,Math.abs(n[2])))*(.45+a*.5);f=f.map((v,i)=>mix(v,[84,98,56][i],e))}}
   const w=wasser(x,z);if(w<16&&w>-40&&!(n&&(n[0].id==='D')))f=[mix(FARBE.sand[0],f[0],sst(4,16,w)),mix(FARBE.sand[1],f[1],sst(4,16,w)),mix(FARBE.sand[2],f[2],sst(4,16,w))];const k=.84+a*.3;return[f[0]*k*(.94+a*.14),f[1]*k,f[2]*k*(1.04-a*.12)]}
 const nk={};
+const ROEHRE=[[8388,10250],[14390,15070]];// Tunnel mit den Einschnitten davor
 class Kachel{constructor(i,j,fein){this.i=i;this.j=j;this.fein=fein;this.x=i*KG;this.z=j*KG;this.g=null}
  *bau(){const n=this.fein?64:16,st=KG/n,X=this.x,Z=this.z,m=n+3,H=new Float32Array(m*m);for(let b=0;b<m;b++){for(let a=0;a<m;a++)H[b*m+a]=hoehe(X+(a-1)*st,Z+(b-1)*st);if(this.fein&&b%6===5)yield}
   const cnt=(n+1)*(n+1),P=new Float32Array((cnt+4*(n+1))*3),N=new Float32Array(P.length),V=new Float32Array((cnt+4*(n+1))*2),C=new Float32Array(P.length).fill(1);let k=0;const set=(a,b,dy)=>{const h=H[(b+1)*m+a+1],nx=H[(b+1)*m+a]-H[(b+1)*m+a+2],nzz=H[b*m+a+1]-H[(b+2)*m+a+1],l=1/Math.hypot(nx,2*st,nzz);P[k*3]=a*st;P[k*3+1]=h-dy;P[k*3+2]=b*st;N[k*3]=nx*l;N[k*3+1]=2*st*l;N[k*3+2]=nzz*l;V[k*2]=a/n;V[k*2+1]=1-b/n;return k++};
   for(let b=0;b<=n;b++)for(let a=0;a<=n;a++)set(a,b,0);const I=[];
+  // Lage zum Hauptgleis: Im Tunnel und zwischen den Trogwänden schneidet der Werkstoff das Gelände aus [Querabstand, halbe Breite, Höhe über Schiene]
+  const GL=new Float32Array(P.length);{const M=TRS.M;let nahe=false;for(const[u,v]of ROEHRE)for(let s=u;s<=v&&!nahe;s+=16)nahe=M.X[s]>X-60&&M.X[s]<X+KG+60&&M.Z[s]>Z-60&&M.Z[s]<Z+KG+60;if(nahe)for(let b=0;b<=n;b++)for(let a=0;a<=n;a++){const x=X+a*st,z=Z+b*st,f=feld(x,z).find(f=>f[0]===M),i=(b*(n+1)+a)*3;if(!f)continue;const[s,d]=nah(M,f[1],x,z);if(Math.abs(d)>120||!ROEHRE.some(([u,v])=>s>u&&s<v))continue;const j=clamp(Math.round(s),0,M.N);GL[i]=d;GL[i+1]=M.of[j]+4.15;GL[i+2]=P[i+1]-M.Y[j]}}
   // Dreiecke am Tunnelmund auslassen
   const L=[];for(const id of['M'])for(const[u,v]of TRS[id].o.t)for(const s of[u,v]){const o=ort(TRS[id],s);if(o[0]>X-40&&o[0]<X+KG+40&&o[2]>Z-40&&o[2]<Z+KG+40)L.push([o[0],o[2],Math.cos(wink(TRS[id],s)),Math.sin(wink(TRS[id],s))])}
   const loch=(a,b)=>{const x=X+a*st,z=Z+b*st;return L.some(q=>{const u=(x-q[0])*q[2]+(z-q[1])*q[3],v=-(x-q[0])*q[3]+(z-q[1])*q[2];return Math.abs(v)<8.6&&Math.abs(u)<7.5})};
   for(let b=0;b<n;b++)for(let a=0;a<n;a++){const p=b*(n+1)+a;if(L.length&&loch(a+.5,b+.5))continue;I.push(p,p+n+1,p+1,p+1,p+n+1,p+n+2)}
-  for(const[f,q]of[[t=>[t,0],0],[t=>[n,t],1],[t=>[n-t,n],2],[t=>[0,n-t],3]]){let v=-1,w=-1;for(let t=0;t<=n;t++){const[a,b]=f(t),e=b*(n+1)+a,s=set(a,b,this.fein?2.5:5);if(v>=0)I.push(v,w,e,w,s,e);v=e;w=s}}
+  for(const[f,q]of[[t=>[t,0],0],[t=>[n,t],1],[t=>[n-t,n],2],[t=>[0,n-t],3]]){let v=-1,w=-1;for(let t=0;t<=n;t++){const[a,b]=f(t),e=b*(n+1)+a,s=set(a,b,this.fein?2.5:5);GL[s*3]=GL[e*3];GL[s*3+1]=GL[e*3+1];GL[s*3+2]=GL[e*3+2]-(this.fein?2.5:5);if(v>=0)I.push(v,w,e,w,s,e);v=e;w=s}}
   yield;const c=lein(this.fein?[256,512,1024][stufe()]:128,this.fein?[256,512,1024][stufe()]:128,()=>{}),x=c.getContext('2d'),M=c.width,G=this.fein?33:9;
   const kl=lein(G,G,q=>{const d=q.createImageData(G,G);for(let b=0;b<G;b++)for(let a=0;a<G;a++){const f=grund(X+a*KG/(G-1),Z+b*KG/(G-1)),o=(b*G+a)*4;d.data[o]=f[0];d.data[o+1]=f[1];d.data[o+2]=f[2];d.data[o+3]=255}q.putImageData(d,0,0)});x.imageSmoothingQuality='high';x.drawImage(kl,.5,.5,G-1,G-1,0,0,M,M);yield;
   x.save();x.scale(M/KG,M/KG);x.translate(-X,-Z);yield*malen(x,X,Z,KG,this.fein);x.restore();yield;
-  const geo=new T3.BufferGeometry();geo.setAttribute('position',new T3.BufferAttribute(P,3));geo.setAttribute('normal',new T3.BufferAttribute(N,3));geo.setAttribute('uv',new T3.BufferAttribute(V,2));geo.setAttribute('color',new T3.BufferAttribute(C,3));geo.setIndex(I);
+  const geo=new T3.BufferGeometry();geo.setAttribute('position',new T3.BufferAttribute(P,3));geo.setAttribute('normal',new T3.BufferAttribute(N,3));geo.setAttribute('uv',new T3.BufferAttribute(V,2));geo.setAttribute('color',new T3.BufferAttribute(C,3));geo.setAttribute('gl',new T3.BufferAttribute(GL,3));geo.setIndex(I);
   const t=tex(c,{k:1}),mt=bodenM(t),me=new T3.Mesh(geo,mt);me.position.set(X,0,Z);me.updateMatrix();me.matrixAutoUpdate=false;me.receiveShadow=true;me.eigenM=true;me.castShadow=false;this.g=me;welt.add(me);R3.initTexture(t)}
  frei(){if(this.g)weg3(this.g);this.g=null}}
 const bodenM=t=>{const m=werk({map:t,boden:1,roughness:.95,side:T3.FrontSide});alleMat.splice(alleMat.indexOf(m),1);return m};
