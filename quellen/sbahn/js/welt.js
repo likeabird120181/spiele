@@ -11,7 +11,7 @@ function laden(x,z,ms=5,alles=false){if(Math.hypot(x-wx,z-wz)>40||alles){wx=x;wz
       if(w[1]==='A'){const A=new T3.Group();A.mitte=ort(w[3],Math.min(w[3].N,w[4]*SEG+SEG/2));A.visible=false;welt.add(A);AB.set(w[2],A);arbeit={k:w[2],g:abschnitt(w[3],w[4],A),fertig(){A.visible=true;A.fertig=1;lod(A)}}}
       else{const alt=KA.get(w[2]),K=new Kachel(w[4],w[5],w[3]);KA.set(w[2],K);arbeit={k:w[2],g:K.bau(),fertig(){alt?.frei()}}}}
     const r=arbeit.g.next();if(r.done){arbeit.fertig();arbeit=null}if(!alles&&performance.now()-t0>ms)return false}}
-const lod=A=>{if(!A.nahG)return;const d=Math.hypot(A.mitte[0]-kam.position.x,A.mitte[2]-kam.position.z),n=d<[190,300,420][stufe()];A.nahG.visible=n;A.fernG.visible=!n};
+const lod=A=>{if(!A.nahG)return;const d=Math.hypot(A.mitte[0]-kam.position.x,A.mitte[2]-kam.position.z),n=d<[190,300,420][stufe()];A.nahG.visible=n;A.fernG.visible=!n;if(A.nahA){const m=d<[125,135,330][stufe()];A.nahA.visible=m;A.fernA.visible=!m}};
 /* Tunnel und Lampen für die Werkstoffe */
 function umfeld(x,y,z){let b=null,bd=1e9;for(const c of[TRS.M])for(const t of c.o.t)for(const s of[t[0],(t[0]+t[1])/2,t[1]]){const d=Math.hypot(c.X[s]-x,c.Z[s]-z);if(d<bd){bd=d;b=[c,t]}}
   if(bd<1500){const[c,[a,e]]=b,q=naechste(x,z,true),m=q&&q[0]===c?clamp(q[1],a,e):Math.hypot(c.X[a]-x,c.Z[a]-z)<Math.hypot(c.X[e]-x,c.Z[e]-z)?a:e,st=Math.min((e-a)/(TN-1),62),u0=clamp(m-st*(TN-1)/2,a,Math.max(a,e-st*(TN-1)));for(let i=0;i<TN;i++){const s=Math.min(e,u0+st*i),o=ort(c,s);U.tP.value[i].set(o[0],o[1],o[2],Math.min(sst(0,34,s-a),sst(0,34,e-s)))}U.tN.value=TN}else U.tN.value=0}

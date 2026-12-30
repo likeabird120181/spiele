@@ -2,7 +2,7 @@
 /* ───── Zeichner, Licht, Werkstoffe, Himmel, Nachbearbeitung ───── */
 const T3=THREE,cv=$('gl');let R3;
 try{R3=new T3.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance',stencil:false})}catch(e){document.body.innerHTML='<h1>Kein WebGL 2</h1><p>Dieses Gerät oder dieser Browser kann die 3D-Ansicht nicht darstellen. Bitte Chrome oder die Claude-App aktualisieren.</p>';throw e}
-const opt={gr:0,li:0,ri:0,von:0,wet:0,and:1,ton:true,ans:true,pzb:true,sifa:false,lang:false,pcg:0,stoer:true};
+const opt={gr:0,li:0,ri:0,von:0,wet:0,and:1,ton:true,ans:true,pzb:true,sifa:false,lang:false,lack:0,pcg:0,stoer:true};
 try{Object.assign(opt,JSON.parse(localStorage.getItem('sbahn-opt')||'{}'))}catch{}
 if(!opt.pcg&&matchMedia('(hover:hover) and (pointer:fine)').matches){const g=R3.getContext(),e=g.getExtension('WEBGL_debug_renderer_info'),n=String(g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER));if(!/swiftshader|llvmpipe|lavapipe|software|basic render/i.test(n)){if(!opt.gr)opt.gr=2;opt.pcg=1}}
 let pcAus=false;const stufe=()=>opt.gr===1?0:opt.gr===2&&!pcAus?2:1; // 0 Sparsam, 1 Hoch (Tablet), 2 PC

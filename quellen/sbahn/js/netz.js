@@ -63,7 +63,7 @@ function trasse(id,o){const N=o.n,K=new Float64Array(N+1),c={id,N,o,X:new Float6
   for(const[a,b,r]of o.r)for(let i=a;i<b;i++)K[i]=1/r;c.K=glatt(K,o.ab?56:90);
   let x=o.x0,z=o.z0,a=o.a;if(o.ab){const m=TRS[o.ab[0]],s=o.ab[1];x=m.X[s];z=m.Z[s];a=m.A[s]+(o.ab[2]<0?Math.PI:0)}
   for(let i=0;i<=N;i++){c.X[i]=x;c.Z[i]=z;c.A[i]=a;const h=a+c.K[i]/2;x+=Math.cos(h);z+=Math.sin(h);a+=c.K[i]}
-  c.Y=glatt(Float64Array.from({length:N+1},(_,i)=>punkte(o.y,i,1)),180);const w=80;for(const n in o.st){const s=o.st[n];if(s>300&&s<N-300)continue}
+  c.Y=glatt(Float64Array.from({length:N+1},(_,i)=>punkte(o.y,i,1)),180);if(o.ab){const m=TRS[o.ab[0]],d=o.ab[2];for(let i=0;i<440;i++)c.Y[i]=mix(m.Y[o.ab[1]+d*i],c.Y[i],sst(140,430,i))}const w=80;for(const n in o.st){const s=o.st[n];if(s>300&&s<N-300)continue}
   c.st=Object.entries(o.st).map(([n,s])=>({n,s,q:BHF[n],c:id}));
   c.of=new Float64Array(N+1).fill(2);for(const q of c.st)if(q.q.k==='m')for(let i=Math.max(0,q.s-240);i<=Math.min(N,q.s+240);i++)c.of[i]=Math.max(c.of[i],mix(IST,2,sst(PL/2+8,PL/2+135,Math.abs(i-q.s))));
   c.T=new Uint8Array(N+1);for(const[a,b]of o.t)c.T.fill(1,a,b+1);c.B=new Uint8Array(N+1);for(const[a,b]of o.v)c.B.fill(1,a,b+1);
@@ -86,6 +86,18 @@ const ort=(c,s,d=0,h=0,o=[0,0,0])=>{let e=0;if(s<0){e=s;s=0}else if(s>c.N){e=s-c
 const wink=(c,s)=>{const j=clamp(s|0,0,c.N);return c.A[j]};
 const an=(a,s)=>{const i=clamp(s,0,a.length-1),j=Math.min(a.length-2,i|0);return a[j]+(a[j+1]-a[j])*(i-j)};
 
+/* ───── Weichen ─────
+   WEI: Zweiggleise in Maßen der Stammtrasse h. dl(k) seitlicher Abstand k Meter hinter dem Weichenanfang, sg Seite, zu der es weggeht.
+   Mit c: ganze Trasse zweigt zweigleisig ab. Ohne c: einzelne Verbindung zwischen den beiden Gleisen von a bis b, v0 Ausgangsgleis */
+const WEI=[],HERZ=1.51,WL=176;
+for(const[id,s0,d,sg]of[['B',mB,-1,-1],['D',mD,1,1]]){const c=TRS[id],M=TRS.M,sB=k=>d<0?c.N-k:k,sM=k=>s0+d*k,D=[],R={};
+  for(const v of[-1,1]){const a=[];for(let k=0;k<=WL+12;k++){const p=ort(c,sB(k),v*2);let s=sM(k),q,A;for(let n=0;n<4;n++){q=ort(M,s);A=an(M.A,s);s+=(p[0]-q[0])*Math.cos(A)+(p[2]-q[2])*Math.sin(A)}q=ort(M,s);a.push([Math.abs(s-s0),-(p[0]-q[0])*Math.sin(A)+(p[2]-q[2])*Math.cos(A)])}
+    // auf ganze Meter der Stammtrasse umrechnen
+    const r=[];let j=0;for(let k=0;k<=WL;k++){while(j<a.length-2&&a[j+1][0]<k)j++;const t=clamp((k-a[j][0])/(a[j+1][0]-a[j][0]),0,1);r.push(mix(a[j][1],a[j+1][1],t))}R[v]=r}
+  for(let k=0;k<=WL;k++)D.push(Math.max(0,sg*(R[1][k]+R[-1][k])/2));
+  const w={c,h:M,sg,d,sB,sM,D,R,dl:k=>an(D,k),k:e=>{let k=0;while(k<WL&&D[k]<e)k++;return k?k-1+(e-D[k-1])/(D[k]-D[k-1]):0}};w.kA=w.k(.012);WEI.push(w)}
+for(const[id,a]of[['M',310],['M',TRS.M.N-394],['B',310],['D',TRS.D.N-474]]){const L=84,v0=a<1000?1:-1,dl=k=>4*sst(0,L,k),w={h:TRS[id],a,b:a+L,L,v0,sg:-v0,dl,k:e=>{let l=0,r=L;for(let i=0;i<30;i++){const m=(l+r)/2;dl(m)<e?l=m:r=m}return l}};w.kA=w.k(.012);WEI.push(w)}
+
 /* ───── Linien und Fahrwege ───── */
 const LIN=[
  {id:'S1',c:'#2f8a3c',nm:'Bergbahn',w:[['M',0,TRS.M.N]],tx:'Vom See durch die Stadt in die Berge'},
@@ -95,7 +107,7 @@ const LIN=[
 const SIG={};let sigNr=0;
 for(const k of['M','B','D'])for(const d of[1,-1]){const c=TRS[k],L=[],P=c.st.map(q=>q.s),frei=(s,m)=>L.every(g=>Math.abs(g.s-s)>m);
   for(const q of c.st){const e=q.s-d*(PL/2+150),a=q.s+d*(PL/2+16);if(e>20&&e<c.N-20)L.push({s:e,t:'e',q});if(a>60&&a<c.N-60)L.push({s:a,t:'a',q})}
-  if(k==='M')L.push({s:d>0?mB-130:mD+130,t:'w'});if(k==='B'&&d>0)L.push({s:c.N-130,t:'w'});if(k==='D'&&d<0)L.push({s:130,t:'w'});
+  if(k==='M')L.push({s:d>0?mB-130:mD+130,t:'w'});if(k==='B'&&d>0)L.push({s:c.N-130,t:'w'});if(k==='D'&&d<0)L.push({s:144,t:'w'});
   L.sort((a,b)=>a.s-b.s);const E=[...L];for(let i=1;i<E.length;i++){const a=E[i-1].s,b=E[i].s,n=Math.round((b-a)/800);for(let j=1;j<n;j++)L.push({s:Math.round(a+(b-a)*j/n),t:'b'})}
   L.sort((a,b)=>(a.s-b.s)*d);L.forEach((g,i)=>{g.c=k;g.d=d;g.i=i;g.k=k+(d>0?'+':'-')+i;g.nr=++sigNr;g.zug=null});SIG[k+d]=L}
 const BEL=new Map(); // Belegung: Abschnitt -> Zug
@@ -117,8 +129,13 @@ function weg(L,d){ // Fahrweg einer Linie in Fahrtrichtung, 1 m Raster, Mitte de
   for(const g of p.sg)g.r=[...g.r];p.r0=[...p.r0];
   // Abzweig: niedrigere Geschwindigkeit am Signal davor anzeigen
   for(const g of p.sg){let v=999;for(let u=g.u;u<Math.min(g.e,g.u+700);u++)v=Math.min(v,p.V[u]);g.v=p.V[g.u|0]>v?v:0}
-  // Schienenstöße der Weichen für das Klackklack
-  p.kl=[];for(const[k,s]of[['M',mB],['M',mD]]){const u=x(k,s);if(u>0)p.kl.push(u-24,u+4,u+42)}p.kl.push(300,328,n-330,n-300);p.kl.sort((a,b)=>a-b);
+  // Zungenspitzen und Herzstücke der Weichen für das Klackklack
+  p.kl=[];const wk=(k,s)=>{const u=x(k,s);if(u>0)p.kl.push(u)};
+  for(const w of WEI){const an_=w.c?hat(w.c.id)?w.c:TRS.M:w.h,s=k=>w.c?an_===w.c?w.sB(k):w.sM(k):w.a+k;
+   const v=d; // eigenes Gleis: rechts in Fahrtrichtung
+   if(w.c){wk(an_.id,s(w.kA));wk(an_.id,s(w.k(HERZ)));const quer=an_===w.c?v===-w.sg:v===w.sg;if(quer)for(const e of[4-HERZ,4,4+HERZ])wk(an_.id,s(w.k(e)))}
+   else if(x(w.h.id,w.a)>=0){const eig=v===w.v0;wk(w.h.id,eig?w.a+w.kA:w.b-w.kA);wk(w.h.id,eig?w.a+w.k(HERZ):w.b-w.k(HERZ))}}
+  p.kl.sort((a,b)=>a-b);
   return p}
 const WEG=LIN.map(L=>[weg(L,1),weg(L,-1)]);
 const pos=(p,u,d=0,h=0,o=[0,0,0])=>{let e=0;if(u<0){e=u;u=0}else if(u>p.N){e=u-p.N;u=p.N}const j=Math.min(p.N-1,u|0),t=u-j,a=p.A[j]+(p.A[j+1]-p.A[j])*t,C=Math.cos(a),S=Math.sin(a);o[0]=p.X[j]+(p.X[j+1]-p.X[j])*t-S*d+C*e;o[1]=p.Y[j]+(p.Y[j+1]-p.Y[j])*t+h;o[2]=p.Z[j]+(p.Z[j+1]-p.Z[j])*t+C*d+S*e;return o};

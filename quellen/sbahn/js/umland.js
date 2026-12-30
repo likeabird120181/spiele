@@ -1,7 +1,7 @@
 'use strict';
 /* ───── Umland: Pläne je 240 m Trasse (Straßen, Felder, Häuser, Bäume), daraus Bodenbild und Bauten ───── */
 const PLAN=new Map();
-const LACK=[[.82,.83,.85],[.08,.09,.1],[.35,.37,.4],[.55,.06,.05],[.05,.12,.35],[.9,.9,.88],[.2,.22,.24],[.1,.25,.2],[.75,.7,.6],[.65,.35,.05]];
+const LACK=[[.62,.64,.66],[.025,.026,.03],[.2,.215,.23],[.42,.03,.025],[.03,.08,.22],[.8,.8,.78],[.09,.1,.11],[.05,.13,.1],[.36,.32,.25],[.3,.4,.5]];
 const PUTZ=[[.93,.87,.72],[.88,.76,.6],[.95,.93,.88],[.8,.62,.5],[.72,.78,.74],[.86,.82,.74],[.78,.7,.62],[.9,.8,.78],[.7,.76,.82],[.94,.84,.56]];
 const DACHF=[[.56,.24,.16],[.5,.22,.16],[.36,.2,.17],[.27,.27,.29],[.62,.3,.2]];
 // Straßen parallel zur Trasse je Zone: Abstände von der Gleismitte
@@ -12,7 +12,7 @@ function plan3(c,i){const key=c.id+i;let P=PLAN.get(key);if(P)return P;P={c,i,a:
   P.G=G;const W=(x,z)=>wasser(x,z);const quer=c.o.q.filter(q=>q[0]>=a-30&&q[0]<b+30);
   const frei=(s,d,rad,w=8)=>{const p=G(s,d,rad);if(!p||W(p[0],p[1])<w+rad*.6)return null;for(const q of c.o.q)if(Math.abs(s-q[0])<rad+7)return null;for(const q of c.st)if(Math.abs(s-q.s)<PL/2+20&&Math.abs(d)<rad+ (q.q.k==='s'?20:16))return null;return p};
   const baum=(s,d,k,sc=1,rad=2)=>{const p=frei(s,d,rad,3);if(!p)return;const h=hoehe(p[0],p[1]);(P.bm[k]||=[]).push([p[0],h-.1,p[1],r()*6.28,sc*(.75+r()*.5),[.82+r()*.3,.85+r()*.25,.8+r()*.2]])};
-  const ding=(k,x,z,w,sc=1,f,y)=>{(P.ko[k]||=[]).push([x,y??hoehe(x,z),z,w,sc,f])};
+  const ding=(k,x,z,w,sc=1,f,y)=>{if(k==='auto'){const q=h2(x*.37,z*.53);k=q<.36?'auto':q<.7?'limo':q<.94?'suv':'transp'}(P.ko[k]||=[]).push([x,y??hoehe(x,z),z,w,sc,f])};
   const haus=(s,d,l,t,H,q)=>{const e=Math.hypot(l,t)/2,p=frei(s,d,Math.min(e,t/2+3));if(!p)return false;const p2=G(s,Math.sign(d)*(Math.abs(d)-t/2));if(!p2)return false;P.bau.push({x:p[0],z:p[1],a:wink(c,clamp(s,0,c.N))+(q?.dr||0)+(d<0?Math.PI:0),l,t,H,sd:r()*1e9|0,...q});return true};
   // Straßen als Punktzüge
   const strasse=(pts,w,t='s')=>{if(pts.length>1)P.str.push({p:pts,w,t})};
@@ -121,6 +121,6 @@ function flieger(S,f,y=0){const R=1.95,n=12,P=[[-19,.35,1.6],[-15,1.1,.9],[-10,1
 function*umland(P,A){const o=[...ort(P.c,(P.a+P.b)/2)],S=new Sammler(...o);let n=0;for(const B of P.bau){if(B.z<-90000)continue;if(B.spez){const y=hoehe(B.x,B.z);S.r(B.x,y,B.z,B.a);SPEZ[B.spez](S,B)}else hausbau(S,B);if(++n%3===0)yield}
   if(P.gl)for(const[d,a,b]of P.gl){for(let s=a;s<b;s+=8){const e=Math.min(b,s+8);S.m('schotter').col(.8,.78,.74);const h=(u,q)=>{const p=ort(P.c,u,q);p[1]=hoehe(p[0],p[2])+.1;return p};S.q(h(s,d-1.6),h(e,d-1.6),h(e,d+1.6),h(s,d+1.6),0,0,2,.8);S.m('schiene').col(.6,.55,.5);for(const w of[-.75,.75]){const p=h(s,d+w-.035),q=h(e,d+w-.035),r=h(e,d+w+.035),t=h(s,d+w+.035);for(const z of[p,q,r,t])z[1]+=.13;S.q(p,q,r,t)}}yield}
   if(P.reihe){S.m('rebe').col(.85,.9,.8);for(const L of P.reihe)for(let i=1;i<L.length;i++){const a=L[i-1],b=L[i];S.q([a[0],a[1]+.45,a[2]],[b[0],b[1]+.45,b[2]],[b[0],b[1]+1.75,b[2]],[a[0],a[1]+1.75,a[2]],0,0,4,1,[0,.9,.3])}yield}
-  A.add(S.bau());yield;for(const k in P.ko){A.add(kopien(k,P.ko[k],o));yield}if(P.lat.length)A.add(kopien('laterne',P.lat.map(l=>[l[0],l[1],l[2],l[3],1]),o));
+  A.add(S.bau());yield;const nahA=new T3.Group(),fernA=new T3.Group();for(const k in P.ko){if(PKWF[k]){nahA.add(kopien(k,P.ko[k],o));fernA.add(kopien(k+'_e',P.ko[k],o))}else A.add(kopien(k,P.ko[k],o));yield}A.add(nahA,fernA);A.nahA=nahA;A.fernA=fernA;if(P.lat.length)A.add(kopien('laterne',P.lat.map(l=>[l[0],l[1],l[2],l[3],1]),o));
   // Bäume in zwei Genauigkeiten
   const nahG=new T3.Group(),fernG=new T3.Group();for(const k in P.bm){nahG.add(kopien(k,P.bm[k],o));fernG.add(kopien(k+'_f',P.bm[k],o,false));yield}A.add(nahG,fernG);A.nahG=nahG;A.fernG=fernG}
