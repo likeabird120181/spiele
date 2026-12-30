@@ -80,3 +80,6 @@ ul{margin:0 0 16px;padding-inline-start:20px;max-width:70ch}li{margin-bottom:7px
 .sw{display:flex;gap:5px}.sw button{width:44px;padding:0;border:3px solid #123330}.sw button[aria-pressed=true]{border-color:#fff;background:var(--k)}.sw button{background:var(--k)!important}
 @media(max-width:900px){#menu{grid-template:auto auto/minmax(0,1fr);overflow:auto;align-content:start}#side{overflow:visible}#plan{grid-template-rows:auto auto}#mapw{aspect-ratio:1010/590}#sheet .top{grid-template-columns:minmax(0,1fr)}#lin{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}#lin h2,#lin #neu{grid-column:1/-1}}
 @media(max-height:720px) and (min-width:901px){#sheet .top svg{height:44px}#sheet .opt{margin:6px 0 8px}#lin small{display:none}}
+
+/* Umstieg ins andere Spiel */
+.ums{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:7px;background:#1f4d48;color:#fff;font-weight:600;text-decoration:none}.ums.lin{display:flex;gap:12px;padding:9px 12px;text-align:left}.ums.lin b{display:block}.ums small{display:block;font-weight:400}.ums:focus-visible{outline:3px solid #fff;outline-offset:2px}

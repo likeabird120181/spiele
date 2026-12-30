@@ -36,6 +36,7 @@ def ordner(d,font): # U-Bahn, Straßenbahn, Skigebiet: index.html, stil.css, js/
         return '<script>'+t+'</script>'
     return re.sub(r'<script src="(js/[a-z]+\.js)"></script>',js,s)
 G['ubahn']=ordner('ubahn','over');G['tram']=ordner('strassenbahn','over')
+G['sbahn']=ordner('sbahn','over')
 G['berg']=ordner('pulverberg','barlow')
 s=putz(rd(Q+'stellwerk/index.html'),'barlow')
 s=one(s,'https://claude.ai/artifact/VY2wtpkQwUDWwz3UQWzz8A#','@@URL@@#stell-',0)

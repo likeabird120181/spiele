@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>S-Bahn-Simulator</title>
+<meta name="claude:search" content="S-Bahn-Simulator aus der Sicht des Fahrers, für Tablets mit Touch-Bedienung und für den PC. Ein erfundenes S-Bahn-Netz mit drei Linien und 18 Bahnhöfen vom See durch die Stadt in die Berge und zum Flughafen, mit Stadttunnel, Viadukt, Strombrücke, Bahnübergängen, Fernzügen und Gegenverkehr nach Fahrplan. Umstiege zur U-Bahn. 3D-Ansicht mit Pult, Tacho und Streckenband. Auch: Zugsimulator, commuter train driver simulator.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="stil.css">
+</head><body class="mn">
+<div id="app">
+ <div id="view"><canvas id="gl" aria-label="Blick aus dem Führerstand"></canvas><svg id="cab" preserveAspectRatio="none" viewBox="0 0 1000 600" aria-hidden="true"></svg>
+  <div id="hud"><div class="pill" id="nx"><span class="bul" id="hl">S1</span><div><b id="hn"></b><small id="hd"></small></div></div>
+   <div class="pill" id="uhr"><b id="ht"></b><small id="hp"></small></div>
+   <button id="cam">Außen</button><button id="pau">Pause</button></div>
+  <div id="msg" role="status" hidden></div><div id="mon" hidden><span>Bahnsteig</span></div></div>
+ <div id="desk">
+  <div id="drs"><button id="dl">Türen links</button><button id="dr">Türen rechts</button><button id="dc">Türen schließen</button><button id="wt">Wachsam</button><button id="sf" hidden>Sifa</button><button id="zl" disabled>Zwangsbremse lösen</button></div>
+  <div id="tac"><canvas id="tc" role="img" aria-label="Tacho"></canvas></div>
+  <div id="rt"><div id="lam"><span id="l1">Signal</span><span id="l2">Türen zu</span><span id="l3">Tempo</span><span id="l4">PZB</span></div><div id="str"><canvas id="sc" role="img" aria-label="Streckenband mit Höhenprofil, Kurven, Tempolimits und Signalen"></canvas></div></div>
+ </div>
+ <div id="lev"><div id="lvl"></div><div id="trk" role="slider" tabindex="0" aria-label="Fahr-Brems-Hebel" aria-orientation="vertical" aria-valuemin="-6" aria-valuemax="5" aria-valuenow="-5"><i></i><div id="knob"></div></div></div>
+</div>
+<div class="ov" id="menu">
+ <div id="side"><h1>S-Bahn-Simulator</h1><div id="lin"></div><div class="row" style="margin-top:auto"><button id="hlp">Bedienung</button><button id="ful">Vollbild</button></div></div>
+ <div id="plan"><div id="mapw"></div><div id="sheet"></div></div>
+</div>
+<div class="ov" id="dlg" hidden><div></div></div>
+<script src="js/three.js"></script>
+<script src="js/netz.js"></script>
+<script src="js/grafik.js"></script>
+<script src="js/texturen.js"></script>
+<script src="js/gelaende.js"></script>
+<script src="js/gleis.js"></script>
+<script src="js/modelle.js"></script>
+<script src="js/umland.js"></script>
+<script src="js/bahnhof.js"></script>
+<script src="js/welt.js"></script>
+<script src="js/zuege.js"></script>
+<script src="js/leute.js"></script>
+<script src="js/ton.js"></script>
+<script src="js/betrieb.js"></script>
+<script src="js/bedienung.js"></script>
+</body></html>

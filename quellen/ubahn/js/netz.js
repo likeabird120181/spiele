@@ -221,4 +221,6 @@ function nbTrain(q,k,t){const z=nbT(q)[k],P=k?210:175,u0=t+(k?150:95),c=Math.flo
   return{s:(z.d>0?q.stop:q.os)+(u<0?-1:1)*z.d*l,x:z.x,d:z.d,open:u>1.5&&u<24?1:0,L:L[c%L.length]}}
 /* Umsteigebahnhöfe: 0 keiner, 1 andere U-Bahn-Linie oder Straßenbahn, 2 beides. Dort ist der Bahnsteig voller */
 const TRAM=new Set(['Hauptbahnhof','Universität','Zoo','Gartenstadt','Stadtpark','Klinikum','Markthalle','Flughafen','Stadion','Containerhafen','Sternwarte','Theaterplatz']);
-const umst=n=>(new Set(['a','b'].flatMap(x=>(ENDS[n+x]||[]).map(e=>e.L))).size>1?1:0)+(TRAM.has(n)?1:0);
+// S-Bahn-Linien je Bahnhof (eigenes Spiel S-Bahn-Simulator)
+const SBAHN={Seebad:['S1','S3'],Rosenfeld:['S2'],Stadion:['S2'],'Messegelände':['S2'],Hauptbahnhof:['S1','S2','S3'],Theaterplatz:['S1','S2','S3'],Klinikum:['S1'],Speicherstadt:['S2','S3'],Containerhafen:['S2','S3'],Flughafen:['S2','S3']};
+const umst=n=>Math.min(2,(new Set(['a','b'].flatMap(x=>(ENDS[n+x]||[]).map(e=>e.L))).size>1?1:0)+(TRAM.has(n)||SBAHN[n]?1:0));

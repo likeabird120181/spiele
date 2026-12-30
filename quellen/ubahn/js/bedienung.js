@@ -10,9 +10,9 @@ $('cam').onclick=()=>{if(!G)return;$('cab').style.display=view?'':'none';view=1-
 
 /* ───── Fahrten: feste Linien, Sonderfahrten, eigene Strecken ───── */
 const SPEC=[
- {id:'S1',c:'#0d7f86',nm:'Stadtring',p:['Hauptbahnhof','Markthalle','Theaterplatz','Alter Hafen','Speicherstadt','Südring','Stadtpark','Gerberviertel','Alte Mühle','Güterbahnhof','Nordtor','Hauptbahnhof']},
+ {id:'R1',c:'#0d7f86',nm:'Stadtring',p:['Hauptbahnhof','Markthalle','Theaterplatz','Alter Hafen','Speicherstadt','Südring','Stadtpark','Gerberviertel','Alte Mühle','Güterbahnhof','Nordtor','Hauptbahnhof']},
  {id:'X9',c:'#2b3a8c',nm:'Flughafen-Express',p:['Messegelände','Lindenplatz','Hauptbahnhof','Opernhaus','Südring','Brauerei','Technikpark','Waldrand','Flughafen'],x:[1,3,5,7]},
- {id:'S2',c:'#6a7a12',nm:'Berg und Mühle',p:['Kammweg','Höhenpark','Klinikum','Botanischer Garten','Universität','Hauptbahnhof','Gerberviertel','Alte Mühle']},
+ {id:'R2',c:'#6a7a12',nm:'Berg und Mühle',p:['Kammweg','Höhenpark','Klinikum','Botanischer Garten','Universität','Hauptbahnhof','Gerberviertel','Alte Mühle']},
  {id:'F1',c:'#157a45',nm:'Fußballzug',p:['Stadion','Messegelände','Lindenplatz','Hauptbahnhof'],x:[1,2],ev:{wer:'Fans',n:2400,fan:1}},
  {id:'K1',c:'#8c2f6b',nm:'Konzertzug',p:['Flusswiesen','Gerberviertel','Hauptbahnhof'],x:[1],ev:{wer:'Konzertgäste',n:1700}}];
 if(!opt.v2){if(opt.li>7)opt.li+=2;opt.v2=1}
@@ -40,8 +40,16 @@ function mapSvg(R,pos){const al=R?.p||[],l0=R?.l0||0,on=al.slice(l0,al.length-(R
   ${R?lines(false):''}${on.length>1?[...use].map(e=>`<path d="${rnd(e.pl)}" fill="none" stroke="#10211f" stroke-width="17" stroke-linecap="round"/>`).join(''):''}${R?lines(true):lines(false)}${[...lr].map(e=>`<path d="${rnd(e.pl)}" fill="none" stroke="#10211f" stroke-width="4" stroke-dasharray="9 7"/>`).join('')}
   ${Object.entries(YARDS).map(([k,y])=>{const q=BHF[k.slice(0,-1)].p,x=q[0]+y.d[0],z=q[1]+y.d[1],o=!R||on.length<2||yu.includes(k);return`<g ${o?'':'opacity=".55"'}><title>Abstellanlage ${k.slice(0,-1)}</title><path d="M${q[0]},${q[1]}L${x},${z}" stroke="${YL.c}" stroke-width="5" fill="none"/><rect x="${x-9}" y="${z-9}" width="18" height="18" rx="3" fill="${YL.c}" stroke="${yu.includes(k)?'#10211f':'#fff'}" stroke-width="${yu.includes(k)?3:1.5}"/><text class="bl" style="font-size:13px" x="${x}" y="${z+5}" text-anchor="middle">A</text></g>`}).join('')}
   ${LINES.map(L=>{const e=BHF[L.p[0]].p,d={U1:[-34,0],U2:[-34,8],U3:[4,-34],U4:[-36,0],U5:[-34,8]}[L.id];return`<g ${R&&R.id!==L.id?'opacity=".6"':''}><rect x="${e[0]+d[0]-15}" y="${e[1]+d[1]-11}" width="30" height="22" rx="3" fill="${L.c}"/><text class="bl" x="${e[0]+d[0]}" y="${e[1]+d[1]+6}" text-anchor="middle">${L.id}</text></g>`}).join('')}
-  ${Object.entries(BHF).map(([n,q])=>{const l=li(n),k=on.indexOf(n),pass=k>=0&&(R.x||[]).includes(k+l0),h=k>=0,big=l.length>1,end=h&&(k===0||n===on[on.length-1]);return`<g data-s="${n}" ${R&&!h&&on.length?'class="dim"':''}><circle cx="${q.p[0]}" cy="${q.p[1]}" r="23" fill="transparent"/><circle cx="${q.p[0]}" cy="${q.p[1]}" r="${end?10:big?8:6}" fill="${end?'#10211f':pass?'#b9beb6':'#fff'}" stroke="${big||h?'#10211f':l[0].c}" stroke-width="${big||end?3.5:3}"/><text x="${q.p[0]+q.l[0]}" y="${q.p[1]+q.l[1]}" text-anchor="${q.l[2]}" ${h?'style="font-weight:800"':''}>${n}</text></g>`}).join('')}
+  ${Object.entries(BHF).map(([n,q])=>{const l=li(n),k=on.indexOf(n),pass=k>=0&&(R.x||[]).includes(k+l0),h=k>=0,big=l.length>1,end=h&&(k===0||n===on[on.length-1]);return`<g data-s="${n}" ${R&&!h&&on.length?'class="dim"':''}><circle cx="${q.p[0]}" cy="${q.p[1]}" r="23" fill="transparent"/><circle cx="${q.p[0]}" cy="${q.p[1]}" r="${end?10:big?8:6}" fill="${end?'#10211f':pass?'#b9beb6':'#fff'}" stroke="${big||h?'#10211f':l[0].c}" stroke-width="${big||end?3.5:3}"/><text x="${q.p[0]+q.l[0]}" y="${q.p[1]+q.l[1]}" text-anchor="${q.l[2]}" ${h?'style="font-weight:800"':''}>${n}</text>${SBAHN[n]?(()=>{const w=n.length*8+12,x=q.p[0]+q.l[0]+(q.l[2]==='end'?-w:q.l[2]==='start'?w:(n==='Stadion'||n==='Hauptbahnhof'?-1:1)*(w/2+7)),y=q.p[1]+q.l[1]-5;return`<g><title>Umstieg zur S-Bahn ${SBAHN[n].join(', ')}</title><circle cx="${x}" cy="${y}" r="8.5" fill="#0b7a3b"/><text class="bl" style="font-size:13px" x="${x}" y="${y+4.8}" text-anchor="middle">S</text></g>`})():''}</g>`}).join('')}
   ${pos?`<circle cx="${pos[0]}" cy="${pos[1]}" r="13" fill="#e8b820" stroke="#10211f" stroke-width="4"/>`:''}</svg>`}
+// Sonderlinien hießen früher S1 und S2: Bestwerte übernehmen
+try{const b=JSON.parse(localStorage.getItem('ubahn-best')||'{}');for(const[a,n]of[['S1','R1'],['S2','R2']])if(b[a]){b[n]=Math.max(b[n]||0,b[a]);delete b[a]}localStorage.setItem('ubahn-best',JSON.stringify(b))}catch{}
+/* Umstieg ins andere Spiel: auf der Webseite im Leitstand, sonst als Link. Der Bahnhof steht hinter dem # */
+const kurz=n=>n.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z]/g,'');
+const NACH=['sbahn','https://claude.ai/artifact/Es5skN7oq2g9HJAsPbhr1N'];
+const umstieg=(n,t,c='')=>`<a class="ums ${c}" data-ums="${n?kurz(n):''}" href="${NACH[1]}${n?'#ab-'+kurz(n):''}" target="_blank" rel="noopener">${t}</a>`;
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-ums]');if(!a)return;try{if(parent!==self&&parent.document.getElementById('g-'+NACH[0])){e.preventDefault();parent.location.hash=NACH[0]+(a.dataset.ums?'-ab-'+a.dataset.ums:'')}}catch{}});
+const vonHash=()=>{const h=/^#ab-([a-z]+)$/.exec(window.LH||location.hash);return h?Object.keys(BHF).find(n=>kurz(n)===h[1]):null};
 const trainPos=()=>{const s=G.s-LEN/2;for(let i=0;i<W.ed.length;i++){const e=W.ed[i],E=between(W.R.p[i],W.R.p[i+1]);if(s<e.b||i===W.ed.length-1)return onEdge(E,E.A===W.R.p[i],clamp((s-e.a)/(e.b-e.a),0,1))}};
 const profile=(f,c)=>{const n=f.Y.length-1,y=v=>54-(v-f.lo)*44/Math.max(24,f.hi-f.lo),p=f.Y.map((v,i)=>(4+i/n*592).toFixed(1)+','+y(v).toFixed(1)).join(' ');return`<svg viewBox="0 0 600 64" preserveAspectRatio="none" role="img" aria-label="Höhenprofil"><polygon points="4,64 ${p} 596,64" fill="#fff" opacity=".16"/><polyline points="${p}" fill="none" stroke="#fff" stroke-width="3" vector-effect="non-scaling-stroke"/>${f.st.map(q=>`<rect x="${(4+q[0]*592-2.5).toFixed(1)}" y="${(y(q[1])-6).toFixed(1)}" width="5" height="12" fill="${q[2]?'#7f9a94':'#e8b820'}"/>`).join('')}</svg>`};
 
@@ -49,8 +57,9 @@ const profile=(f,c)=>{const n=f.Y.length-1,y=v=>54-(v-f.lo)*44/Math.max(24,f.hi-
 let ed=null;
 const segs=a=>a.map(([t,on],i)=>`<button data-i="${i}" aria-pressed="${on}">${t}</button>`).join('');
 const facts=f=>`${de(f.km,1)} km, ${f.ha} Halte, etwa ${f.min} Minuten, bis ${f.mx} ‰ Neigung, ${f.jn} ${f.jn===1?'Verzweigung':'Verzweigungen'}`;
+{const n=vonHash();if(n){const i=LINES.findIndex(L=>L.p.includes(n));if(i>=0)opt.li=i}}
 function menuDraw(){const A=all();if(!A[opt.li])opt.li=0;const it=(r,i)=>`<button data-l="${i}" aria-pressed="${!ed&&opt.li===i}"><span class="bul" style="background:${r.c}">${hsc(r.id)}</span><span><b>${hsc(r.nm)}</b><small>${r.p[0]} – ${r.p[r.p.length-1]}</small></span></button>`,o=LINES.length+SPEC.length;
-  $('lin').innerHTML=LINES.map(it).join('')+'<h2>Sonderfahrten über mehrere Linien</h2>'+SPEC.map((r,i)=>it(r,i+LINES.length)).join('')+`<h2>Eigene Strecken</h2>`+opt.own.map((r,i)=>it(r,i+o)).join('')+'<button id="neu" data-l="neu">Eigene Strecke planen</button>';
+  $('lin').innerHTML=LINES.map(it).join('')+'<h2>Sonderfahrten über mehrere Linien</h2>'+SPEC.map((r,i)=>it(r,i+LINES.length)).join('')+`<h2>Eigene Strecken</h2>`+opt.own.map((r,i)=>it(r,i+o)).join('')+'<button id="neu" data-l="neu">Eigene Strecke planen</button><h2>Umsteigen</h2>'+umstieg('','<span class="bul" style="background:#0b7a3b">S</span><span><b>S-Bahn-Simulator</b><small>Anschluss an zehn Bahnhöfen</small></span>','lin');
   if(ed)return edDraw();
   const r=A[opt.li],R=route(),f=info(R),own=opt.li>=o;let b={};try{b=JSON.parse(localStorage.getItem('ubahn-best')||'{}')}catch{}
   $('mapw').innerHTML=mapSvg(R);
