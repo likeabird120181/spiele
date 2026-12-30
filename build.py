@@ -40,6 +40,8 @@ G['ubahn']=ordner('ubahn','over');G['tram']=ordner('strassenbahn','over')
 G['sbahn']=ordner('sbahn','over')
 G['berg']=ordner('pulverberg','barlow')
 G['ski']=ordner('skirennen','ski') # eigene, neuere three.js liegt in js/
+# Geländedaten (2,8 MB) bleiben eigene Dateien und werden je Strecke nachgeladen
+G['ski']=one(G['ski'],"s.src='js/gelaende/'","s.src='quellen/skirennen/js/gelaende/'")
 s=putz(rd(Q+'stellwerk/index.html'),'barlow')
 s=one(s,'https://claude.ai/artifact/VY2wtpkQwUDWwz3UQWzz8A#','@@URL@@#stell-',0)
 s=one(s,'Im neuen Fenster öffnen oder auf dem zweiten Gerät dieses Stellwerk öffnen und dort „Nur anzeigen“ wählen.','Im neuen Fenster öffnen. Das geht nur im selben Browser auf demselben Gerät.')

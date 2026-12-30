@@ -2,9 +2,9 @@
 /* ───── Gelände, Wald, Bauten, Zuschauer ───── */
 /* Schneeboden. aP: Abstand zur Mitte d, Weg s, halbe Pistenbreite, Eis · aW: Walddichte, Spur (Abstand Ideallinie) */
 const MB=werk({roughness:.82,envMapIntensity:1,
- vk:'attribute vec4 aP;attribute vec2 aW;varying vec4 vP;varying vec2 vF;\n',vb:'vP=aP;vF=aW;',
- fk:`varying vec4 vP;varying vec2 vF;uniform sampler2D tN;uniform vec3 felsF;uniform float wg,ziel,s0,spark,matt;uniform float lip[16];vec3 gN;float gR;float gE;\n`,
- col:`{vec3 P=vW;float e=length(P-cameraPosition);vec3 N=normalize(vNw);float ad=abs(vP.x),hw=vP.z,pi=1.-smoothstep(hw-1.,hw+2.5,ad);
+ vk:'attribute vec4 aP;attribute vec3 aW;varying vec4 vP;varying vec3 vF;\n',vb:'vP=aP;vF=aW;',
+ fk:`varying vec4 vP;varying vec3 vF;uniform sampler2D tN;uniform vec3 felsF;uniform float wg,ziel,s0,spark,matt;uniform float lip[16];vec3 gN;float gR;float gE;\n`,
+ col:`{vec3 P=vW;float e=length(P-cameraPosition);vec3 N=normalize(vNw);float ad=vF.z,hw=vP.z,pi=1.-smoothstep(hw-1.,hw+2.5,ad);
 vec4 a=texture2D(tN,P.xz*.13),b=texture2D(tN,P.xz*.0173),c=texture2D(tN,P.xz*.00193);
 vec4 r=texture2D(tN,vec2(vP.x*.16,vP.y*.006)),r2=texture2D(tN,vec2(vP.x*.9,vP.y*.011));
 float nah=1.-smoothstep(25.,160.,e),nah2=1.-smoothstep(6.,45.,e);
@@ -34,7 +34,7 @@ const MS=werk({color:0x808080,roughness:1,side:T3.DoubleSide,vertexColors:true,c
 
 let W3=null; // geladene Welt
 const pause=()=>new Promise(r=>setTimeout(r));
-function waldDichte(S,x,z,y,d,hw){const D=S.D;let w0=D.wald;if(d>900)w0-=260;let w=D.dichte*(.62+fbm(x/210+4,z/210,3)*1.7);w*=1-glatt(w0-170,w0+60,y+rau(x/90,z/90)*70);return kl(w,0,1)*glatt(hw+7,hw+22,d+rau(x/31,z/31)*7)}
+function waldDichte(S,x,z,y,d,hw){const D=S.D,m=S.wald(x,-z);let w;if(m>=0)w=m*(.72+fbm(x/90+4,z/90,2)*.7);else w=(.5+fbm(x/210+4,z/210,3)*1.3)*(1-glatt(D.wald-200,D.wald+30,y+rau(x/90,z/90)*70))*(1-glatt(D.ziel+160,D.ziel-20,y)*.75);return kl(w,0,1)*glatt(hw+6,hw+15,d+rau(x/31,z/31)*4)}
 
 async function baueWelt(S,kurs,melde){
   if(W3){szene.remove(W3.g);W3.g.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry&&!o.geometry.fest)o.geometry.dispose()});W3=null}
@@ -44,17 +44,17 @@ async function baueWelt(S,kurs,melde){
   /* Gelände als Viererbaum: nahe der Piste fein, nach außen gröber */
   const kacheln=[],tief=(cx,cu,gr)=>{let m=1e9;for(let s=-VOR;s<S.L+NACH;s+=20){const i=s+VOR,e=Math.max(Math.abs(cx-S.X[i]),Math.abs(cu-S.U[i]));if(e<m)m=e}const rand=m-gr/2;
     if(gr>96&&rand<gr*(gr>800?.9:.62)){const h=gr/4;for(const a of[-h,h])for(const b of[-h,h])tief(cx+a,cu+b,gr/2);return}kacheln.push([cx,cu,gr,rand<34?Math.round(96/q.zelle):gr<=96?20:gr<400?28:[24,36,56][stufe()]])};
-  tief(S.xg(S.uL/2),S.uL/2+1200,24576);
+  tief((S.X[VOR]+S.X[S.N-1])/2,S.uL/2+600,24576);
   let fertig=0,tz=performance.now();
   for(const[cx,cu,gr,n]of kacheln){const c=gr/n,m=n+3,hh=new Float32Array(m*m),x0=cx-gr/2-c,z0=-cu-gr/2-c;for(let j=0;j<m;j++)for(let i=0;i<m;i++)hh[j*m+i]=S.hoehe(x0+i*c,z0+j*c);
-    const v=n+1,nv=v*v+4*v,P=new Float32Array(nv*3),N=new Float32Array(nv*3),A=new Float32Array(nv*4),B=new Float32Array(nv*2),I=[];
+    const v=n+1,nv=v*v+4*v,P=new Float32Array(nv*3),N=new Float32Array(nv*3),A=new Float32Array(nv*4),B=new Float32Array(nv*3),I=[];
     for(let j=0;j<v;j++)for(let i=0;i<v;i++){const k=j*v+i,o=(j+1)*m+i+1,x=x0+(i+1)*c,z=z0+(j+1)*c,y=hh[o],dx=hh[o+1]-hh[o-1],dz=hh[o+m]-hh[o-m],l=1/Math.hypot(dx,2*c,dz);P[k*3]=x-cx;P[k*3+1]=y;P[k*3+2]=z+cu;N[k*3]=-dx*l;N[k*3+1]=2*c*l;N[k*3+2]=-dz*l;
       let d=9999,s=-9999,hw=10,ei=0,sp=99;if(gr<400){S.lot(x,-z);d=S.d;s=S.s;hw=S.bei(S.W,s)/2;ei=S.bei(S.EIS,s);const im=s>=kurs.s0;sp=im?d-kurs.linie(s):99}A[k*4]=d;A[k*4+1]=s;A[k*4+2]=hw;A[k*4+3]=ei;
-      const fl=1-.9*glatt(S.uL+40,S.uL+160,-z)*(1-glatt(S.uE+600,S.uE+1000,-z))*(1-glatt(480,760,Math.abs(x-S.xg(-z))));B[k*2]=waldDichte(S,x,z,y,Math.abs(d),hw)*glatt(.42,.2,1-N[k*3+1])*fl;B[k*2+1]=sp}
+      B[k*3]=waldDichte(S,x,z,y,Math.abs(d),hw)*glatt(.46,.26,1-N[k*3+1]);B[k*3+1]=sp;B[k*3+2]=Math.abs(d)}
     for(let j=0;j<n;j++)for(let i=0;i<n;i++){const a=j*v+i,b=a+1,d=a+v,e=d+1;I.push(a,d,b,b,d,e)}
     // Schürzen gegen Spalten zwischen verschieden feinen Kacheln
-    let k=v*v;const sch=(f,um)=>{for(let i=0;i<v;i++){const a=f(i);for(let q=0;q<3;q++){P[(k+i)*3+q]=P[a*3+q]-(q===1?c*1.2+.5:0);N[(k+i)*3+q]=N[a*3+q]}for(let q=0;q<4;q++)A[(k+i)*4+q]=A[a*4+q];B[(k+i)*2]=B[a*2];B[(k+i)*2+1]=B[a*2+1];if(i<n){const b=f(i+1);um?I.push(a,k+i,b,b,k+i,k+i+1):I.push(a,b,k+i,b,k+i+1,k+i)}}k+=v};sch(i=>i,0);sch(i=>n*v+i,1);sch(i=>i*v,1);sch(i=>i*v+n,0);
-    const G=new T3.BufferGeometry();G.setAttribute('position',new T3.BufferAttribute(P,3));G.setAttribute('normal',new T3.BufferAttribute(N,3));G.setAttribute('aP',new T3.BufferAttribute(A,4));G.setAttribute('aW',new T3.BufferAttribute(B,2));G.setIndex(nv>65535?new T3.BufferAttribute(new Uint32Array(I),1):new T3.BufferAttribute(new Uint16Array(I),1));
+    let k=v*v;const sch=(f,um)=>{for(let i=0;i<v;i++){const a=f(i);for(let q=0;q<3;q++){P[(k+i)*3+q]=P[a*3+q]-(q===1?c*1.2+.5:0);N[(k+i)*3+q]=N[a*3+q]}for(let q=0;q<4;q++)A[(k+i)*4+q]=A[a*4+q];for(let q=0;q<3;q++)B[(k+i)*3+q]=B[a*3+q];if(i<n){const b=f(i+1);um?I.push(a,k+i,b,b,k+i,k+i+1):I.push(a,b,k+i,b,k+i+1,k+i)}}k+=v};sch(i=>i,0);sch(i=>n*v+i,1);sch(i=>i*v,1);sch(i=>i*v+n,0);
+    const G=new T3.BufferGeometry();G.setAttribute('position',new T3.BufferAttribute(P,3));G.setAttribute('normal',new T3.BufferAttribute(N,3));G.setAttribute('aP',new T3.BufferAttribute(A,4));G.setAttribute('aW',new T3.BufferAttribute(B,3));G.setIndex(nv>65535?new T3.BufferAttribute(new Uint32Array(I),1):new T3.BufferAttribute(new Uint16Array(I),1));
     const M=new T3.Mesh(G,MB);M.position.set(cx,0,-cu);M.receiveShadow=gr<200;M.castShadow=gr<200;g.add(M);fertig++;if(performance.now()-tz>40){melde(.05+.6*fertig/kacheln.length,'Gelände wird präpariert');await pause();tz=performance.now()}}
   W.kacheln=kacheln.length;melde(.67,'Wald wird gepflanzt');await pause();
   baueWald(S,W,g,R,q);await pause();melde(.8,'Netze und Tore werden gesetzt');await pause();
@@ -84,13 +84,13 @@ let MTA=null;const tafelMat=()=>MTA??=werk({map:baumTafeln(),alphaTest:.33,lam:1
   vn:'\n',pv:`vNormal=normalize((viewMatrix*vec4(vBn,0.)).xyz);vec3 bP=bO+bR*(uv.x-.5)*bG.x*.5+vec3(0.,(uv.y*1.06-.02)*bG.y,0.);vec4 mvPosition=viewMatrix*vec4(bP,1.);gl_Position=projectionMatrix*mvPosition;if(bE<nah)gl_Position=vec4(2.,2.,2.,1.);vW=bP;vNw=vBn;`});
 const SCHT=leinwand(64,256,(c,w,h)=>{for(let y=0;y<h;y++){const t=y/h,b=(1-t)*w*.46*(.8+.2*Math.sin(y*.7))+1,g=c.createLinearGradient(w/2-b,0,w/2+b,0);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.35,'rgba(0,0,0,1)');g.addColorStop(.65,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,h-1-y,w,1)}});
 const MSD=werk({map:SCHT,lam:1,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3,fk:'uniform float schR,matt;\n',col:'{float e=length(vW-cameraPosition);diffuseColor=vec4(.20,.29,.46,diffuseColor.a*.62*smoothstep(schR*.95,schR*1.35,e)*(1.-matt));}'});
-function baueWald(S,W,g,R,q){const B=[],zell=new Map(),st=5.2/Math.sqrt(q.baum),ua=S.u0-120,ue=S.uE+260;
-  const setz=(x,u,gr)=>{const xc=S.xg(u),ae=Math.abs(x-xc);if(u>S.uL+110&&ae<560&&u<S.uE+900&&R()<.93)return;S.lot(x,u);const d=Math.abs(S.d),s=S.s,hw=S.bei(S.W,s)/2;if(d<hw+6)return;if(s>S.L-40&&d<hw+34)return;const y=S.hoehe(x,-u),w=waldDichte(S,x,-u,y,d,hw);if(R()>w*(gr>9?.8:.9))return;
-    if(1-S.normale(x,-u,{}, 2).y>.34)return;const h=(9+R()*13)*(1-.45*glatt(S.D.wald-350,S.D.wald,y))*(R()<.13?.45:1);B.push([x,y-.25,-u,h,R()*3|0,R()*6.28,d-hw])};
-  for(let u=ua;u<ue;u+=st)for(let e=-125;e<125;e+=st)setz(S.xg(u)+e+(R()-.5)*st*.9,u+(R()-.5)*st*.9,st);
-  const s2=st*2.05;for(let u=ua-200;u<ue+500;u+=s2)for(let e=-640;e<640;e+=s2)if(Math.abs(e)>125)setz(S.xg(u)+e+(R()-.5)*s2,u+(R()-.5)*s2,10);
+function baueWald(S,W,g,R,q){const B=[],zell=new Map(),st=5/Math.sqrt(q.baum),C=S.C,zu=new Set();{const h=S.LD.haus;for(let i=0;i<h.length;i+=5)for(const a of[-9,0,9])for(const b of[-9,0,9])zu.add(Math.floor((h[i]+a)/9)+','+Math.floor((h[i+1]+b)/9))}
+  const setz=(x,u,gr)=>{S.lot(x,u);const d=Math.abs(S.d),s=S.s,hw=S.bei(S.W,s)/2;if(d<hw+5)return;if(s>S.L-40&&d<hw+34)return;const y=S.hoehe(x,-u),w=waldDichte(S,x,-u,y,d,hw);if(R()>w*(gr>9?.75:.92)||zu.has(Math.floor(x/9)+','+Math.floor(u/9)))return;
+    if(S.normale(x,-u,{},2).y<.64)return;const h=(9+R()*14)*(1-.45*glatt(S.D.wald-250,S.D.wald+50,y))*(R()<.13?.45:1);B.push([x,y-.25,-u,h,R()*3|0,R()*6.28,d-hw])};
+  // nah an der Piste jeder Baum, weiter weg lockerer und größer
+  for(let j=0;j<C.h;j++)for(let i=0;i<C.w;i++){const d=C.D[j*C.w+i];if(d>660)continue;const a=d<140?st:st*2.1,n=(C.z/a)**2,m=Math.floor(n)+(R()<n%1?1:0);for(let k=0;k<m;k++)setz(C.x0+(i+(k+R())/m)*C.z,C.u0+(j+R())*C.z,a>9?10:5)}
   const ch=new Map(),o=new T3.Object3D(),sd=U.sD.value,tl=Math.min(3.2,1/Math.max(.2,sd.y/Math.hypot(sd.x,sd.z))),sx=-sd.x/Math.hypot(sd.x,sd.z),sz=-sd.z/Math.hypot(sd.x,sd.z);
-  B.forEach((b,i)=>{const k=Math.floor(-b[2]/260)+','+(b[0]>S.xg(-b[2])?1:0);(ch.get(k)||ch.set(k,[]).get(k)).push(b);const z=Math.floor(b[0]/30)+','+Math.floor(b[2]/30);(zell.get(z)||zell.set(z,[]).get(z)).push(b)});
+  B.forEach((b,i)=>{const k=Math.floor(-b[2]/260)+','+Math.floor(b[0]/260);(ch.get(k)||ch.set(k,[]).get(k)).push(b);const z=Math.floor(b[0]/30)+','+Math.floor(b[2]/30);(zell.get(z)||zell.set(z,[]).get(z)).push(b)});
   const M4=new T3.Matrix4(),X=V3(),Y=V3(),Z=V3(),pg=new T3.PlaneGeometry(1,1);
   for(const L of ch.values()){const ge=new T3.PlaneGeometry(1,1);ge.setAttribute('aV',new T3.InstancedBufferAttribute(new Float32Array(L.map(b=>b[4])),1));const m=new T3.InstancedMesh(ge,tafelMat(),L.length);L.forEach((b,i)=>{o.position.set(b[0],b[1],b[2]);o.scale.set(b[3],b[3],b[3]);o.rotation.set(0,0,0);o.updateMatrix();m.setMatrixAt(i,o.matrix)});m.computeBoundingSphere();m.boundingSphere.radius+=25;g.add(m);
     const N=L.filter(b=>b[6]<55);if(!N.length)continue;const sm=new T3.InstancedMesh(new T3.PlaneGeometry(1,1),MSD,N.length);N.forEach((b,i)=>{const l=b[3]*tl,x=b[0]+sx*l,z=b[2]+sz*l,y=S.hoehe(x,z)+.25;Z.set(x-b[0],y-b[1]-.45,z-b[2]);X.set(-sz,0,sx).multiplyScalar(-b[3]*.36);Y.crossVectors(X,Z).normalize();if(Y.y<0)Y.negate();M4.makeBasis(X,Z,Y);M4.setPosition(b[0]+Z.x/2,b[1]+.45+Z.y/2,b[2]+Z.z/2);sm.setMatrixAt(i,M4)});sm.computeBoundingSphere();sm.renderOrder=1;g.add(sm)}
@@ -155,19 +155,20 @@ function baueStadion(S,W,g,kurs,R,q){const b=new Bau(),w=new Bau(),L=[],P=(s,d,y
 function haus(b,x,y,z,a,l,br,ge,R){const h=2.8*ge,wd=['#7a5334','#6a452a','#8b6240','#5b4030'][R()*4|0],pu=['#efe9dc','#e8dfcc','#f3f0ea'][R()*3|0];b.r(x,y,z,a);const X=br/2,Z=l/2;b.col(pu);b.k(-X,X,-5,2.8,-Z,Z);b.col(wd);b.k(-X-.05,X+.05,2.8,h+.3,-Z-.05,Z+.05);const f=h+.3+X*.52;b.t(b.w(-X-.05,h+.3,Z+.05),b.w(X+.05,h+.3,Z+.05),b.w(0,f,Z+.05));b.t(b.w(X+.05,h+.3,-Z-.05),b.w(-X-.05,h+.3,-Z-.05),b.w(0,f,-Z-.05));
   const U1=X+1.3,k=.52,yb=h+.3-1.3*k,V=Z+1.4;for(const[c,o]of[['#4a3222',.0],['#eef3fb',.42]]){b.col(c);const t=o+.12;b.q(b.w(-U1,yb+t,V),b.w(0,f+t,V),b.w(0,f+t,-V),b.w(-U1,yb+t,-V));b.q(b.w(0,f+t,V),b.w(U1,yb+t,V),b.w(U1,yb+t,-V),b.w(0,f+t,-V));if(o){b.q(b.w(-U1,yb,V),b.w(0,f,V),b.w(0,f+t,V),b.w(-U1,yb+t,V));b.q(b.w(0,f,V),b.w(U1,yb,V),b.w(U1,yb+t,V),b.w(0,f+t,V));b.q(b.w(0,f,-V),b.w(-U1,yb,-V),b.w(-U1,yb+t,-V),b.w(0,f+t,-V));b.q(b.w(U1,yb,-V),b.w(0,f,-V),b.w(0,f+t,-V),b.w(U1,yb+t,-V));b.q(b.w(-U1,yb,-V),b.w(-U1,yb,V),b.w(-U1,yb+t,V),b.w(-U1,yb+t,-V));b.q(b.w(U1,yb,V),b.w(U1,yb,-V),b.w(U1,yb+t,-V),b.w(U1,yb+t,V))}}
   for(let e=0;e<ge;e++){const y0=.9+e*2.8;for(const s of[-1,1]){for(let i=-X+1.2;i<X-1;i+=2.3){b.col('#f7f4ec');b.k(i-.1,i+1.2,y0-.1,y0+1.4,Math.min(s*Z,s*(Z+.1)),Math.max(s*Z,s*(Z+.1)));b.col(R()<.3?'#ffd98a':'#2a3642');b.k(i,i+1.1,y0,y0+1.3,Math.min(s*Z,s*(Z+.13)),Math.max(s*Z,s*(Z+.13)))}for(let i=-Z+1.2;i<Z-1;i+=2.6){b.col(R()<.3?'#ffd98a':'#2a3642');b.k(Math.min(s*X,s*(X+.12)),Math.max(s*X,s*(X+.12)),y0,y0+1.3,i,i+1.1)}}if(e){b.col('#5a3b24');b.k(-X-.2,X+.2,e*2.8-.1,e*2.8+.05,Z,Z+1.1);b.k(-X-.2,X+.2,e*2.8+.1,e*2.8+.95,Z+1.02,Z+1.1)}}b.col('#8c8580');b.k(X*.4,X*.4+.8,f-1.6,f+1.1,-1,-.2)}
-function baueDorf(S,W,g,R){let b=new Bau(),n=0;const los=()=>{if(b.p.length){const m=b.netz(MF);m.castShadow=false;g.add(m)}b=new Bau()};const frei=[];
-  const setz=(x,u,ge)=>{if(frei.some(f=>Math.hypot(f[0]-x,f[1]-u)<19))return;S.lot(x,u);if(S.s<S.L+NACH-3&&Math.abs(S.d)<S.bei(S.W,S.s)/2+26)return;const N=S.normale(x,-u,{},6);if(N.y<.93)return;frei.push([x,u]);haus(b,x,S.hoehe(x,-u),-u,R()*.9-.45+(R()<.3?1.57:0),9+R()*6,8+R()*4,1+(R()*3|0),R);if(++n%25===0)los()};
-  const xc=S.xg(S.uE);for(let i=0;i<S.D.dorf*9&&n<S.D.dorf;i++){const r=55+Math.pow(R(),1.05)*560,a=R()*6.28;setz(xc+Math.cos(a)*r,S.uE+120+Math.sin(a)*r*.62)}
-  // Kirche mit Zwiebelturm
-  {const x=xc+95,u=S.uE+165,y=S.hoehe(x,-u);b.r(x,y,-u,.3);b.col('#f1eee6');b.k(-5,5,-3,9,-10,8);b.k(-2.8,2.8,-3,24,8,13.6);b.col('#8f3d2c');b.q(b.w(-5.6,8.8,8),b.w(0,14.5,8),b.w(0,14.5,-10.5),b.w(-5.6,8.8,-10.5));b.q(b.w(0,14.5,8),b.w(5.6,8.8,8),b.w(5.6,8.8,-10.5),b.w(0,14.5,-10.5));b.col('#4a6d5e');const c=b.w(0,0,10.8),pr=[[24,3.4],[25.5,2.2],[27,2.9],[28.6,2.6],[30,1.2],[31.5,.5],[35,.05]];for(let i=0;i<6;i++)b.s([c[0],c[1]+pr[i][0],c[2]],[c[0],c[1]+pr[i+1][0],c[2]],pr[i][1],pr[i+1][1],10);b.col('#1b1f26');b.k(-1.2,1.2,17.6,20,13.6,13.7);b.k(-1.2,1.2,17.6,20,7.9,8.0)}
-  // Höfe und Hütten neben der Strecke
-  for(const a of S.ab)if(a.huette)for(const v of[-1,1])for(let k=0;k<2;k++){const s=(a.s+a.e)/2+k*24-10,p=S.ort(s,v*(a.w/2+20+k*7+R()*6));haus(b,p.x,S.hoehe(p.x,p.z)+.3,p.z,p.h+v*.4,11,9,1+k,R)}
-  {const p=S.ort(kurs_s0(W)+4,-26);haus(b,p.x,S.hoehe(p.x,p.z)+.2,p.z,p.h+.3,13,10,2,R)}los()}
-const kurs_s0=W=>W.kurs.s0;
-/* Gondelbahn neben der Strecke */
-function baueLift(S,W,g){const u0=S.u0+20,u1=S.uL+60,xa=S.xg(S.uL*.5)+(S.D.id==='kandahar'||S.D.id==='lauberhorn'?-1:1)*0,sd=S.D.li>.1?-1:1;let mx=0;for(let i=0;i<S.N;i+=10)mx=Math.max(mx,(S.X[i]-xa)*sd);const x=xa+sd*(mx+75),b=new Bau(),St=[],n=Math.ceil((u1-u0)/135);
-  for(let i=0;i<=n;i++){const u=u0+(u1-u0)*i/n;St.push([S.hoehe(x,-u)+15,u])}for(let r=0;r<3;r++)for(let i=1;i<n;i++)St[i][0]=Math.max(St[i][0],(St[i-1][0]+St[i+1][0])/2-6);
-  b.col('#8d979f');for(const[y,u]of St){const bo=S.hoehe(x,-u);b.s([x,bo-2,-u],[x,y+.3,-u],.55,.32,8);b.r(x,y,-u,0);b.k(-3.4,3.4,0,.35,-.25,.25);b.k(-3.5,-2.6,-.2,.1,-1.6,1.6);b.k(2.6,3.5,-.2,.1,-1.6,1.6)}b.col('#1a1d21');
-  const seil=(v,t)=>{const f=t*n,i=Math.min(n-1,f|0),k=f-i,A=St[i],B=St[i+1];return[x+v*3.05,mix(A[0],B[0],k)-4*k*(1-k)*2.6,-mix(A[1],B[1],k)]};for(const v of[-1,1])for(let i=0;i<n*4;i++)b.s(seil(v,i/n/4),seil(v,(i+1)/n/4),.045,.045,3);g.add(b.netz(MF));
-  const k=new Bau();k.col('#30363d');k.s([0,0,0],[0,-2.2,0],.05,.05,4);k.col('#c8102e');k.k(-1,1,-4.4,-3.6,-1.2,1.2);k.col('#26323d');k.k(-.97,.97,-3.6,-2.6,-1.17,1.17);k.col('#eef1f4');k.k(-1,1,-2.6,-2.2,-1.2,1.2);const N=Math.round((u1-u0)/85),m=new T3.InstancedMesh(k.geo(),MF,N*2);m.castShadow=true;m.frustumCulled=false;g.add(m);const o=new T3.Object3D(),L=u1-u0;
-  W.zeit.push(t=>{for(let i=0;i<N*2;i++){const v=i<N?-1:1,q=(((i%N)/N+(v<0?1:-1)*t*5/L)%1+1)%1,p=seil(v,q);o.position.set(...p);o.updateMatrix();m.setMatrixAt(i,o.matrix)}m.instanceMatrix.needsUpdate=true})}
+/* Häuser an ihren echten Plätzen, weiter weg vereinfacht */
+function baueDorf(S,W,g,R){let b=new Bau(),n=0;const los=()=>{if(b.p.length){const m=b.netz(MF);m.castShadow=false;g.add(m)}b=new Bau()},H=S.LD.haus;
+  for(let i=0;i<H.length;i+=5){const x=H[i],u=H[i+1],l=kl(H[i+2]/10,6,46),br=kl(H[i+3]/10,5,24),a=H[i+4]/1000;S.lot(x,u);const d=Math.abs(S.d),r=Math.hypot(l,br)/2;if(d<S.bei(S.W,S.s)/2+r+(S.s>S.L-30?22:6))continue;let y=1e9;for(const[p,q]of[[0,0],[r*.7,r*.7],[-r*.7,r*.7],[r*.7,-r*.7],[-r*.7,-r*.7]])y=Math.min(y,S.hoehe(x+p,-u+q));y=Math.max(y,S.hoehe(x,-u)-2.5);const f=l*br,ge=f<60?1:f<190?2:f<420?3:4;
+    if(d<330)haus(b,x,y,-u,a,l,br,ge,R);else{b.r(x,y,-u,a);const h=2.8*ge+.3,X=br/2,Z=l/2,fi=h+X*.52;b.col(['#efe9dc','#8a6a4c','#d9cfbd'][R()*3|0]);b.k(-X,X,-5,h,-Z,Z);b.t(b.w(-X,h,Z),b.w(X,h,Z),b.w(0,fi,Z));b.t(b.w(X,h,-Z),b.w(-X,h,-Z),b.w(0,fi,-Z));b.col('#eef3fb');b.q(b.w(-X-1,h-.4,Z+1),b.w(0,fi+.3,Z+1),b.w(0,fi+.3,-Z-1),b.w(-X-1,h-.4,-Z-1));b.q(b.w(0,fi+.3,Z+1),b.w(X+1,h-.4,Z+1),b.w(X+1,h-.4,-Z-1),b.w(0,fi+.3,-Z-1))}
+    if(++n%25===0)los()}los();W.haeuser=n}
+/* Lifte auf ihren echten Trassen */
+function baueLift(S,W,g){const b=new Bau(),N=S.LD.nah,Bn=[];
+  for(const P of S.LD.lift){if(P.length<2)continue;const T=[[...P[0],0]];let L=0;for(let i=1;i<P.length;i++){L+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);T.push([...P[i],L])}if(L<150)continue;const ort=q=>{let i=1;while(i<T.length-1&&T[i][2]<q)i++;const A=T[i-1],B=T[i],f=(q-A[2])/Math.max(.01,B[2]-A[2]);return[A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f,Math.atan2(B[0]-A[0],B[1]-A[1])]};
+    const n=Math.max(2,Math.round(L/115)),St=[];for(let i=0;i<=n;i++){let q=L*i/n;for(let v=0;v<12;v++){const[x,u]=ort(q);S.lot(x,u);if(Math.abs(S.d)>S.bei(S.W,S.s)/2+5)break;q=Math.min(L,q+4)}const[x,u,h]=ort(q);St.push([x,S.hoehe(x,-u)+(i%n?12:6),-u,h])}
+    for(let r=0;r<3;r++)for(let i=1;i<n;i++)St[i][1]=Math.max(St[i][1],(St[i-1][1]+St[i+1][1])/2-5);
+    for(const[x,y,z,h]of St){const bo=S.hoehe(x,z);b.col('#8d979f');b.s([x,bo-2,z],[x,y+.3,z],.45,.28,8);b.r(x,y,z,h);b.k(-2.9,2.9,0,.3,-.2,.2);for(const v of[-1,1])b.k(v*2.6-.35,v*2.6+.35,-.2,.1,-1.3,1.3)}
+    const seil=(v,t)=>{const f=t*n,i=Math.min(n-1,f|0),k=f-i,A=St[i],B=St[i+1],h=A[3];return[mix(A[0],B[0],k)+Math.cos(h)*v*2.6,mix(A[1],B[1],k)-4*k*(1-k)*2.2,mix(A[2],B[2],k)+Math.sin(h)*v*2.6,h]};b.col('#1a1d21');for(const v of[-1,1])for(let i=0;i<n*4;i++)b.s(seil(v,i/n/4),seil(v,(i+1)/n/4),.04,.04,3);
+    for(const[q,sg]of[[0,1],[L,-1]]){const[x,u,h]=ort(q);S.lot(x,u);if(Math.abs(S.d)<S.bei(S.W,S.s)/2+16)continue;b.r(x,S.hoehe(x,-u),-u,h);b.col('#5d666f');b.k(-4,4,-4,5.5,-6*(sg>0?0:1)-1,6*(sg>0?1:0)+1);b.col('#eef3fb');b.k(-4.4,4.4,5.5,5.9,-6*(sg>0?0:1)-1.4,6*(sg>0?1:0)+1.4)}
+    Bn.push([seil,L,Math.round(L/60)])}
+  if(b.p.length)g.add(b.netz(MF));if(!Bn.length)return;
+  const k=new Bau();k.col('#30363d');k.s([0,0,0],[0,-2.2,0],.05,.05,4);k.col('#c8102e');k.k(-1,1,-4.4,-3.6,-1.2,1.2);k.col('#26323d');k.k(-.97,.97,-3.6,-2.6,-1.17,1.17);k.col('#eef1f4');k.k(-1,1,-2.6,-2.2,-1.2,1.2);const A=Bn.reduce((a,x)=>a+x[2]*2,0),m=new T3.InstancedMesh(k.geo(),MF,A);m.castShadow=true;m.frustumCulled=false;g.add(m);const o=new T3.Object3D();
+  W.zeit.push(t=>{let j=0;for(const[seil,L,n]of Bn)for(let i=0;i<n*2;i++){const v=i<n?-1:1,q=(((i%n)/n+(v<0?1:-1)*t*5/L)%1+1)%1,p=seil(v,q);o.position.set(p[0],p[1],p[2]);o.rotation.y=-p[3];o.updateMatrix();m.setMatrixAt(j++,o.matrix)}m.instanceMatrix.needsUpdate=true})}
