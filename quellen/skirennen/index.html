@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Schussfahrt – Ski-Weltcup</title>
+<meta name="claude:search" content="Schussfahrt ist ein 3D-Skirennspiel für PC und Tablet. Man fährt Abfahrt und Super-G auf sechs nachgebauten Weltcup-Strecken, darunter Streif, Lauberhorn und Stelvio, mit Sprüngen, Eis, Toren, Zwischenzeiten, Geist, Wiederholung und einer ganzen Weltcup-Saison. Verschneite Berge, Wald und Zielstadion. Auch: Skispiel, alpine downhill ski racing game, ähnlich wie Ski Challenge.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;1,700;1,900&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="stil.css">
+</head><body>
+<canvas id="gl" aria-label="3D-Ansicht der Rennstrecke"></canvas>
+<div id="hud" hidden>
+ <div id="uhr"><span id="nr">7</span><div><b id="zeit">0,00</b><small id="rest"></small></div><i id="diff" hidden></i></div>
+ <div id="absch" hidden></div>
+ <div id="tacho"><b id="kmh">0</b><small>km/h</small><canvas id="prof" width="360" height="90" aria-hidden="true"></canvas></div>
+ <div id="knoepfe"><button id="bKam">Kamera</button><button id="bPause">Pause</button></div>
+ <div id="ansage" role="status" hidden></div>
+</div>
+<div id="tast" hidden>
+ <div id="lenk"><i></i><span>Lenken: Finger nach links oder rechts ziehen</span></div>
+ <div id="rechts"><button id="tSprung">Sprung drücken</button><button id="tBrems">Bremsen</button><button id="tHock">Hocke</button></div>
+</div>
+<div id="menue" hidden>
+ <section id="links"><h1>Schussfahrt</h1><p id="unter">Abfahrt und Super-G im Ski-Weltcup</p><div id="liste"></div></section>
+ <section id="blatt"></section>
+</div>
+<div id="dlg" hidden><div id="dlgi"></div></div>
+<div id="lade"><b>Schussfahrt</b><div id="bal"><i></i></div><span id="ltx">Spiel wird geladen</span></div>
+<script src="js/three.js"></script>
+<script src="js/strecken.js"></script>
+<script src="js/physik.js"></script>
+<script src="js/grafik.js"></script>
+<script src="js/welt.js"></script>
+<script src="js/laeufer.js"></script>
+<script src="js/ton.js"></script>
+<script src="js/spiel.js"></script>
+</body></html>

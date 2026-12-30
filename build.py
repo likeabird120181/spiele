@@ -6,12 +6,13 @@ rd=lambda p:open(p,encoding='utf-8').read()
 def one(s,a,b,n=1):
     assert s.count(a)>=1,a[:80]
     return s.replace(a,b) if n==0 else s.replace(a,b,n)
-def ff(name,wt,f):
+def ff(name,wt,f,st='normal'):
     d=base64.b64encode(open(Q+'vendor/schriften/'+f,'rb').read()).decode()
-    return "@font-face{font-family:'%s';font-weight:%s;font-display:swap;src:url(data:font/woff2;base64,%s) format('woff2')}"%(name,wt,d)
+    return "@font-face{font-family:'%s';font-style:%s;font-weight:%s;font-display:swap;src:url(data:font/woff2;base64,%s) format('woff2')}"%(name,st,wt,d)
 F={'sofia':ff('Sofia Sans','100 900','sofia-sans-latin-wght-normal.woff2')+ff('Sofia Sans Condensed','100 900','sofia-sans-condensed-latin-wght-normal.woff2'),
  'over':''.join(ff('Overpass',w,'overpass-latin-%s-normal.woff2'%w) for w in(400,600,800)),
  'barlow':''.join(ff('Barlow',w,'barlow-latin-%s-normal.woff2'%w) for w in(400,500,600))+''.join(ff('Barlow Condensed',w,'barlow-condensed-latin-%s-normal.woff2'%w) for w in(500,600))}
+F['ski']=F['barlow']+ff('Barlow Condensed',700,'barlow-condensed-latin-700-normal.woff2')+''.join(ff('Barlow Condensed',w,'barlow-condensed-latin-%s-italic.woff2'%w,'italic') for w in(700,900))
 def putz(s,font):
     s=re.sub(r'<link[^>]*fonts\.googleapis[^>]*>','<style>@@F:%s@@</style>'%font,s,count=1)
     s=re.sub(r'<link[^>]*fonts\.(googleapis|gstatic)[^>]*>','',s)
@@ -38,6 +39,7 @@ def ordner(d,font): # U-Bahn, Straßenbahn, Skigebiet: index.html, stil.css, js/
 G['ubahn']=ordner('ubahn','over');G['tram']=ordner('strassenbahn','over')
 G['sbahn']=ordner('sbahn','over')
 G['berg']=ordner('pulverberg','barlow')
+G['ski']=ordner('skirennen','ski') # eigene, neuere three.js liegt in js/
 s=putz(rd(Q+'stellwerk/index.html'),'barlow')
 s=one(s,'https://claude.ai/artifact/VY2wtpkQwUDWwz3UQWzz8A#','@@URL@@#stell-',0)
 s=one(s,'Im neuen Fenster öffnen oder auf dem zweiten Gerät dieses Stellwerk öffnen und dort „Nur anzeigen“ wählen.','Im neuen Fenster öffnen. Das geht nur im selben Browser auf demselben Gerät.')
