@@ -103,7 +103,7 @@ function drawTrain(front,off,dir,first,open,side,tint,hy=zero,lim=null,ln=null){
 function lampen(s0,dir){const L=[],W1=[1,.93,.8],add=(s,x,y,i,c=W1)=>{const d=(s-s0)*dir;if(d<-26||L.length>15)return;L.push([P(s,x,y),i*clamp((170-d)/40,0,1),c])};
   for(let k=-3;k<34&&L.length<16;k++){const s=(Math.round(s0/10)+k*dir)*10;if(s<10||s>W.N-10)continue;const t=W.T[s],o=opp(s),z=s%20===0;
     if(t===0||t===6||t===7){if(!z)continue;const c=t===6?[1,.78,.5]:t===7?[.85,.93,1]:W.col[s]%2?[.88,.95,1]:W1;add(s,1.95,2.95,1.5,c);if(o>=DIV)add(s,o-0+(-1.95),2.95,1.5,c)}
-    else if(twin(t)){if(z){add(s,-2.45,2.8,1.6,t===8?[.6,.88,1]:W1)}}
+    else if(twin(t)){if(z){add(s,-2.45,2.8,1.6,W1)}}
     else if(t===4)add(s,2.2,4.4,.9),add(s,-6.4,4.4,.9);
     else if(t===5){if(!z)continue;const j=W.jn.find(j=>s>=j.s0&&s<j.s1);if(!j)continue;const w=jw(j,s),b=base(s),big=jyc(j,w)>7;for(const[q,g]of[[jzl(j,w),1],[jzr(j,w),-1]])add(s,jx(j,q+g*.6),b+(big?6.4:3.2),big?2.6:1.8)}
     else if(t===3){const q=W.st[stAt(s)];if(!q)continue;const m=q.k==='m'?q.nb&&k%4>1?nbM(q):-5.75:0,y=q.q.d==='h'?4.4:4.3;if(q.k==='m')add(s,m+(k%2?1.6:-1.6),y,.34);else add(s,k%2?3.6:-7.4,y,.34)}}

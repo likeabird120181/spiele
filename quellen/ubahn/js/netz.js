@@ -193,6 +193,10 @@ function world(R){
     return{j,q,o,free:OWN(j),h:!o&&hp+LEN>q.es?q.os:hp,c:o?j.s0+122:j.s1-48,p:OWN(j)?j.s0:o?(q.pass?q.es-40:q.es+150):j.s0-10}});
   for(const c of cr)if(!c.o&&!c.free){for(let i=sg.length-1;i>=0;i--)if(sg[i].t==='b'&&Math.abs(sg[i].s-c.p)<250)sg.splice(i,1);sg.push({s:c.p,t:'k'})}
   W.sg=sg.sort((a,b)=>a.s-b.s);for(const g of W.sg){const l=cr.filter(c=>!c.free&&c.p===g.s);if(l.length)g.x=l}
+  // Langsamfahrstellen bis 45 km/h: das Signal davor kündigt sie grün-gelb an. Fehlt eines im passenden Abstand, steht dort ein Vorsignal (v), das nie Halt zeigt
+  {const ls=[];for(let i=st[0].es;i<=N;i++)if(V[i]<=45&&V[i-1]>45)ls.push(i);
+    for(const z of ls)if(!W.sg.some(g=>z-g.s>=150&&z-g.s<=700)){const x=free(z-300);if(!st.some(q=>x>q.es-60&&x<q.es+175)&&z-x>=150&&!W.sg.some(g=>Math.abs(g.s-x)<60))W.sg.push({s:x,t:'v'})}
+    W.sg.sort((a,b)=>a.s-b.s);W.sg.forEach((g,i)=>{const n=W.sg[i+1]?.s??N,z=ls.find(z=>z>g.s&&(z<=n||z-n<250));if(z&&z-g.s<1200)g.lf=V[z]})}
   // Stoßstellen der Weichen: Zungenspitze und Herzstück, dazu die Weichen der Abstellanlagen
   W.kl=[205,240,N-240,N-205,...jn.flatMap(j=>[8,38,...(OWN(j)?[196,226]:[])].map(w=>js(j,w)))].sort((a,b)=>a-b);
   // Fahrplan aus idealer Fahrt
