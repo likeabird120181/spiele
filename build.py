@@ -50,14 +50,6 @@ s=one(s,"const ausHash=()=>{const h=location.hash.slice(1);","const ausHash=()=>
 s=one(s,"addEventListener('hashchange',","addEventListener('visibilitychange',()=>{if(document.hidden&&!anz)save()});addEventListener('hashchange',")
 s=one(s,"try{location.hash=v||'stellwerk'}catch{}","window.LH=''")
 G['stell']=s
-def dispo(f): # Zugdisposition: zwei Seiten, ein Kern
-    D=Q+'zugdispo/';s=putz(rd(D+f+'.html'),'barlow')
-    s=one(s,'<link rel="stylesheet" href="stil.css">','<style>'+rd(D+'stil.css')+'</style>');s=one(s,'<!--HILFE-->',rd(D+'hilfe.html'))
-    def js(m):
-        t=rd(D+m[2]);assert '</script' not in t
-        return '<script'+(m[1] or '')+'>'+t+'</script>'
-    return re.sub(r'<script( id="simcode")? src="([a-z]+\.js)"></script>',js,s)
-G['dispopc']=dispo('pc');G['dispotab']=dispo('tablet')
 p=putz(rd(Q+'portal/index.html'),'sofia')
 p=re.sub(r"A\+'[A-Za-z0-9]+'|'https://claude\.ai/artifact/[A-Za-z0-9]+'|'https://likeabird120181\.github\.io/spiele/#[a-z]+'","''",p);p=one(p,"const A='https://claude.ai/artifact/',G=","const G=")
 p=one(p,"url=k=>G.find(g=>g[0]===k)[3]","url=k=>'#'+k");p=one(p,'href="${g[3]}"','href="#${g[0]}"')
