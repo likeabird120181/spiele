@@ -3,7 +3,7 @@
 let wegV=1,dekoV=1,landV=1,gehV=1,baunV=1;
 let schoen=null,wegDing=null,dekoStand=-1;
 /* Schönheit je Feld und Bänke/Eimer je Wegfeld */
-function dekoIndex(){if(dekoStand===dekoV)return;dekoStand=dekoV;schoen=new Float32Array(N*N);wegDing=new Map();for(const d of S.deko){const K=KAT[d.k],x=d.x/Z|0,z=d.z/Z|0;if(K.ort==='weg'){const c=ci(x,z),o=wegDing.get(c)||{};(o[d.k]=o[d.k]||[]).push(d);wegDing.set(c,o);continue}const w=(K.sch||0)+(K.baum||0)*.35+(K.fels?.2:0);if(w)for(let a=-3;a<=3;a++)for(let c=-3;c<=3;c++)if(inn(x+a,z+c))schoen[ci(x+a,z+c)]+=w*(1-Math.hypot(a,c)/4.6)}}
+function dekoIndex(){if(dekoStand===dekoV)return;dekoStand=dekoV;schoen=new Float32Array(N*N);wegDing=new Map();for(const d of S.deko){const K=KAT[d.k],x=d.x/Z|0,z=d.z/Z|0;if(K.ort==='weg'){const c=ci(x,z),o=wegDing.get(c)||{};(o[d.k]=o[d.k]||[]).push(d);if(K.sitz)(o.sitz=o.sitz||[]).push(d);if(K.eimer)o.eimerda=1;if(K.trink)o.trink=1;if(K.plan)o.plan=Math.max(o.plan||0,K.plan);wegDing.set(c,o);if(!K.sch)continue}const w=(K.sch||0)+(K.baum||0)*.35+(K.fels?.2:0);if(w)for(let a=-3;a<=3;a++)for(let c=-3;c<=3;c++)if(inn(x+a,z+c))schoen[ci(x+a,z+c)]+=w*(1-Math.hypot(a,c)/4.6)}}
 const istWeg=(x,z)=>inn(x,z)&&S.P[ci(x,z)]>0,gehWeg=(x,z)=>istWeg(x,z)&&S.P[ci(x,z)]!==QW;
 
 /* Untergrund ebnen: '' oder Fehlertext. nur=1 prüft bloß */

@@ -91,3 +91,5 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:5px 0 5px
 #dialog>.auftrag{width:min(560px,100%)}.auftrag .inh>p{margin:4px 0 10px}.auftrag .unten{display:flex;gap:10px;padding:12px 18px 16px}.auftrag .unten .gross{flex:1}.tippz{background:var(--gelb);border-radius:12px;padding:9px 13px}.sieg{text-align:center;padding:16px 0}.sieg .med{width:84px;height:84px;border-width:11px}.sieg h2{font-size:38px}
 
 #menub:has([data-a^="szenario:"]) h1{font-size:clamp(36px,5.4vh,60px)}#menub:has([data-a^="szenario:"]) .karte{padding-top:.55vh;padding-bottom:.55vh;margin-bottom:.5vh}
+.testz{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:8px 0 4px}.testz div{background:#123d2b;color:#fff;border-radius:10px;padding:7px 4px;text-align:center}.testz b{display:block;font-size:18px;line-height:1.1}.testz small{font-size:11px;opacity:.85}
+.balken.drei_{grid-template-columns:78px 1fr 34px 62px}.balken.drei_ small{font-size:12px;color:#5b7268;text-align:right}

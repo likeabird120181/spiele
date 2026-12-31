@@ -100,6 +100,7 @@ tiger:T('Tiger','Tiger',3900,6,[1,3],{wald:.6,gras:.4},.12,1.5,3,7.0,220,{ge:'ti
 eisbaer:T('Eisbär','Eisbären',4300,6.5,[1,4],{schnee:.7,fels:.3},.3,0,3,7.2,450,{ge:'eis',nach:8,wurf:2,v:1.1,schwimmt:1,fu:30,leb:44,raub:1,t:'Braucht Eis und ein tiefes Becken.'}),
 elefant:T('Elefant','Elefanten',7800,8,[3,9],{savanne:.6,gras:.4},.1,.5,3,8.6,5000,{ge:'elefant',nach:12,wurf:1,v:1,watet:1,fu:46,leb:70,t:'Der Star. Braucht sehr viel Platz und eine Herde.',klug:1}),
 };
+for(const k in TIER)TIER[k].k_=k;
 for(const k in TIER)KAT['t_'+k]={...TIER[k],art:'tier',kat:'tier',tier:k};
 /* ── Gegenstände ── ort: frei, weg (am Wegrand), gehege */
 const D=(n,kat,p,ort,o)=>({n,kat,p,ort,art:'deko',...o});
@@ -197,6 +198,6 @@ function rle(a){const o=[];let l=a[0],n=0;for(const v of a){if(v===l)n++;else{o.
 const unrle=(o,C,n)=>{const a=new C(n);let i=0;for(let k=0;k<o.length;k+=2)for(let j=0;j<o[k+1];j++)a[i++]=o[k];return a};
 function einpacken(){const s={...S,n:N};s.H=pack(Int16Array.from(S.H,v=>Math.round(v*100)));for(const k of['B','P','E','O'])s[k]=rle(S[k]);s.W=rle(Array.from(S.W,v=>Math.round(v*100)/100));s.M=rle(Array.from(S.M,v=>Math.round(v*4)/4));
   s.gaeste=S.gaeste.length;s.leute=S.leute.map(l=>({id:l.id,k:l.k,n:l.n,x:+l.x.toFixed(1),z:+l.z.toFixed(1),geh:l.geh}));s.tiere=S.tiere.map(t=>{const{ziel,...r}=t;for(const k in r)if(typeof r[k]==='number')r[k]=Math.round(r[k]*1000)/1000;return r});
-  s.bau=S.bau.map(b=>{const{q,sitzer,zuege,tr,kette,feld,feldA,sp,pf,erl,...r}=b;return r});s.deko=S.deko.map(d=>[d.id,d.k,+d.x.toFixed(2),+d.z.toFixed(2),+d.r.toFixed(2),+d.s.toFixed(2)]);return JSON.stringify(s)}
+  s.bau=S.bau.map(b=>{const{q,sitzer,zuege,tr,kette,feld,feldA,sp,pf,erl,tf,pr_,...r}=b;return r});s.deko=S.deko.map(d=>[d.id,d.k,+d.x.toFixed(2),+d.z.toFixed(2),+d.r.toFixed(2),+d.s.toFixed(2)]);return JSON.stringify(s)}
 function auspacken(t){const s=JSON.parse(t);N=s.n;const q=N*N;s.H=Float32Array.from(unpack(s.H,Int16Array),v=>v/100);s.B=unrle(s.B,Uint8Array,q);s.P=unrle(s.P,Uint8Array,q);s.E=unrle(s.E,Uint16Array,q);s.O=unrle(s.O,Int32Array,q);s.W=unrle(s.W,Float32Array,q);s.M=unrle(s.M,Float32Array,q);
   s.deko=s.deko.map(a=>({id:a[0],k:a[1],x:a[2],z:a[3],r:a[4],s:a[5]}));const g=s.gaeste;s.gaeste=[];S=s;angebotFrei();nachLaden(g);return S}
