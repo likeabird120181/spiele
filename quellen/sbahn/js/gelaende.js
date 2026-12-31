@@ -21,7 +21,7 @@ const NP=[0,0];function nah(c,o,x,z){let b=1e18,q=0;for(const s of o){const u=c.
 function naechste(x,z,ohneF){let b=1e9,r=null;for(const[c,o]of feld(x,z)){if(ohneF&&c.id==='F')continue;const[s,d]=nah(c,o,x,z);if(Math.abs(d)<b){b=Math.abs(d);r=[c,s,d]}}return r}
 const fernH=(x,z)=>{let h=9+(fbm(x*.0011,z*.0011,3)-.45)*22;const o=sst(11800,16500,x)*sst(2600,-600,z),n=sst(-1500,-5200,z)*sst(3500,9000,x)*.8,w=sst(-1900,-5000,z)*.35;const b=Math.max(o,n,w);if(b>0){const r=1-Math.abs(fbm(x*.00042+3,z*.00042,5)*2.1-1);h+=b*(70+r*r*560+fbm(x*.004,z*.004,3)*60)}return h};
 // Halbe Breite des ebenen Bahnkörpers
-const breit=(c,s)=>{const i=clamp(s|0,0,c.N);let w=c.of[i]+6.5;for(const q of c.st)if(Math.abs(s-q.s)<PL/2+14)w=Math.max(w,q.q.k==='s'?12.5:12);if(istOst(c,s))w=Math.max(w,Math.max(ogl.b(s),obx(s)<190?ogl.c(s):0)+5.5);return w};
+const breit=(c,s)=>{const i=clamp(s|0,0,c.N);let w=c.of[i]+6.5;for(const q of c.st)if(Math.abs(s-q.s)<PL/2+14)w=Math.max(w,q.q.k==='s'?12.5:12);if(c.id==='F'&&hfx(s)<HFL)w=Math.max(w,gl7(s)+4.5);if(istOst(c,s))w=Math.max(w,Math.max(ogl.b(s),obx(s)<190?ogl.c(s):0)+5.5);return w};
 function trog(c,s){return c.id==='M'&&(s>8395&&s<8650||s>10000&&s<10240)}
 function hoehe(x,z){let sw=0,sh=0,mw=0;const F=feld(x,z),Q=[];
   for(const[c,o]of F){const[s,d]=nah(c,o,x,z),e=Math.abs(d);if(e>RW)continue;Q.push(c,s,d);const w=1-sst(300,1000,e);if(w<=0)continue;let r=-.8,a=0,b=0;if(c.id==='F'){const m=s+FERN.a;if(m>5900&&m<8300)continue}else{const g=c.o.g;r=punkte(g,s,1);a=punkte(g,s,2);b=punkte(g,s,3)}

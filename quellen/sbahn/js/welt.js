@@ -2,7 +2,7 @@
 /* ───── Nachladen der Welt rund um die Kamera, in Häppchen je Bild ───── */
 const SICHT=()=>[850,1150,1500][stufe()];
 const AB=new Map(),KA=new Map();let arbeit=null;
-function*abschnitt(c,i,A){const a=i*SEG,b=Math.min(c.N,a+SEG),o=ort(c,(a+b)/2);const S=new Sammler(...o);yield*gleise(S,c,a,b);yield*leitung(S,c,a,b);yield*bauwerke(S,c,a,b);laermschutz(S,c,a,b);A.add(S.bau());yield;if(c.id!=='F'){yield*signalbau(c,a,b,A);yield*querbau(c,a,b,A);yield*bahnhofbau(c,a,b,A);yield*umland(plan3(c,i),A)}}
+function*abschnitt(c,i,A){const a=i*SEG,b=Math.min(c.N,a+SEG),o=ort(c,(a+b)/2);const S=new Sammler(...o);yield*gleise(S,c,a,b);yield*leitung(S,c,a,b);yield*bauwerke(S,c,a,b);laermschutz(S,c,a,b);A.add(S.bau());yield;yield*signalbau(c,a,b,A);if(c.id!=='F'){yield*querbau(c,a,b,A);yield*bahnhofbau(c,a,b,A);yield*umland(plan3(c,i),A)}}
 function wunsch(x,z){const R=SICHT(),L=[];for(const id of TI){const c=TRS[id];for(let i=0;i*SEG<c.N;i++){const s=Math.min(c.N,i*SEG+SEG/2),d=Math.hypot(c.X[s]-x,c.Z[s]-z);if(d<R+120)L.push([d,'A',c.id+i,c,i])}}
   const n=Math.ceil(R/KG)+1,X=Math.floor(x/KG),Z=Math.floor(z/KG);for(let i=X-n;i<=X+n;i++)for(let j=Z-n;j<=Z+n;j++){const mx=(i+.5)*KG,mz=(j+.5)*KG,d=Math.hypot(mx-x,mz-z);if(d>R+180)continue;let f=0;if(d<R*.8){const q=naechste(mx,mz);if(q&&Math.abs(q[2])<215)f=1}L.push([d*.8+(f?0:200),'K',i+'|'+j,f,i,j])}return L.sort((a,b)=>a[0]-b[0])}
 let wx=1e9,wz=1e9,wl=[],wt=0;

@@ -113,7 +113,7 @@ class Sammler{constructor(x=0,y=0,z=0){this.o=[x,y,z];this.b=new Map();this.c=[1
  w(l,r,h){const f=this.f;return[f[0]+f[3]*l-f[4]*r,f[1]+h,f[2]+f[4]*l+f[3]*r]}
  v(p,n,u,v){const k=this.k,o=this.o;k.p.push(p[0]-o[0],p[1]-o[1],p[2]-o[2]);k.n.push(n[0],n[1],n[2]);k.u.push(u,v);k.c.push(this.c[0],this.c[1],this.c[2])}
  // Viereck in Weltpunkten a,b,c,d im Umlauf, Textur u0..u1 von a nach b, v0..v1 von a nach d
- q(a,b,c,d,u0=0,v0=0,u1=1,v1=1,N){let x=(b[1]-a[1])*(d[2]-a[2])-(b[2]-a[2])*(d[1]-a[1]),y=(b[2]-a[2])*(d[0]-a[0])-(b[0]-a[0])*(d[2]-a[2]),z=(b[0]-a[0])*(d[1]-a[1])-(b[1]-a[1])*(d[0]-a[0]);const m=Math.hypot(x,y,z)||1,n=N||[x/m,y/m,z/m];
+ q(a,b,c,d,u0=0,v0=0,u1=1,v1=1,N){let x=(b[1]-a[1])*(d[2]-a[2])-(b[2]-a[2])*(d[1]-a[1]),y=(b[2]-a[2])*(d[0]-a[0])-(b[0]-a[0])*(d[2]-a[2]),z=(b[0]-a[0])*(d[1]-a[1])-(b[1]-a[1])*(d[0]-a[0]);if(x*x+y*y+z*z<1e-12){const e=c[0]-a[0],f=c[1]-a[1],g=c[2]-a[2],h=d[0]-b[0],i=d[1]-b[1],k=d[2]-b[2];x=f*k-g*i;y=g*h-e*k;z=e*i-f*h}const m=Math.hypot(x,y,z)||1,n=N||[x/m,y/m,z/m];
   this.v(a,n,u0,v0);this.v(b,n,u1,v0);this.v(c,n,u1,v1);this.v(a,n,u0,v0);this.v(c,n,u1,v1);this.v(d,n,u0,v1);return this}
  t(a,b,c,ua=[0,0],ub=[1,0],uc=[.5,1]){let x=(b[1]-a[1])*(c[2]-a[2])-(b[2]-a[2])*(c[1]-a[1]),y=(b[2]-a[2])*(c[0]-a[0])-(b[0]-a[0])*(c[2]-a[2]),z=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);const m=Math.hypot(x,y,z)||1,n=[x/m,y/m,z/m];this.v(a,n,...ua);this.v(b,n,...ub);this.v(c,n,...uc);return this}
  l(l0,r0,h0,l1,r1,h1,l2,r2,h2,l3,r3,h3,u0,v0,u1,v1){return this.q(this.w(l0,r0,h0),this.w(l1,r1,h1),this.w(l2,r2,h2),this.w(l3,r3,h3),u0,v0,u1,v1)}

@@ -102,6 +102,16 @@ for(const[id,a]of[['M',310],['M',TRS.M.N-394],['B',310],['D',TRS.D.N-474]]){cons
 const OB=10650,OBL=290,obx=s=>Math.abs(s-OB),istOst=(c,s,m=OBL)=>c.id==='M'&&Math.abs(s-OB)<m;
 const ogl={a:s=>an(TRS.M.of,s)+4.4*(1-sst(88,235,obx(s))),b:s=>2+19*(1-sst(92,OBL,obx(s))),c:s=>ogl.b(s)+4.4*(1-sst(92,190,obx(s)))};
 for(const[v,x,lat,par]of[[-1,235,s=>-ogl.a(s),s=>-an(TRS.M.of,s)],[1,OBL,ogl.b,s=>an(TRS.M.of,s)],[1,235,ogl.a,s=>an(TRS.M.of,s)],[1,190,ogl.c,ogl.b]]){const a=OB-x,L=2*x,dl=k=>Math.abs(lat(a+k)-par(a+k)),w={h:TRS.M,neben:1,a,b:a+L,L,v0:v,sg:v,dl,lat,stamm:[par],haupt:par!==ogl.b,k:e=>{let l=0,r=L/2;for(let i=0;i<30;i++){const m=(l+r)/2;dl(m)<e?l=m:r=m}return l}};w.kA=w.k(.012);WEI.push(w)}
+/* Fernbahn am Hauptbahnhof: Gleis 7 neben dem Bahnsteig, an beiden Enden über Weichen mit dem südlichen Ferngleis verbunden (Maße der Trasse F) */
+const HF=8150-FERN.a,HFL=282,hfx=s=>Math.abs(s-HF),gl7=s=>2+9*(1-sst(114,HFL,hfx(s)));
+{const a=HF-HFL,L=2*HFL,w={h:TRS.F,neben:1,a,b:a+L,L,v0:1,sg:1,dl:k=>gl7(a+k)-2,lat:gl7,stamm:[()=>2],haupt:true,k:e=>{let l=0,r=L/2;for(let i=0;i<30;i++){const m=(l+r)/2;gl7(a+m)-2<e?l=m:r=m}return l}};w.kA=w.k(.012);WEI.push(w)}
+/* Überleitstellen: zwei gegenläufige Verbindungen hintereinander, damit man aus beiden Richtungen aufs Gegengleis und zurück kommt.
+   UEL: Abschnitt zwischen zwei Bahnhöfen mit Überleitstelle bei P und Q, bau: Anfang einer möglichen Baustelle */
+const UEL=[{k:'M',P:1920,Q:3045,bau:2620},{k:'M',P:3775,Q:4770,bau:4380},{k:'M',P:12310,Q:13265,bau:12770},{k:'B',P:2010,Q:2710,bau:2370},{k:'D',P:3110,Q:4300,bau:3900}],UE=104;
+const verbindung=(h,a,v0)=>{const L=84,dl=k=>4*sst(0,L,k),w={h,a,b:a+L,L,v0,sg:-v0,dl,ueber:1,lat:s=>v0*2-v0*dl(s-a),stamm:[()=>-2,()=>2],k:e=>{let l=0,r=L;for(let i=0;i<30;i++){const m=(l+r)/2;dl(m)<e?l=m:r=m}return l}};w.kA=w.k(.012);WEI.push(w);return w};
+for(const u of UEL){u.p=[u.P,u.Q].map(a=>[verbindung(TRS[u.k],a,1),verbindung(TRS[u.k],a+UE,-1)])}
+/* Fahrweg auf dem Gegengleis: Seitenlage, solange eine Störung oder Baustelle das eigene Gleis d sperrt. von/bis in Fahrtrichtung */
+const gegenlage=(u,d,s)=>{const[a,b]=d>0?u.p:[u.p[1],u.p[0]],x=a[0],y=b[1];return(s-(d>0?x.a:x.b))*d<=0||(s-(d>0?y.b:y.a))*d>=0?null:s>=x.a&&s<=x.b?x.lat(s):s>=y.a&&s<=y.b?y.lat(s):-d*2};
 // Seitenlage des eigenen Gleises einer Linie: Die S2 hält am Ostbahnhof außen
 const spur=(l,c,s,d)=>d*(l.id==='S2'&&istOst(c,s,235)?ogl.a(s):c.of[s]);
 
@@ -117,18 +127,26 @@ for(const k of['M','B','D'])for(const d of[1,-1]){const c=TRS[k],L=[],P=c.st.map
   if(k==='M')L.push({s:d>0?mB-130:mD+130,t:'w'});if(k==='B'&&d>0)L.push({s:c.N-130,t:'w'});if(k==='D'&&d<0)L.push({s:144,t:'w'});
   L.sort((a,b)=>a.s-b.s);const E=[...L];for(let i=1;i<E.length;i++){const a=E[i-1].s,b=E[i].s,n=Math.round((b-a)/800);for(let j=1;j<n;j++)L.push({s:Math.round(a+(b-a)*j/n),t:'b'})}
   L.sort((a,b)=>(a.s-b.s)*d);L.forEach((g,i)=>{g.c=k;g.d=d;g.i=i;g.k=k+(d>0?'+':'-')+i;g.nr=++sigNr;g.zug=null});SIG[k+d]=L}
+// Signale der Fernbahn: Einfahrt und Ausfahrt am Hauptbahnhof, dazwischen Blocksignale. u: Weg in Fahrtrichtung
+for(const d of[1,-1]){const N=TRS.F.N;SIG['F'+d]=[-3,-2,-1,'e','a',1,2].map(q=>q==='a'?HF+d*120:q==='e'?HF-d*330:q<0?HF-d*(330-q*850):HF+d*(120+q*600)).map(s=>Math.abs(s-Math.round(s/58)*58)<10?Math.round(s/58)*58-d*12:s).filter(s=>s>150&&s<N-250).map((s,i)=>({s,t:'f',c:'F',d,i,u:d>0?s:N-s,nr:++sigNr,bild:0}))}
+// Signale an Gleisen, auf denen Züge nur warten: [Trasse, s, Richtung, Seitenlage]
+const SIGX=[['F',HF+120,1,11+3.1],['F',HF-120,-1,11-3.1],['M',OB+93,1,21+2.2],['M',OB-93,-1,21-3],['M',OB+93,1,25.4+3],['M',OB-93,-1,25.4-2.2]].map(([c,s,d,lat])=>({c,s,d,lat,t:'x',nr:++sigNr,bild:0}));
 const BEL=new Map(); // Belegung: Abschnitt -> Zug
-function weg(L,d){ // Fahrweg einer Linie in Fahrtrichtung, 1 m Raster, Mitte des eigenen Gleises
+function weg(L,d,um){// um: Abschnitt aus UEL, in dem auf dem Gegengleis gefahren wird
+  const gl=(w,s)=>um&&w.k===um.k?gegenlage(um,d,s):null; // Fahrweg einer Linie in Fahrtrichtung, 1 m Raster, Mitte des eigenen Gleises
   const W=(d>0?L.w:[...L.w].reverse()).map(([k,a,b])=>({c:TRS[k],k,a:d>0?a:b,b:d>0?b:a,l:b-a}));let n=0;for(const w of W){w.u=n;n+=w.l}
   const p={L,d,W,N:n,X:new Float64Array(n+1),Y:new Float64Array(n+1),Z:new Float64Array(n+1),A:new Float64Array(n+1),K:new Float32Array(n+1),V:new Float32Array(n+1),T:new Uint8Array(n+1),st:[],sg:[]};
-  const o=[0,0,0];for(const w of W)for(let i=0;i<=w.l;i++){const s=w.a+d*i,u=w.u+i;ort(w.c,s,spur(L,w.c,s,d),0,o);p.X[u]=o[0];p.Y[u]=o[1];p.Z[u]=o[2];p.K[u]=w.c.K[s]*d;p.V[u]=L.id==='S2'&&istOst(w.c,s,235)?Math.min(60,w.c.V[s]):w.c.V[s];p.T[u]=w.c.T[s]}
+  const o=[0,0,0];for(const w of W)for(let i=0;i<=w.l;i++){const s=w.a+d*i,u=w.u+i;const gg=gl(w,s);ort(w.c,s,gg??spur(L,w.c,s,d),0,o);p.X[u]=o[0];p.Y[u]=o[1];p.Z[u]=o[2];p.K[u]=w.c.K[s]*d;p.V[u]=L.id==='S2'&&istOst(w.c,s,235)?Math.min(60,w.c.V[s]):w.c.V[s];if(gg!==null)p.V[u]=Math.min(p.V[u],um.art===1&&gg===-d*2&&gl(w,s+90)===-d*2&&gl(w,s-90)===-d*2?80:60);p.T[u]=w.c.T[s]}
   for(let i=0;i<=n;i++){const a=Math.max(0,i-1),b=Math.min(n,i+1);p.A[i]=Math.atan2(p.Z[b]-p.Z[a],p.X[b]-p.X[a])}for(let i=1;i<=n;i++){while(p.A[i]-p.A[i-1]>Math.PI)p.A[i]-=2*Math.PI;while(p.A[i]-p.A[i-1]<-Math.PI)p.A[i]+=2*Math.PI}
   const g=new Float64Array(n+1);for(let i=0;i<=n;i++)g[i]=(p.Y[Math.min(n,i+10)]-p.Y[Math.max(0,i-10)])/(Math.min(n,i+10)-Math.max(0,i-10));p.G=g;
   for(const w of W){const in_=s=>(s-w.a)*d>=0&&(w.b-s)*d>=0,U=s=>w.u+(s-w.a)*d;for(const q of w.c.st)if(in_(q.s))p.st.push({...q,u:U(q.s),aus:L.id==='S2'&&q.n==='Ostbahnhof'?1:0,side:q.q.k==='m'&&!(L.id==='S2'&&q.n==='Ostbahnhof')?-1:1});for(const x of SIG[w.k+d])if(in_(x.s)&&Math.abs(x.s-w.b)>1)p.sg.push({x,u:U(x.s)})}
   p.st.sort((a,b)=>a.u-b.u);p.sg.sort((a,b)=>a.u-b.u);
+  let ein=null;if(um){const w=W.find(w=>w.k===um.k),U=s=>w.u+(s-w.a)*d,s0=d>0?um.P:um.Q+UE+84,s1=d>0?um.Q+UE+84:um.P;p.um={u0:U(s0),u1:U(s1)};p.sg=p.sg.filter(g=>!(g.u>p.um.u0&&g.u<p.um.u1));ein=p.sg.filter(g=>g.u<p.um.u0).pop()}
   // Belegungen je Abschnitt zwischen zwei Signalen; Abschnitt −1 liegt vor dem ersten Signal
   const bl=(u0,u1)=>{const r=new Set();for(const w of W){const a=Math.max(u0,w.u),b=Math.min(u1,w.u+w.l);if(b-a<2)continue;const s0=w.a+d*(a-w.u)+d,s1=w.a+d*(b-w.u)-d,S=SIG[w.k+d];let i=-1;S.forEach((g,j)=>{if((g.s-s0)*d<=0)i=j});r.add(w.k+(d>0?'+':'-')+i);for(let j=i+1;j<S.length;j++)if((s1-S[j].s)*d>0)r.add(S[j].k)}return r};
   p.sg.forEach((g,i)=>{g.i=i;g.e=p.sg[i+1]?.u??n;g.r=bl(g.u,g.e)});p.r0=bl(0,p.sg[0].u);
+  // Das Ausfahrsignal vor dem Gegengleis braucht alle Abschnitte der Gegenrichtung
+  if(ein){const S=SIG[um.k+-d],a=Math.min(um.P,um.Q)-3,b=um.Q+UE+87;S.forEach((g,j)=>{const e=S[j+1]?.s??(d>0?0:TRS[um.k].N);if(Math.max(g.s,e)>a&&Math.min(g.s,e)<b)ein.r.add(g.k)})}
   const x=(k,s)=>{for(const w of W)if(w.k===k&&(s-w.a)*d>=0&&(w.b-s)*d>=0)return w.u+(s-w.a)*d;return-1};
   const hat=k=>W.some(w=>w.k===k),kr=(n,u)=>{const g=[...p.sg].reverse().find(g=>g.u<u);if(g)g.r.add(n)};
   // Niveaugleiche Kreuzungen an den beiden Abzweigen
@@ -141,8 +159,8 @@ function weg(L,d){ // Fahrweg einer Linie in Fahrtrichtung, 1 m Raster, Mitte de
   for(const w of WEI){const an_=w.c?hat(w.c.id)?w.c:TRS.M:w.h,s=k=>w.c?an_===w.c?w.sB(k):w.sM(k):w.a+k;
    const v=d; // eigenes Gleis: rechts in Fahrtrichtung
    if(w.c){wk(an_.id,s(w.kA));wk(an_.id,s(w.k(HERZ)));const quer=an_===w.c?v===-w.sg:v===w.sg;if(quer)for(const e of[4-HERZ,4,4+HERZ])wk(an_.id,s(w.k(e)))}
-   else if(w.neben){if(w.haupt&&x('M',w.a)>=0&&d===w.v0)for(const k of[w.kA,w.k(HERZ),w.L-w.k(HERZ),w.L-w.kA])wk('M',w.a+k)}
-   else if(x(w.h.id,w.a)>=0){const eig=v===w.v0;wk(w.h.id,eig?w.a+w.kA:w.b-w.kA);wk(w.h.id,eig?w.a+w.k(HERZ):w.b-w.k(HERZ))}}
+   else if(w.h===TRS.F)continue;else if(w.neben){if(w.haupt&&x('M',w.a)>=0&&d===w.v0)for(const k of[w.kA,w.k(HERZ),w.L-w.k(HERZ),w.L-w.kA])wk('M',w.a+k)}
+   else if(x(w.h.id,w.a)>=0){const m=um&&w.h.id===um.k?gegenlage(um,d,(w.a+w.b)/2):null;if(m!==null&&Math.abs(m)<1.9){for(const k of[w.kA,w.k(HERZ),w.L-w.k(HERZ),w.L-w.kA])wk(w.h.id,w.a+k);continue}const eig=(m!==null?-v:v)===w.v0;wk(w.h.id,eig?w.a+w.kA:w.b-w.kA);wk(w.h.id,eig?w.a+w.k(HERZ):w.b-w.k(HERZ))}}
   p.kl.sort((a,b)=>a-b);
   return p}
 const WEG=LIN.map(L=>[weg(L,1),weg(L,-1)]);
