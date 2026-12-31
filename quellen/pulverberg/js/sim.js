@@ -7,26 +7,11 @@ let SUB=2,MF=1,HS,HF,HD;
 let staticDirty=true,terrDirty=true,fieldDirty=true,miniDirty=true,treeDirty=true;
 const idx=(x,y)=>y*(N+1)+x,ti=(x,y)=>y*N+x,inb=(x,y)=>x>=0&&y>=0&&x<N&&y<N,cell=(x,y)=>ti(clamp(x|0,0,N-1),clamp(y|0,0,N-1));
 
-function newGame(k,sb,gen){const M=k===10?zufall(gen.s,gen.n):mapOf(k);N=M.N;const e0=E(),h=new Float32Array((N+1)**2),r=M.lr||5;
-  const lakes=[M.lake,M.lake2].filter(Boolean).map((l,i)=>({x:l[0],y:l[1],r:i?r*.8:r}));
-  const coast=x=>N*.8+(noise(x/22,3,M.s+50)-.5)*26+(noise(x/7,5,M.s+51)-.5)*6+Math.max(0,x-N*.62)*1.1; // Meer im Vordergrund links
-  for(let y=0;y<=N;y++)for(let x=0;x<=N;x++){let v=0;const wx=x+(noise(x/16,y/16,M.s+20)-.5)*14,wy=y+(noise(x/16,y/16,M.s+21)-.5)*14;for(const[px,py,H0,R0,pw]of M.p){const d=Math.hypot(wx-px,wy-py);v=Math.max(v,H0*Math.max(0,1-d/R0)**pw)}
-    const rg=(k,q)=>1-Math.abs(noise(x/k,y/k,M.s+q)*2-1),a=rg(24,3),b=rg(12,4),c=rg(6,5);v+=M.rug*((a-.55)+(b-.5)*.55*a+(c-.5)*.24)*clamp(v/22,.08,1)+(noise(x/8,y/8,M.s)-.4)*3+2;h[idx(x,y)]=Math.max(0,v)}
-  if(M.ero)erode(h,M);
-  for(let y=0;y<=N;y++)for(let x=0;x<=N;x++){const i=idx(x,y);let v=h[i];
-    if(M.sea){const d=coast(x)-y;v=d<0?.2:Math.min(v,.4+d*1.5+(d>4?(d-4)*1.2:0))}
-    const e=Math.hypot(x-e0,y-e0),t=clamp((e-8)/14,0,1);v=lerp(2,v,t*t*(3-2*t));
-    lakes.forEach(l=>{const q=clamp((Math.hypot(x-l.x,(y-l.y)*1.1)-l.r)/11,0,1);v=lerp(M.lz||2,v,q*q*(3-2*q))});h[i]=Math.max(0,v)}
-  const I=Array.from(h);relax(I,M.mx);for(let i=0;i<I.length;i++)I[i]=Math.round(I[i]*100)/100;
-  const T=new Array(N*N).fill(0),U=new Array(N*N).fill(0);
-  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const z=I[idx(x,y)],e=Math.hypot(x-e0,y-e0);
-    if(lakes.some(l=>Math.hypot(x+.5-l.x,(y+.5-l.y)*1.1)<l.r-.6)||M.sea&&e>9&&y+.5>coast(x+.5)+.3){U[ti(x,y)]=4;continue}
-    const f=noise(x/6,y/6,M.s+7)*.75+hash(x,y,M.s)*.35-(z>M.tl?(z-M.tl)*.05:0)+(M.wald||0);if(e>9&&f>.58&&slope(I,x,y)<3.2)T[ti(x,y)]=1+(hash(x,y,5)*8|0);
-    if(x>=e0-4&&x<=e0+7&&y>=e0-4&&y<=e0+4)U[ti(x,y)]=5}
-  G={v:1,n:N,mx:M.mx,map:k,h:I,tree:T,surf:U,lifts:[],pistes:[],bld:[],money:M.m,loan:Math.round(M.m/2e4)*1e4,day:1,min:480,price:28,rating:400,wx:'sun',goal:0,hist:[],today:{},nid:1,rep:55,total:0,ng:0,guestsDay:0,lw:1};
-  if(gen)G.gen=gen;if(M.sea)G.sea=1;
+function newGame(k,sb,gen){const M=mapOf(k),g=M.zuf?gen:M.gen,L=gelaende(g);N=L.n;const[x,y]=L.dorf;
+  G={v:1,n:N,mx:L.mx,map:k,dorf:[x,y],blick:L.blick,tl:Math.round(L.tl),h:L.h,tree:L.tree,surf:L.surf,lifts:[],pistes:[],bld:[],money:M.m,loan:Math.round(M.m/2e4)*1e4,day:1,min:480,price:28,rating:400,wx:'sun',goal:0,hist:[],today:{},nid:1,rep:55,total:0,ng:0,guestsDay:0,lw:1,v2:1,v3:1};
+  if(M.zuf)G.gen=g;if(L.sea)G.sea=L.sea;
   if(sb)Object.assign(G,{sb:true,money:1e9,loan:0,crowd:1});
-  addB('kasse',e0,e0,0);addB('park',e0+4.5,e0-2,0);addB('park',e0+4.5,e0+1,0);load(G)}
+  addB('kasse',x,y,0);addB('park',x+4.5,y-2,0);addB('park',x+4.5,y+1,0);load(G)}
 /* Wassertropfen graben Täler und Grate */
 function erode(h,M){const W=N+1,k=1/36,r=rng(M.s+9),n=N*N*.9*M.ero|0;for(let i=0;i<h.length;i++)h[i]*=k;
   for(let d=0;d<n;d++){let x=r()*(N-1),y=r()*(N-1),dx=0,dy=0,v=1,w=1,s=0;
@@ -71,15 +56,16 @@ const corners=r=>[[-1,-1],[1,-1],[1,1],[-1,1],[0,0]].map(([i,j])=>[r.x+i*r.w*Mat
 const baseZ=b=>{const z=corners(rect(b)).map(c=>hS(...c));return BT[b.t].deco&&b.t!=='aus'?z[4]:z.reduce((a,v)=>a+v,0)/5};
 const stats=R=>[{x:R.ax,y:R.ay},{x:R.bx,y:R.by},...(R.mid?[R.mid]:[])].map(q=>({x:q.x,y:q.y,a:R.ang,w:1.1,d:.65}));
 const bcap=b=>Math.round(BT[b.t].cap*(b.terr?1.5:1));
-const brun=b=>(BT[b.t].run||0)*(isFood(BT[b.t])?[.75,1,1.5][b.ql??1]:1)*(b.terr?1.15:1);
+const brun=b=>b.t==='garage'?BT.garage.run+(b.fl||[]).reduce((a,f)=>a+RAUPE[f.k].run,0)*(b.sch?1.6:1):(BT[b.t].run||0)*(isFood(BT[b.t])?[.75,1,1.5][b.ql??1]:1)*(b.terr?1.15:1);
 
 function load(g){G=g;N=g.n||64;H=G.h;tree=G.tree;surf=G.surf;guests=[];haz=[];G.today=G.today||{};G.lw=G.lw||1;
   for(const b of G.bld)if(b.cx===undefined){const w=BT[b.t].w,d=BT[b.t].d,r=b.r|0;b.cx=b.x+(r&1?d:w)/2;b.cy=b.y+(r&1?w:d)/2;b.a=-r*Math.PI/2;delete b.x;delete b.y;delete b.r}
   smoothH();rt={l:{},p:{},b:{}};G.lifts.forEach(deriveL);G.pistes.forEach(deriveP);
   if(!G.v2){G.v2=1;for(const p of G.pistes)if(p.net===undefined&&!p.kind&&rt.p[p.id].mx>24)p.net=1} // ältere Spielstände hatten Fangzäune an Kurven gratis
+  if(!G.v3){G.v3=1;const g=G.bld.find(b=>b.t==='garage');if(g){const P=G.pistes.map(p=>[p,rt.p[p.id]]);g.fl=[{k:'std',z:100}];if(P.some(([p])=>p.b<2))g.fl.push({k:'mini',z:100});if(P.some(([p,T])=>T.mx>48&&p.care!==2))g.fl.push({k:'winde',z:100});if(P.some(([p])=>p.kind==='fun'))g.fl.push({k:'park',z:100})}} // alte Stände bekommen passende Raupen
   G.bld.forEach(deriveB);treeDirty=true;derive();burst=Math.min(G.ng||0,400);follow=null}
 let burst=0,follow=null;
-function deriveB(b){const o=rt.b[b.id]||{in:0};Object.assign(o,{b,T:BT[b.t],cx:b.cx,cy:b.cy,z:baseZ(b)});if(BT[b.t].veh&&!o.veh)o.veh={k:BT[b.t].veh,x:o.cx,y:o.cy,st:'idle',a:b.a,h:0};rt.b[b.id]=o}
+function deriveB(b){const o=rt.b[b.id]||{in:0};Object.assign(o,{b,T:BT[b.t],cx:b.cx,cy:b.cy,z:baseZ(b)});if(BT[b.t].veh&&!o.veh)o.veh={k:BT[b.t].veh,x:o.cx,y:o.cy,st:'idle',a:b.a,h:0};if(b.t==='garage'){if(!b.fl)b.fl=[{k:'std',z:100}];const a=o.fl||[];o.fl=b.fl.map(r=>a.find(v=>v.r===r)||{k:'cat',r,x:o.cx,y:o.cy,st:'idle',a:b.a,h:0})}rt.b[b.id]=o}
 
 /* ───────── Lifte ───────── */
 function deriveL(l){const T=LT[l.t],ax=l.a[0]+.5,ay=l.a[1]+.5,bx=l.b[0]+.5,by=l.b[1]+.5,L=Math.hypot(bx-ax,by-ay),dx=(bx-ax)/L,dy=(by-ay)/L;
@@ -138,7 +124,7 @@ function derive(){occ=new Int32Array(N*N);ptile=new Int32Array(N*N);
   for(const l of G.lifts){const R=rt.l[l.id],top=(x,y)=>G.pistes.filter(p=>{const n=near(rt.p[p.id],x,y);return n.d<5&&n.s<rt.p[p.id].len*.8});R.topT=top(R.bx,R.by);R.topM=R.mid?top(R.mid.x,R.mid.y):[];R.top=[...new Set([...R.topT,...R.topM])]}
   for(const p of G.pistes){const T=rt.p[p.id],e=at(T,T.len);T.br=[];
     T.from=G.lifts.some(l=>rt.l[l.id].top.includes(p))||G.pistes.some(q=>q!==p&&near(rt.p[q.id],T.X[0],T.Y[0]).d<4);
-    T.to=G.lifts.some(l=>Math.hypot(rt.l[l.id].ax-e.x,rt.l[l.id].ay-e.y)<7)||G.pistes.some(q=>{const n=near(rt.p[q.id],e.x,e.y);return q!==p&&n.d<4&&n.s<rt.p[q.id].len*.85})||Math.hypot(e.x-E(),e.y-E())<10;T.ok=T.from&&T.to;
+    T.to=G.lifts.some(l=>Math.hypot(rt.l[l.id].ax-e.x,rt.l[l.id].ay-e.y)<7)||G.pistes.some(q=>{const n=near(rt.p[q.id],e.x,e.y);return q!==p&&n.d<4&&n.s<rt.p[q.id].len*.85})||Math.hypot(e.x-EX(),e.y-EY())<10;T.ok=T.from&&T.to;
     T.hz=hazard(T,p.b);T.mast=G.bld.some(b=>b.t==='mast'&&near(T,b.cx,b.cy).d<14);
     for(const q of G.pistes)if(q!==p){const Q=rt.p[q.id],n=near(T,Q.X[0],Q.Y[0]);if(n.d<3&&n.s>2&&n.s<T.len*.9)T.br.push({s:n.s,q})}
     for(const l of G.lifts){const R=rt.l[l.id],n=near(T,R.ax,R.ay);if(n.d<3&&n.s>3&&n.s<T.len*.85)T.br.push({s:n.s,l})}}
@@ -191,9 +177,9 @@ function suit(g,p,rec){const T=rt.p[p.id];if(!T)return-1;const d=rec?T.rec:T.dif
 const sees=(g,p)=>g.seen[p.id]||0;
 function findB(g,use,max){let r=null,m=max;for(const b of G.bld){const o=rt.b[b.id],T=o.T;if(!(use==='rest'?T.rest:T.use===use)||o.in>=bcap(b)||b.price>g.cash)continue;if(T===BT.stube&&g.cash<b.price*1.5)continue;const c=cost(g,o.cx,o.cy)-(T.app||0)-(b.terr&&G.wx==='sun'?1.5:0)+rnd(3);if(c<m){m=c;r=o}}return r}
 const KAT={food:'Gastronomie',apres:'Gastronomie',wc:'Toiletten',rent:'Verleih und Kurse',sled:'Verleih und Kurse',school:'Verleih und Kurse',eis:'Eislaufen'};
-function visit(g,o){walk(g,o.cx+rnd(-.3,.3),o.cy+rnd(-.3,.3),()=>{if(!rt.b[o.b.id]||o.in>=bcap(o.b))return decide(g);o.in++;g.st='in';g.b=o;g.t=o.T.t*rnd(.7,1.3);
+function visit(g,o){walk(g,o.cx+rnd(-.3,.3),o.cy+rnd(-.3,.3),()=>{if(!rt.b[o.b.id]||o.in>=bcap(o.b))return decide(g);o.in++;g.st='in';g.b=o;g.t=o.T.t*rnd(.7,1.3)*(isFood(o.T)?tm('gast',[1.25,1,.8]):1);
   const b=o.b,p=b.price;g.cash-=p;b.cust++;b.inc+=p;if(p)pay(KAT[o.T.use],p);
-  const q=b.ql??1,ok=o.T.price*(isFood(o.T)?[.8,1,1.35][q]:1);if(p>ok*1.35){g.hap-=6;think(g,`${o.T.n}: Das ist mir zu teuer.`)}else g.hap+=(o.T.use==='wc'?2:4)+(o.T.hap||0)+(isFood(o.T)?[-2,0,3][q]:0)})}
+  const q=b.ql??1,ok=o.T.price*(isFood(o.T)?[.8,1,1.35][q]:1);if(p>ok*1.35){g.hap-=6;think(g,`${o.T.n}: Das ist mir zu teuer.`)}else g.hap+=(o.T.use==='wc'?2:4)+(o.T.hap||0)+(isFood(o.T)?[-2,0,3][q]+tm('gast',[-1,0,1.5]):0)})}
 function leaveB(g){const o=g.b;o.in--;const T=o.T,u=T.use;if(u==='food'){g.hun=T.sat;g.bla+=18;if(T.rest){g.ene=Math.min(100,g.ene+35);think(g,'Schön warm in der Hütte.')}
     if(o.z>38&&T!==BT.kiosk&&(G.wx==='sun'||G.wx==='cloud')){g.hap+=3;think(g,`${T.n}: Was für eine Aussicht beim Essen!`)}else if(T===BT.stube)think(g,'In der Gourmetstube war es köstlich.');else if(T===BT.schirm)think(g,'An der Schirmbar ist immer etwas los.')}
   if(u==='apres'){g.ap=1;think(g,'Après-Ski! Der perfekte Abschluss.')}if(u==='eis'){g.eis=1;g.ene-=6;think(g,'Eislaufen war mal etwas anderes!')}
@@ -230,7 +216,7 @@ function lap(g,p){const T=rt.p[p.id],m=T.g.reduce((a,v)=>a+v,0)/T.n,v=(8.5+g.sk*
 function zeit(g,p){const s=lap(g,p),B=p.best=p.best||[],rec=!B.length||s<B[0].s;p.last={n:g.n,s};B.push({n:g.n,s:Math.round(s*100)/100,d:G.day});B.sort((a,b)=>a.s-b.s);B.length=Math.min(B.length,8);
   if(p.dd!==G.day){p.dd=G.day;p.day1=null}if(!p.day1||s<p.day1.s)p.day1={n:g.n,s};
   if(rec&&B.length>3){g.hap+=14;think(g,`Streckenrekord auf ${p.name}!`);say(`Streckenrekord auf ${p.name}: ${g.n} in ${uhr(s)}!`,g.x,g.y);if(follow===g)snd('win')}else{g.hap+=3;think(g,`${uhr(s)} auf ${p.name}, nächstes Mal bin ich schneller.`)}}
-function endSki(g){const p=g.p,T=rt.p[p.id],fun=p.kind==='fun',sv=suit(g,p,!fun),rep=sees(g,p);g.runs++;g.seen[p.id]=rep+1;p.runs=(p.runs||0)+1;if(p.care!==2)p.q=Math.max(0,p.q-.17*30/T.len*(p.flat?.65:1));
+function endSki(g){const p=g.p,T=rt.p[p.id],fun=p.kind==='fun',sv=suit(g,p,!fun),rep=sees(g,p);g.runs++;g.seen[p.id]=rep+1;p.runs=(p.runs||0)+1;if(p.care!==2)p.q=Math.max(0,p.q-.17*30/T.len*tm('pist',[1.35,1,.75])*(p.flat?.65:1));
   let d=sv>.8?5:sv>.3?2.5:sv>-.2?.5:-7;if(sv<-.2)think(g,fun?`Im ${p.name} wurde mir ganz anders.`:T.rec>T.dif?`${p.name} ist viel steiler als ausgeschildert!`:`${p.name} war mir viel zu steil!`);else if(!g.sl&&!p.kind&&sv<.2&&g.sk===2)think(g,T.rec<T.dif?`${p.name} soll ${DIF[T.dif].n} sein? Viel zu flach!`:`${p.name} ist etwas langweilig.`);
   if(p.kind==='race'&&g.s0<2&&g.s>=T.len-.1)zeit(g,p);
   if(fun&&g.fs){d+=3;think(g,pick([`${p.name}: Der Sprung war riesig!`,`${p.name} ist der Hammer!`,`Endlich ein richtiger Funpark!`]))}
@@ -247,7 +233,7 @@ function gStep(g,dt){
   case'walk':{const dx=g.tx-g.x,dy=g.ty-g.y,d=Math.hypot(dx,dy),z=hAt(g.x,g.y),v=(d>1?hAt(g.x+dx/d*.5,g.y+dy/d*.5)-z:0)>.3?.75:g.leave?1.9:1.35;if(d<v*dt+.03){g.x=g.tx;g.y=g.ty;const f=g.f;g.f=null;g.st='idle';g.t=1;f&&f()}else{g.x+=dx/d*v*dt;g.y+=dy/d*v*dt;g.dx=dx;g.dy=dy}break}
   case'idle':if((g.t-=dt)<0)decide(g);break;
   case'in':if((g.t-=m)<0)leaveB(g);break;
-  case'queue':{const pat=g.l.l.t==='pend'?90:70;g.wait+=m;if(g.wait>(pat===90?40:24)&&!g.w1){g.w1=1;g.hap-=6;think(g,`Am Lift ${g.l.l.name} dauert das Anstehen ewig.`)}if(g.wait>pat||!g.l.l.open||G.min>closeT(g.l)){const i=g.l.q.indexOf(g);if(i>=0)g.l.q.splice(i,1);if(g.wait>pat)g.hap-=12;g.st='idle';g.t=.1;if(G.min>1015&&!rt.late)g.leave=true}
+  case'queue':{const pa0=g.l.l.t==='pend'?90:70,pat=pa0+tm('lift',[-12,0,20]);g.wait+=m;if(g.wait>(pa0===90?40:24)&&!g.w1){g.w1=1;g.hap-=6;think(g,`Am Lift ${g.l.l.name} dauert das Anstehen ewig.`)}if(g.wait>pat||!g.l.l.open||G.min>closeT(g.l)){const i=g.l.q.indexOf(g);if(i>=0)g.l.q.splice(i,1);if(g.wait>pat)g.hap-=12;g.st='idle';g.t=.1;if(G.min>1015&&!rt.late)g.leave=true}
     const i=g.l.q.indexOf(g),R=g.l;if(i>=0){const r=i/12|0,a=r&1?11-i%12:i%12,b=1.45+a*.23,c=(r-.3)*.42,X=R.ax-R.dx*b-R.dy*c,Y=R.ay-R.dy*b+R.dx*c,k=Math.min(1,dt*4);g.x+=(X-g.x)*k;g.y+=(Y-g.y)*k;g.dx=R.dx;g.dy=R.dy}break}
   case'ski':{const T=rt.p[g.p.id],P=g.p,race=P.kind==='race',fun=P.kind==='fun';if(!T||!P.open){g.st='idle';g.t=.1;break}T.cnt=(T.cnt||0)+1;const q=at(T,g.s),v=g.sl?clamp(.9+q.g*.07,.7,3.8):clamp((1.35+g.sk*.55)*(.55+q.g*.045)*(P.snow<15?.7:1)*(race?1.2:1)*(P.care===2?.72:1),.7,4.6);const s1=g.s;g.s+=v*dt;
     const l=Math.hypot(q.dx,q.dy)||1,env=Math.min(1,(g.s-g.s0)/2,(T.len-g.s)/2+.15);let w,ph,o,cv;
@@ -259,7 +245,7 @@ function gStep(g,dt){
     g.x=clamp(q.x-q.dy/l*o,.2,N-.2);g.y=clamp(q.y+q.dx/l*o,.2,N-.2);g.dx=q.dx/l-q.dy/l*cv*.7;g.dy=q.dy/l+q.dx/l*cv*.7;g.ln=cv;g.v=v;
     if(!g.tried&&!race)for(const b of T.br)if(g.s>b.s&&g.s-v*dt<=b.s&&!g.leave){if(b.q?!kin(g,b.q)||!rt.p[b.q.id]||G.min>1025&&!b.q.lit:!rt.l[b.l.id]||G.min>closeT(rt.l[b.l.id])-5)continue;const sv=b.q?suit(g,b.q):.4;if((b.q?b.q.open:b.l.open)&&sv>.1&&Math.random()<(b.q&&!sees(g,b.q)?.7:.35)){endSki(g);if(b.q)return startSki(g,b.q,0);g.st='idle';g.t=.05;return}}
     if(g.s>=T.len-.05){endSki(g);g.st='idle';g.t=.05;break}
-    const risk=.00035*(1+Math.max(0,.3-suit(g,P,!fun))*5)*(P.care!==2&&P.q<40?2.2:1)*(T.on>T.len*.3*P.b?1.8:1)*(fun?1.9:race?1.3:1)*(P.flat?.7:1);
+    const risk=.00035*tm('pist',[1.15,1,.85])*(1+Math.max(0,.3-suit(g,P,!fun))*5)*(P.care!==2&&P.q<40?2.2:1)*(T.on>T.len*.3*P.b?1.8:1)*(fun?1.9:race?1.3:1)*(P.flat?.7:1);
     if(!G.safe&&Math.random()<risk*dt*10*.35){const v=Math.random()<.3*[1,.7,.4][P.net||0];hurt(g,v?Math.random()<.25?2:1:0,`ist auf ${P.name} gestürzt`)}break}
   case'fall':g.w+=dt;if((g.t-=dt)<0){if(g.hurt){g.hap-=35;think(g,'Niemand ist mir zu Hilfe gekommen!');G.rep=Math.max(0,G.rep-2);G.miss=(G.miss||0)+1;g.leave=true;g.hurt=0}g.st='ski';g.amp*=.7}break}}
 
@@ -272,15 +258,15 @@ function hzStep(dt){for(const h of haz){h.t+=dt;if(!h.hit&&h.t>h.T){h.hit=1;cons
       block(p,av?170:50);staticDirty=true}}
   if(haz.length&&haz[0].t>haz[0].T+2.5)haz.shift()}
 /* einmal je Sekunde: ein Tag hat rund 270 solcher Schritte */
-function hzTick(){for(const p of G.pistes){const T=rt.p[p.id];if(p.block){p.block-=2*(G.bld.some(b=>b.t==='garage')?2:1);if(p.block<=0){p.block=0;p.open=true;p.deb=null;staticDirty=true;say(`${p.name} ist geräumt und wieder offen.`)}continue}
+function hzTick(){for(const p of G.pistes){const T=rt.p[p.id];if(p.block){p.block-=2*(flotte().some(x=>x.f.z>=DEFEKT)?2:1)*tm('pist',[.7,1,1.5]);if(p.block<=0){p.block=0;p.open=true;p.deb=null;staticDirty=true;say(`${p.name} ist geräumt und wieder offen.`)}continue}
     if(G.safe||!p.open||!playing||G.day<2)continue;const a=T.hz.ra*G.lw*G.lw*.00045*(p.av?.04:1)*(T.mast?.25:1),r=T.hz.rr*.0009*(G.wx==='thaw'?2.6:G.wx==='sun'?1.3:1)*(p.rock?.04:1);
     if(Math.random()<a)avalanche(p,pick(T.hz.av));else if(Math.random()<r)rockfall(p,pick(T.hz.rk))}}
 
 /* ───────── Lifte und Fahrzeuge ───────── */
 function lStep(R,dt){const l=R.l;
-  if(l.broken){l.broken-=dt*(R.fix?6:1);if(l.broken<=0){l.broken=0;R.fix=0;say(`${l.name} läuft wieder.`)}return}
+  if(l.broken){l.broken-=dt*(R.fix?6:1)*tm('lift',[.6,1,1.8]);if(l.broken<=0){l.broken=0;R.fix=0;say(`${l.name} läuft wieder.`)}return}
   const busy=R.load.some(a=>a.length);if(!l.open&&!busy)return;if(G.min>closeT(R)+60&&!busy)return;
-  if(!G.safe&&(G.sb||G.goal>1)&&l.open&&G.min<1020&&Math.random()<dt*2*.00022*(R.T.seat>2?.8:1.1)*[.7,1,1.6][l.sp??1]*(.6+(l.wear||0)*.022)*(G.bld.some(b=>b.t==='werk')?.6:1)&&playing){l.broken=65;say(`${l.name} steht wegen einer Störung still!`,R.ax,R.ay);snd('bad')}
+  if(!G.safe&&(G.sb||G.goal>1)&&l.open&&G.min<1020&&Math.random()<dt*2*.00022*tm('lift',[1.6,1,.6])*(R.T.seat>2?.8:1.1)*[.7,1,1.6][l.sp??1]*(.6+(l.wear||0)*.022)*(G.bld.some(b=>b.t==='werk')?.6:1)&&playing){l.broken=65;say(`${l.name} steht wegen einer Störung still!`,R.ax,R.ay);snd('bad')}
   const v=R.v*(G.wx==='storm'?R.T.sturm||(R.hood?.75:.55):1),L2=2*R.L,M=R.mid;R.off=(R.off+v*dt)%L2;
   for(let k=0;k<R.n;k++){const p=(R.off+k*R.gap)%L2,o=p-v*dt,a=R.load[k];
     if(o<0){if(l.open&&G.min<closeT(R))while(a.length<R.T.seat&&R.q.length){const g=R.q.shift();g.st='lift';g.l=R;a.push(g);l.pax=(l.pax||0)+1;l.day=(l.day||0)+1;if(g.wait<8)g.hap+=.8;g.w1=0;
@@ -298,17 +284,17 @@ function job(o,v){const ret=o.b.t==='retter',W=G.bld.some(b=>b.t==='wacht');let 
     if(g.hurt===1||ret){let n=0;for(const q of Object.values(rt.b))if(q!==o&&q.veh?.k==='moto'&&q.veh.st==='idle'&&(g.hurt===1||q.b.t==='retter')&&Math.hypot(g.x-q.cx,g.y-q.cy)<d-.01){n=1;break}if(n)continue}
     m=d;r=g}
   if(r){v.t=r;v.st='go';v.erst=ret&&(r.hurt===1||W||heliOk());if(r.hurt===1||ret)r.res=v;else r.res2=v}}
-function vStep(o,dt){const v=o.veh;
+function vStep(o,dt,v){const vr=v.k==='moto'?tm('rett',[.75,1,1.35]):1;
   if(v.k==='heli')return heliStep(o,v,dt);
-  if(v.st==='home'){if(goTo(v,o.cx,o.cy,4,dt)){v.st='idle';if(v.g){const g=v.g;g.x=o.cx;g.y=o.cy+1;g.hurt=0;g.st='idle';g.t=2;g.leave=true;g.hap+=4;think(g,'Zum Glück war die Bergwacht schnell da.');v.g=null}}return}
+  if(v.st==='home'){if(goTo(v,o.cx,o.cy,4*vr,dt)){v.st='idle';if(v.g){const g=v.g;g.x=o.cx;g.y=o.cy+1;g.hurt=0;g.st='idle';g.t=2;g.leave=true;g.hap+=4;think(g,'Zum Glück war die Bergwacht schnell da.');v.g=null}}return}
   if(v.k==='moto'){if(v.st==='idle')job(o,v);
     else if(v.st==='help'){if((v.w-=dt)<=0){const g=v.t;v.st='home';g.res=null;if(g.st==='fall'&&g.hurt){if(g.hurt===1){saved1(g,o);g.hurt=0;g.t=.1;g.hap+=2;think(g,'Die Pistenretter haben mich wieder fit gemacht.')}else{g.stab=1;g.t+=70;think(g,'Ich bin versorgt, gleich werde ich abgeholt.')}}}}
     else if(v.t.st!=='fall'||!v.t.hurt){if(v.t.res===v)v.t.res=null;if(v.t.res2===v)v.t.res2=null;v.st='home'}
-    else if(goTo(v,v.t.x,v.t.y,5,dt)){if(v.erst){v.st='help';v.w=2.2}else{v.g=v.t;saved1(v.g,o);v.g.st='tow';v.g.res=null;v.st='home'}}}
+    else if(goTo(v,v.t.x,v.t.y,5*vr,dt)){if(v.erst){v.st='help';v.w=2.2}else{v.g=v.t;saved1(v.g,o);v.g.st='tow';v.g.res=null;v.st='home'}}}
   if(v.k==='fix'){if(v.st==='idle'){const R=Object.values(rt.l).find(R=>R.l.broken&&!R.fix&&!R.com);if(R){R.com=1;v.t=R;v.st='go'}}else if(!v.t.l.broken){v.t.com=0;v.st='home'}else if(goTo(v,v.t.ax-1.2*v.t.dy,v.t.ay+1.2*v.t.dx,5,dt))v.t.fix=1}
-  if(v.k==='cat'){if(v.st==='idle'){let b=null,m=1e9;for(const p of G.pistes){const L=p.now?999:p.care===2?0:(G.min>1000?96:55)+(p.care===1?22:0),pr=p.q-(p.now?200:p.care===1?40:0);if(p.q<L&&pr<m&&!p.block&&!rt.p[p.id].cat&&!(p.lit&&rt.late&&G.min>1000&&G.min<1290)){m=pr;b=p}}if(b){v.t=b;b.now=0;v.st='go';rt.p[b.id].cat=v}}
+  if(v.k==='cat'){if(v.st==='idle'){if(v.r.z<DEFEKT)return;let b=null,m=1e9;for(const p of G.pistes){if(p.rp&&p.rp!==v.r.k||kann(v.r.k,rt.p[p.id],p.b))continue;const L=p.now?999:p.care===2?0:Math.min(qMax(p,v.r.k)-5,(G.min>1000?96:55)+(p.care===1?22:0)),pr=p.q-(p.now?200:p.care===1?40:0);if(p.q<L&&pr<m&&!p.block&&!rt.p[p.id].cat&&!(p.lit&&rt.late&&G.min>1000&&G.min<1290)){m=pr;b=p}}if(b){v.t=b;b.now=0;v.r.z=Math.max(0,v.r.z-.25);v.st='go';rt.p[b.id].cat=v}}
     else{const T=rt.p[v.t.id];if(!T){v.st='home'}else if(v.st==='go'){if(goTo(v,T.X[T.n-1],T.Y[T.n-1],4,dt)){v.st='work';v.s=T.len}}
-      else{v.s-=dt*2.4;const q=at(T,Math.max(0,v.s));v.x=q.x;v.y=q.y;v.a=Math.atan2(-q.dy,-q.dx);v.t.q=Math.min(100,v.t.q+dt*2.4/T.len*85);if(v.s<=0){T.cat=null;v.st='home'}}}}}
+      else{const sp=RAUPE[v.r.k].sp,qm=qMax(v.t,v.r.k);v.s-=dt*sp;const q=at(T,Math.max(0,v.s));v.x=q.x;v.y=q.y;v.a=Math.atan2(-q.dy,-q.dx);if(v.t.q<qm)v.t.q=Math.min(qm,v.t.q+dt*sp/T.len*85);if(v.s<=0){T.cat=null;v.st='home'}}}}}
 function heliStep(o,v,dt){const up=v.st==='go'||v.st==='home',H1=v.st==='hover'?1.6:9;if(v.st!=='idle')v.rot=(v.rot||0)+dt;
   if(v.st==='idle'){v.h=Math.max(0,(v.h||0)-dt*4);if(v.h>0)return;if(!heliOk())return;const g=guests.find(g=>g.st==='fall'&&g.hurt===2&&!g.res2);if(g){g.res2=v;g.t+=40;v.t=g;v.st='go';if(playing)snd('heli')}return}
   v.h=clamp(v.h+Math.sign(H1-v.h)*dt*5,0,14);
@@ -326,7 +312,7 @@ function step(dt){
   for(const T of Object.values(rt.p))T.cnt=0;
   for(const g of guests)gStep(g,dt);
   for(const T of Object.values(rt.p))T.on=T.cnt;
-  for(const o of Object.values(rt.b))if(o.veh)vStep(o,dt);
+  for(const o of Object.values(rt.b))for(const v of wagen(o))vStep(o,dt,v);
   if(haz.length)hzStep(dt);
   if(guests.some(g=>g.dead))guests=guests.filter(g=>!g.dead);
   if((slow+=dt)>1){slow=0;lateCheck();rate();hzTick();if(playing)checkGoals()}
@@ -338,14 +324,14 @@ function rate(){let h=0;for(const g of guests)h+=g.hap;h=guests.length>5?h/guest
 let flash=null;
 function checkGoals(){if(G.sb)return;const g=GOALS[G.goal];if(g&&g.f()){G.goal++;pay('Prämien',g.r);say(`Ziel erreicht: ${g.n}. Prämie ${eur(g.r)}`+(g.u?` · Neu: ${g.u}`:''));snd('win');flash={t:5,a:'Ziel erreicht!',b:g.n,c:`Prämie ${eur(g.r)}`+(g.u?` · Neu freigeschaltet: ${g.u}`:'')};if(!GOALS[G.goal])say('Alle Ziele erreicht. Du bist die Nummer eins in den Alpen!');draws()}}
 function night(){for(const g of guests)if(g.b)g.b.in--;guests=[];haz=[];for(const R of Object.values(rt.l)){R.q=[];R.load=R.load.map(()=>[]);R.l.last=R.l.day||0;R.l.day=0;R.com=0;if(R.l.open)R.l.wear=Math.min(100,(R.l.wear||0)+[1.6,2.4,4][R.l.sp??1]*(G.bld.some(b=>b.t==='werk')?.5:1))}
-  for(const o of Object.values(rt.b)){o.in=0;if(o.veh)o.veh={k:o.veh.k,x:o.cx,y:o.cy,st:'idle',a:o.b.a,h:0}}
+  for(const o of Object.values(rt.b)){o.in=0;if(o.veh)o.veh={k:o.veh.k,x:o.cx,y:o.cy,st:'idle',a:o.b.a,h:0};if(o.fl)for(const v of o.fl)Object.assign(v,{x:o.cx,y:o.cy,st:'idle',a:o.b.a,t:null})}
   let up=0;for(const b of G.bld)up+=brun(b);for(const l of G.lifts){const R=rt.l[l.id];up+=l.open?R.run:R.run*.25}pay('Betriebskosten',-up);
-  {const f=(k,c)=>G.pistes.reduce((a,p)=>a+(p[k]&&p.open?rt.p[p.id].len*c:0),0),l=f('lit',2.2),s=f('gun',3);if(l)pay('Flutlicht',-l);if(s)pay('Beschneiung',-s)}if(G.loan>0)pay('Kreditzinsen',-G.loan*.004);
+  {const f=(k,c)=>G.pistes.reduce((a,p)=>a+(p[k]&&p.open?rt.p[p.id].len*c:0),0),l=f('lit',2.2);if(l)pay('Flutlicht',-l);teamNacht()}if(G.loan>0)pay('Kreditzinsen',-G.loan*.004);
   if(G.race===G.day){const p=G.pistes.find(p=>p.id===G.raceP);if(p?.day1&&p.dd===G.day){const c=6000+Math.round(G.guestsDay*4);pay('Renntag',c);G.rep=Math.min(100,G.rep+5);say(`Renntag auf ${p.name}: ${p.day1.n} siegt in ${uhr(p.day1.s)}. Sponsoren zahlen ${eur(c)}.`)}}
   const beds=G.bld.filter(b=>b.t==='hotel');for(const b of beds){const n=Math.round(30*clamp(G.rating/800*(1.6-b.price/110),0,1));b.cust+=n;b.inc+=n*b.price;pay('Hotel',n*b.price)}
-  const guns=G.bld.filter(b=>b.t==='kanone');let cap=G.bld.filter(b=>b.t==='garage').length*170;const W=WX[G.wx].s;
-  for(const p of [...G.pistes].sort((a,b)=>(b.care===1)-(a.care===1)||a.q-b.q)){const T=rt.p[p.id];T.cat=null;p.now=0;if(p.block){p.block=0;p.open=true;p.deb=null}p.snow=clamp(p.snow+W+rnd(-2,2)+guns.filter(b=>near(T,b.cx,b.cy).d<7).length*7+(p.gun&&p.snow<95?13:0),0,140);
-    if(p.care===2)continue;p.q=Math.min(100,p.q+(W>5?22:4));if(cap>=T.len*.6){cap-=T.len;p.q=100}}
+  const NP=nachtplan(),SN=schneeNacht(),W=WX[G.wx].s;
+  for(const p of G.pistes){const T=rt.p[p.id];T.cat=null;p.now=0;if(p.block){p.block=0;p.open=true;p.deb=null}p.snow=clamp(p.snow+W+rnd(-2,2)+(SN.get(p)||0),0,140);
+    if(p.care===2)continue;p.q=Math.min(100,p.q+(W>5?22:4))}walzNacht(NP);
   const pr=Object.entries(G.today).filter(([k])=>k!=='Bau'&&k!=='Prämien'&&k!=='Kredit').reduce((s,[,v])=>s+v,0);
   G.hist.push({d:G.day,p:Math.round(pr),g:G.guestsDay,t:G.today});if(G.hist.length>30)G.hist.shift();
   say(`Tag ${G.day}: ${num(G.guestsDay)} Gäste, ${pr<0?'Verlust':'Gewinn'} ${eur(Math.abs(pr))}.`);

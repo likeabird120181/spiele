@@ -196,8 +196,8 @@ function buildTerrain(){terrDirty=false;U.uN.value=N;const M=N+1;
 function kugelBox(m){const[x,y,w,h]=m.q;let a=1e9,b=-1e9;for(let j=y*SUB;j<=(y+h)*SUB;j+=2)for(let i=x*SUB;i<=(x+w)*SUB;i+=2){const z=HF[j*MF+i];if(z<a)a=z;if(z>b)b=z}m.geometry.boundingSphere=new THREE.Sphere(new THREE.Vector3(x+w/2,(a+b)/2*HU,y+h/2),Math.hypot(w/2,h/2,(b-a)/2*HU)+1)}
 /* Berge jenseits der Karte */
 function fern(x,y){const dx=x<0?-x:x>N?x-N:0,dy=y<0?-y:y>N?y-N:0,d=Math.hypot(dx,dy),e=H[idx(clamp(Math.round(x),0,N),clamp(Math.round(y),0,N))];if(!d)return e;
-  const s=(G.map||0)+60,tal=smooth(-.2,.75,((x-N/2)+(y-N/2))/(Math.hypot(x-N/2,y-N/2)*1.414)),rg=(k,q)=>1-Math.abs(noise(x/k,y/k,s+q)*2-1),k=clamp(N/150,.7,1.5),m=(rg(70*k,1)*.62+rg(33*k,2)*.28*rg(70*k,1)*1.6+rg(13,3)*.10+noise(x/5,y/5,s+4)*.03)*150*k*lerp(1,.34,tal)-10;
-  let v=lerp(e,Math.max(1.5,m),smooth(0,N*.42,d));if(G.sea&&y>N*.86&&x<N*1.05+(y-N)*.6)v=lerp(v,.1,smooth(0,14,Math.max(dy,dx*.8)+(e<1?14:0)));return v}
+  const s=(G.map||0)+60,tal=G.dorf?smooth(.1,.85,(y-N/2)/Math.hypot(x-N/2,y-N/2)):smooth(-.2,.75,((x-N/2)+(y-N/2))/(Math.hypot(x-N/2,y-N/2)*1.414)),rg=(k,q)=>1-Math.abs(noise(x/k,y/k,s+q)*2-1),k=clamp(N/150,.7,1.5),m=(rg(70*k,1)*.62+rg(33*k,2)*.28*rg(70*k,1)*1.6+rg(13,3)*.10+noise(x/5,y/5,s+4)*.03)*150*k*lerp(1,.34,tal)-10;
+  let v=lerp(e,Math.max(1.5,m),smooth(0,N*.42,d));if(G.sea===2?y>N*.84:G.sea&&y>N*.86&&x<N*1.05+(y-N)*.6)v=lerp(v,.1,G.sea===2?smooth(N*.84,N*.9,y):smooth(0,14,Math.max(dy,dx*.8)+(e<1?14:0)));return v}
 function buildRing(){if(ring){dispose(ring);for(const m of ring.tr)dispose(m)}const st=N/36,a=-52,b=88,W=b-a+1,pos=new Float32Array(W*W*3),nor=new Float32Array(W*W*3),ao=new Float32Array(W*W).fill(1),I=[];
   for(let j=0;j<W;j++)for(let i=0;i<W;i++){const x=(i+a)*st,y=(j+a)*st,o=(j*W+i)*3;pos[o]=x;pos[o+1]=fern(x,y)*HU;pos[o+2]=y}
   for(let j=0;j<W;j++)for(let i=0;i<W;i++){const o=(j*W+i)*3,f=(p,q)=>pos[(clamp(q,0,W-1)*W+clamp(p,0,W-1))*3+1],gx=(f(i+1,j)-f(i-1,j))/(2*st),gy=(f(i,j+1)-f(i,j-1))/(2*st),l=1/Math.hypot(gx,1,gy);nor[o]=-gx*l;nor[o+1]=l;nor[o+2]=-gy*l;
@@ -208,9 +208,9 @@ function buildRing(){if(ring){dispose(ring);for(const m of ring.tr)dispose(m)}co
   const P=new Float32Array(pos.length+sp.length),Q=new Float32Array(P.length),O=new Float32Array(P.length/3).fill(1);P.set(pos);P.set(sp,pos.length);Q.set(nor);Q.set(sn,nor.length);for(let i=0;i<sp.length/3;i++)I.push(W*W+i);
   g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(Q,3));g.setAttribute('ao',new THREE.BufferAttribute(O,1));g.setIndex(I);mRing.side=THREE.DoubleSide;ring=new THREE.Mesh(g,mRing);ring.renderOrder=3;ring.frustumCulled=false;ring.key=G.h;scene.add(ring);
   // lichter Wald auf den Hängen ringsum
-  const T=[],tl=mapOf(G.map).tl;for(let i=0;i<9000;i++){const x=(hash(i,1,7)*2.6-.8)*N,y=(hash(i,2,7)*2.6-.8)*N;if(x>-1&&y>-1&&x<N+1&&y<N+1)continue;const h=fern(x,y);if(h<.8||h>tl*.9||noise(x/11,y/11,G.map+5)<.46)continue;T.push([x,h-.6,y,hash(i,3)*6,1+hash(i,4)*.5])}
+  const T=[],tl=G.tl??34;for(let i=0;i<9000;i++){const x=(hash(i,1,7)*2.6-.8)*N,y=(hash(i,2,7)*2.6-.8)*N;if(x>-1&&y>-1&&x<N+1&&y<N+1||G.sea===2&&y>N*.83)continue;const h=fern(x,y);if(h<.8||h>tl*.9||noise(x/11,y/11,G.map+5)<.46)continue;T.push([x,h-.6,y,hash(i,3)*6,1+hash(i,4)*.5])}
   // Wald am Kartenrand spiegelt sich nach außen und wird dann lichter
-  {const R=30,mi=v=>v<0?-v:v>=N?2*N-v-.01:v;for(let y=-R;y<N+R;y++)for(let x=-R;x<N+R;x++){if(x>=0&&y>=0&&x<N&&y<N)continue;const X=mi(x+.5),Y=mi(y+.5),d=Math.max(-x,-y,x-N,y-N)/R;if(!inb(X|0,Y|0)||!tree[cell(X,Y)]||hash(x,y,31)>(1-d)*[1,.8,.45][qual])continue;const a=x+hash(x,y,32),b=y+hash(x,y,33);T.push([a,fern(a,b)-.2,b,hash(x,y,34)*6,.75+hash(x,y,35)*.45])}}
+  {const R=30,mi=v=>v<0?-v:v>=N?2*N-v-.01:v;for(let y=-R;y<N+R;y++)for(let x=-R;x<N+R;x++){if(x>=0&&y>=0&&x<N&&y<N)continue;const X=mi(x+.5),Y=mi(y+.5),d=Math.max(-x,-y,x-N,y-N)/R;if(!inb(X|0,Y|0)||G.sea&&fern(x+.5,y+.5)<.8||!tree[cell(X,Y)]||hash(x,y,31)>(1-d)*[1,.8,.45][qual])continue;const a=x+hash(x,y,32),b=y+hash(x,y,33);T.push([a,fern(a,b)-.2,b,hash(x,y,34)*6,.75+hash(x,y,35)*.45])}}
   ring.tr=[instanz(geoOf('fi1f',()=>fichte(1,1)),mBau,T,false)];for(const m of ring.tr){m.receiveShadow=false;scene.add(m)}}
 
 /* ── Instanzen ── */
@@ -291,10 +291,10 @@ function collect(){for(const k in dynG)dynG[k].n=0;const h=lerp(1,.35,dark);P3={
     for(let i=0;i<R.n;i++){const p=(R.off+i*R.gap)%L2,up=p<R.L,s=up?p:L2-p,o=up?.36:-.36,load=R.load[i];
       if(d){const x=R.ax+R.dx*s-R.dy*o,y=R.ay+R.dy*s+R.dx*o,z=cableZ(R,s);add(d,x,z,y,up?a:a+Math.PI,1)}
       if(up&&load.length&&!T.cab)for(const g of load){const[x,y,z]=gastPos(g);if(T.surf)gast(g.sl?'x':'s0',g,x,z,y,a,1.3,...hang(x,y));else gast('sit',g,x,z,y,a,1.15)}}}
-  for(const o of Object.values(rt.b)){const v=o.veh;if(!v)continue;const B=k=>dynL('v'+k,geoOf('v'+k,()=>VEH[k]),mBau);
+  for(const o of Object.values(rt.b))for(const v of wagen(o)){const B=k=>dynL('v'+k,geoOf('v'+k,()=>VEH[k]),mBau);
     if(v.k==='heli'){const fl=v.h>.05||v.st!=='idle',g=v.st==='idle'&&v.h<=.05?o.z+.3:hAt(v.x,v.y)+Math.max(.3,v.h),nk=v.st==='go'||v.st==='home'?-.13:0,a=v.a;add(B('heli'),v.x,g,v.y,a,1.05,Math.cos(a)*nk,Math.sin(a)*nk);add(B('rotor'),v.x,g,v.y,fl?time*31:.4,1.05);const c=Math.cos(a),s=Math.sin(a);add(B('heck'),v.x-c*1.27+s*.05,g+1.98,v.y-s*1.27-c*.05,a,1);
       if(fl&&v.h<4&&!calm)for(let i=0;i<14;i++){const t=(time*.9+i/14)%1,b=i*2.4+time*.6;qualm(v.x+Math.cos(b)*(.4+t*1.7),hAt(v.x,v.y)+.2+t*.7,v.y+Math.sin(b)*(.4+t*1.7),.35+t*.7,.4*(1-t),h,h,h)}if(fl&&dark>.2)bulb3(v.x,g+.3,v.y,1.2,[1,.95,.8]);continue}
-    if(v.st==='idle')continue;const z=hAt(v.x,v.y),[nx,ny]=hang(v.x,v.y);add(B(v.k),v.x,z,v.y,v.a,v.k==='cat'?1.15:1.25,nx,ny);if(dark>.15)bulb3(v.x+Math.cos(v.a)*.3,z+1.2,v.y+Math.sin(v.a)*.3,1.6,[1,.93,.75]);
+    if(v.st==='idle')continue;const z=hAt(v.x,v.y),[nx,ny]=hang(v.x,v.y);add(B(v.r?v.r.k:v.k),v.x,z,v.y,v.a,v.r?{mini:.92,gross:1.32}[v.r.k]||1.15:1.25,nx,ny);if(dark>.15)bulb3(v.x+Math.cos(v.a)*.3,z+1.2,v.y+Math.sin(v.a)*.3,1.6,[1,.93,.75]);
     if(v.k==='cat'&&v.st==='work'&&!calm)for(let i=0;i<5;i++){const t=(time+i*.2)%1;qualm(v.x-Math.cos(v.a)*(.6+t*.5)+(hash(i,1)-.5)*.5,z+.1+t*.6,v.y-Math.sin(v.a)*(.6+t*.5)+(hash(i,2)-.5)*.5,.2+t*.3,.35*(1-t),h,h,h)}}
   // Lawinen und rollende Steine
   for(const q of haz){const t=clamp(q.t/q.T,0,1),av=q.k==='av',L=Math.hypot(q.x1-q.x0,q.y1-q.y0),ux=(q.x1-q.x0)/L,uy=(q.y1-q.y0)/L,fr=t*t*(1.6-.6*t);

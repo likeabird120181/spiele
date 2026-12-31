@@ -12,7 +12,7 @@ const kost=c=>G&&G.sb?'kostenlos':eur(c);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const uhr=s=>`${s/60|0}:${String(Math.floor(s%60)).padStart(2,'0')},${String(Math.floor(s*100%100)).padStart(2,'0')}`;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const E=()=>N-13; // Mitte des Ortsplatzes
+const E=()=>N-13,EX=()=>G.dorf?G.dorf[0]:N-13,EY=()=>G.dorf?G.dorf[1]:N-13; // Mitte des Ortsplatzes
 
 /* ───────── Lifte ─────────
    v Tempo, gap Abstand der Fahrzeuge, seat Plätze, hp Stützenhöhe, need Ziel zum Freischalten
@@ -55,9 +55,10 @@ const BT={
  retter:{n:'Pistenretter-Hütte',d_:'Erste Hilfe für entlegene Gebiete',w:1,d:1,cost:1700,run:75,veh:'moto',tol:5,g:'rett'},
  heli:{n:'Heli-Landeplatz',d_:'Rettungshubschrauber für schwere Unfälle',w:3,d:3,cost:26000,run:520,veh:'heli',tol:3,g:'rett'},
  mast:{n:'Sprengmast',d_:'Löst Lawinen morgens gezielt aus, 280 m Umkreis',w:1,d:1,cost:6800,run:90,tol:6,g:'rett'},
- garage:{n:'Pistenraupen',d_:'Präpariert Pisten',w:2,d:2,cost:6500,run:240,veh:'cat',g:'tech'},
+ garage:{n:'Raupengarage',d_:'Vier Stellplätze, ein Allrounder ist dabei',w:2,d:2,cost:6500,run:80,g:'tech'},
  werk:{n:'Werkstatt',d_:'Repariert und schont Lifte',w:2,d:2,cost:5000,run:180,veh:'fix',g:'tech'},
  kanone:{n:'Schneekanone',d_:'Beschneit Pisten bis 7 Felder',w:1,d:1,cost:1800,run:55,tol:5,g:'tech'},
+ teich:{n:'Speicherteich',d_:'7.000 m³ Wasser für Kanonen und Lanzen',w:3,d:3,cost:9000,run:60,tol:3,g:'tech'},
  baum:{n:'Tanne',w:1,d:1,cost:40,deco:1,g:'deko'},
  mann:{n:'Schneemann',w:1,d:1,cost:150,deco:3,g:'deko'},
  bank:{n:'Bank',w:1,d:1,cost:120,deco:2,g:'deko'},
@@ -91,21 +92,19 @@ const LAW=['','gering','mäßig','erheblich','groß','sehr groß'];
 
 /* ───────── Karten ─────────
    p: Gipfel [x,y,Höhe,Radius,Exponent], rug Zerklüftung, tl Baumgrenze, mx größte Steigung je Feld, ero Erosion */
+const gm=(f,n,c,w,l,s)=>({v:2,f,n,c,w,l,s});
 const MAPS=[
- {id:4,n:'Murmelalm',N:72,g:'klein',d:'Kleiner Familienberg, ideal für eine schnelle Runde.',m:60000,s:91,rug:5,tl:34,lake:[56,22],lz:4,mx:1.9,ero:.5,p:[[16,18,40,66,1.1],[44,8,24,34,1.1]]},
- {id:8,n:'Tannried',N:96,g:'klein',d:'Sanfte Kuppen im dichten Wald, zwei Seen.',m:70000,s:23,rug:7,tl:60,wald:.16,lake:[70,34],lake2:[30,72],lz:7,mx:2,ero:.7,p:[[20,22,58,82,1.1],[58,10,38,46,1.1],[10,62,34,44,1.1]]},
- {id:0,n:'Sonnental',N:112,g:'mittel',d:'Zum Einstieg: breite Hänge unten, ernste Flanken oben.',m:80000,s:11,rug:9,tl:32,lake:[84,60],lz:9,mx:2.1,ero:.8,p:[[22,24,72,112,1.2],[72,10,50,70,1.2],[10,72,48,66,1.2],[56,56,32,44,1]]},
- {id:5,n:'Gletscherkessel',N:128,g:'mittel',d:'Ein Halbrund aus Gipfeln um eine weite Schneeschüssel.',m:85000,s:37,rug:13,tl:30,lake:[60,62],lz:26,lr:6,mx:2.5,ero:1,p:[[20,64,98,56,1.15],[30,30,112,60,1.15],[64,18,102,56,1.15],[98,22,70,44,1.2],[20,98,66,42,1.2],[52,52,40,78,1]]},
- {id:1,n:'Zwillingshörner',N:144,g:'mittel',d:'Zwei steile Gipfel mit einem Hochtal dazwischen.',m:75000,s:29,rug:12,tl:40,lake:[64,64],lz:30,mx:2.4,ero:1,p:[[18,62,94,120,1.2],[62,16,94,120,1.2],[38,34,62,90,1],[92,84,36,50,1]]},
- {id:2,n:'Grauhorn',N:160,g:'groß',d:'Hoch, schroff und knapp bei Kasse.',m:60000,s:47,rug:15,tl:42,lake:[122,84],lz:14,mx:2.6,ero:1.1,p:[[30,30,112,150,1.3],[92,22,72,98,1.2],[20,96,70,96,1.2],[86,90,60,68,1.1]]},
- {id:3,n:'Hochalpen',N:192,big:1,g:'groß',d:'Riesiges Hochgebirge mit sechs Gipfeln und Bergsee.',m:90000,s:63,rug:16,tl:52,lake:[126,104],lz:26,mx:2.6,ero:1.1,p:[[36,38,132,180,1.3],[112,22,92,120,1.2],[20,118,90,118,1.2],[100,102,74,84,1.1],[150,64,62,68,1.2],[62,152,60,66,1.2],[148,147,50,62,1.05]]},
- {id:6,n:'Nordfjord',N:208,big:1,g:'groß',d:'Steile Berge direkt am Meer, Abfahrten mit Fjordblick.',m:95000,s:77,rug:15,tl:30,sea:1,lake:[118,70],lz:34,mx:2.7,ero:1.2,p:[[44,40,120,120,1.25],[120,26,96,96,1.2],[36,112,84,74,1.2],[92,96,92,90,1.2],[166,78,58,66,1.15]]},
- {id:7,n:'Königsmassiv',N:256,big:1,g:'riesig',d:'Die größte Karte: neun Gipfel, Täler und ein 3S-Traum.',m:120000,s:105,rug:18,tl:58,lake:[168,140],lz:28,lr:7,lake2:[84,186],mx:2.7,ero:1.2,p:[[52,54,172,190,1.35],[150,34,124,140,1.25],[34,154,120,136,1.25],[126,120,104,110,1.15],[204,84,84,90,1.2],[86,204,82,88,1.2],[196,170,56,70,1.05],[96,82,120,90,1.2],[232,30,70,64,1.2]]},
- {id:10,n:'Zufallsberg',N:144,zuf:1,g:'jede Größe',d:'Jedes Mal ein neues Gebirge, das noch niemand kennt.',m:85000,s:1,rug:12,tl:42,mx:2.5,ero:1,p:[]}];
+ {id:4,n:'Murmelalm',g:'klein',d:'Kleiner Familienberg rund ums Dorf, ideal für eine schnelle Runde.',m:60000,gen:gm('kessel',80,0,1,1,3)},
+ {id:8,n:'Tannried',g:'klein',d:'Sanfte Kuppen im dichten Wald, mit Waldsee.',m:70000,gen:gm('kette',100,0,2,1,5)},
+ {id:0,n:'Sonnental',g:'mittel',d:'Zum Einstieg: ein breiter Berg, unten sanft und oben sportlich.',m:80000,gen:gm('gipfel',120,0,1,1,11)},
+ {id:5,n:'Gletscherkessel',g:'mittel',d:'Das Dorf liegt mitten im Kessel, Abfahrten aus allen Richtungen.',m:85000,gen:gm('kessel',136,1,0,1,37)},
+ {id:1,n:'Zwillingshörner',g:'mittel',d:'Zwei Gipfel auf einem Grat, dahinter ein stilles zweites Tal.',m:80000,gen:gm('zwei',152,1,1,1,29)},
+ {id:2,n:'Grauhorn',g:'groß',d:'Hoch, schroff und knapp bei Kasse.',m:60000,gen:gm('gipfel',160,2,1,1,47)},
+ {id:3,n:'Hochalpen',g:'groß',d:'Eine lange Bergkette mit vielen Gipfeln und Bergseen.',m:90000,gen:gm('kette',196,1,1,2,63)},
+ {id:6,n:'Nordfjord',g:'groß',d:'Steile Berge direkt am Meer, Abfahrten mit Fjordblick.',m:95000,gen:gm('fjord',200,1,1,1,77)},
+ {id:7,n:'Königsmassiv',g:'riesig',d:'Die größte Karte: zwei Täler, viele Gipfel und Platz für einen 3S-Traum.',m:120000,gen:gm('zwei',248,1,1,2,105)},
+ {id:10,n:'Zufallsberg',zuf:1,g:'nach Wahl',d:'Dein eigener Berg aus dem Kartengenerator.',m:85000}];
 const mapOf=k=>MAPS.find(m=>m.id===k)||MAPS[2];
-function zufall(seed,n){const r=rng(seed),k=2+Math.round(n/45+r()*2),p=[],q=n/144;
-  for(let i=0;i<k;i++){let x,y,t=0;do{x=n*(.06+r()*.72);y=n*(.06+r()*.72)}while(t++<30&&(Math.hypot(x-n+13,y-n+13)<n*.42||p.some(o=>Math.hypot(o[0]-x,o[1]-y)<n*.2)));const h=(i?46+r()*56:92+r()*36)*Math.sqrt(q);p.push([x,y,h,h*(1.05+r()*.35),1.05+r()*.25])}
-  const a=r()*1.2+.2;return{...mapOf(10),N:n,s:seed%100000,rug:9+r()*8,tl:26+r()*30,p,lake:[n*(.45+Math.cos(a)*.22),n*(.45+Math.sin(a)*.22)],lz:10+r()*20,lr:4+r()*3,sea:r()<.25?1:0,big:n>180}}
 
 const GOALS=[
  {n:'Baue deinen ersten Lift',h:'Talstation unten nahe der Kasse, Bergstation oben am Hang.',r:3000,f:()=>G.lifts.length>0},
