@@ -20,7 +20,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 
 /* Tafeln */
 .tafel{background:#fff;border-radius:18px;box-shadow:0 8px 28px #0a251c47;overflow:hidden;display:flex;flex-direction:column}
-#katalog{position:absolute;left:82px;top:16px;max-height:calc(100vh - 100px);width:344px}
+#katalog{position:absolute;left:82px;top:16px;max-height:calc(100vh - 100px);width:344px}#katalog:has(.breit){width:496px}.breit .karten{grid-template-columns:repeat(3,1fr)}@media(max-width:1000px){#katalog:has(.breit){width:344px}.breit .karten{grid-template-columns:1fr 1fr}}
 #fenster{position:absolute;right:14px;top:16px;width:352px;max-height:calc(100vh - 110px)}
 .kopf{background:var(--gruen);color:#fff;padding:10px 10px 10px 16px;display:flex;align-items:center;gap:8px;min-height:50px}
 .kopf h2{font-size:20px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

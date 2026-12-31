@@ -10,6 +10,8 @@ function musterpark(){const m={k:'muster',n:'Musterpark',n_:84,seed:11,geld:6000
   an('karussell',30,59,-1);an('riesenrad',20,59,-1);an('tassen',14,59,-1);an('flieger',50,59,-1);an('schiff',56,59,-1);an('krake',63,59,-1);
   an('elefanten',20,60,1);an('rutsche',26,60,1);an('burg',14,60,1);an('express',56,60,1);an('topspin',64,60,1);
   an('autoscooter',44,38,1);an('break',50,38,1);an('freifall',57,38,1);an('pendel',61,38,1);an('schwaene',30,38,1);an('geister',22,38,1);an('spiegel',37,38,1);an('turm',18,38,1);
+  // Neuheitenstraße im Süden
+  weg(9,70,X0-1,70,2);wegV++;{let x=37;for(const k of['kettenturm','jetski','ballonfahrt','hammer','oldtimer','propeller']){x-=KAT[k].w;if(x<9)break;an(k,x,70,1);x-=1}}
   an('buehne',14,38,1);an('restaurant',56,38,-1);an('drink',60,38,-1);an('wc',44,38,-1);an('eis',47,38,-1);an('pommes',36,38,-1);
   // Achterbahnen nördlich
   const bahn=(k,x,z,r,t,f)=>{const b=baue(k,x,z,r,{...G,f});b.teile=ausText(t||ENTWURF[k][0][1]);b.name=ENTWURF[k][0][0];const q=schliessen(b);if(!q.ok)console.warn('Musterbahn',k,q.f);b.zu=q.ok?1:0;const e=bahnFertig(b);if(e)console.warn('hängt',k);const c=tuer(b,0).c,a=tuer(b,1).c;return[b,c,a]};
@@ -24,7 +26,7 @@ function musterpark(){const m={k:'muster',n:'Musterpark',n_:84,seed:11,geld:6000
   g=ge(62,28,9,9,2,'Pinguinküste',[3,3,5]);see(g,R(64,31,68,34));haus(69,29);de('felsen',63,30,1,1.2);de('trog',67,36);de('ball',69.5,33.5);for(let i=0;i<10;i++)tierDazu('pinguin',g);
   g=ge(33,17,8,8,2,'Pandahain',[4,4,0]);haus(34,18);for(const[x,z]of[[37,18],[39,19],[34.5,22],[39,23.5],[36,23],[37.5,20]])de('bambus',x,z);de('klettern',37,21.5);de('trog',36,19.5);for(let i=0;i<2;i++)tierDazu('panda',g,{w:i});tierDazu('panda',g,{alter:.8,hier:1});
   g=ge(33,26,8,10,1,'Flamingoteich',[0,2]);see(g,R(35,28,38,32));haus(34,33);de('palme',34,27.5);de('palme',39.5,34);de('trog',38.5,34.5);for(let i=0;i<12;i++)tierDazu('flamingo',g);
-  for(const[k,x,z,r,p,o]of[['stahl',37,13,3,[42,15],[37,16]],['holz',70,14,3,[72,16],[70,16]],['haenger',47,71,2,[43,75],[43,71]],['wasser',14,27,2,[12,29],[12,27]],['kinder',27,24,1,[25,23],[25,23]]]){const q=bahn(k,x,z,r);pf(q[1],[...p,2]);pf(q[2],[...o,2]);if(S.P[ci(...q[1])])S.P[ci(...q[1])]=QW}
+  for(const[k,x,z,r,p,o]of[['stahl',37,13,3,[42,15],[37,16]],['holz',70,14,3,[72,16],[70,16]],['haenger',47,71,2,[43,75],[43,71]],['wasser',14,27,2,[12,29],[12,27]],['kinder',27,24,1,[25,23],[25,23]]]){const q=bahn(k,x,z,r,{}[k]);pf(q[1],[...p,2]);pf(q[2],[...o,2]);if(S.P[ci(...q[1])])S.P[ci(...q[1])]=QW}
   // Grün und Weggegenstände
   const r=rng(3);const wd=(k,x,z,px,pz)=>{const p=wegPlatz((x+.5+px*.4)*Z,(z+.5+pz*.4)*Z);if(p)S.deko.push({id:S.id++,k,x:p.x,z:p.z,r:p.r,s:1})};for(let x=13;x<72;x+=4){for(const[z,s]of[[60,1],[59,-1],[38,1],[38,-1],[16,1],[16,-1]]){if(istWeg(x,z+s)||S.P[ci(x,z)]===QW)continue;wd(['laterne','bank','laterne','eimer'][(x>>2)%4],x,z,0,s)}}for(let z=18;z<78;z+=3)for(const s of[-1,1]){const x=z>59?X0+s:X0;if(!istWeg(x+s,z))wd(['laterne','eimer','bank'][(z/3|0)%3],x,z,s,0)}
   de('brunnen',X0+.5,60.5);S.P[ci(X0,60)]=0;S.P[ci(X0,60)]=0;for(const[a,b]of[[-2.2,-2.2],[3.2,-2.2],[-2.2,3.2],[3.2,3.2]]);

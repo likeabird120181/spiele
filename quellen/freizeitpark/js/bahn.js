@@ -3,7 +3,7 @@
    Richtung h: vorwärts = (sin h, 0, cos h). rechts = vorwärts × oben. Linkskurve: h wächst. */
 const DS=.8,G9=9.81;
 Object.entries({stahl:[5],holz:[5],haenger:[5],maus:[3],wasser:[3],safari:[5],parkbahn:[6],kinder:[4],bob:[4],giga:[5]}).forEach(([k,[d]])=>Object.assign(KAT[k],{w:2,d,hoch:k==='haenger'?4.6:k==='parkbahn'?.35:k==='safari'?1.3:1.15,rv:{giga:20,kinder:9,maus:8,wasser:10,parkbahn:16,safari:16,bob:11}[k]||13,lr:{giga:10}[k]||6.6}));
-const HOCH={riesenrad:27,turm:42,flieger:12,schiff:14,krake:7,freifall:50,topspin:13,pendel:24,schleuder:42,rad:17,rutsche:15,geister:18,teppich:16};
+const HOCH={riesenrad:27,turm:42,flieger:12,schiff:14,krake:7,freifall:50,topspin:13,pendel:24,schleuder:42,rad:17,rutsche:15,geister:18,teppich:16,flugzeuge:7,ballonfahrt:12,froesche:7,zirkus:11,kino:10,labyrinth:7,rotor:8,hammer:18,propeller:33,kettenturm:56,raketenturm:46,schaukel:27,scheibe:11,fallschirm:38,tagada:7};
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],kreuz=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l]};
 function rahmenV(h,p,b){const cp=Math.cos(p),f=[Math.sin(h)*cp,Math.sin(p),Math.cos(h)*cp],r=[-Math.cos(h),0,Math.sin(h)],u=kreuz(r,f),c=Math.cos(b),s=Math.sin(b);return{f,u:[u[0]*c+r[0]*s,u[1]*c+r[1]*s,u[2]*c+r[2]*s]}}
 /* Station in Weltkoordinaten: Anfang des Gleises */
@@ -51,7 +51,7 @@ function auf(sp,s,o={}){const X=sp.X,n=X.length-1,q=clamp(s/DS,0,n-.001),i=q|0,t
 const aufRund=(sp,s,o)=>auf(sp,((s%sp.L)+sp.L)%sp.L,o);
 /* Probefahrt: liefert Wertetabelle s(t) und Messwerte oder {haengt} */
 function probefahrt(b,sp){const K=KAT[b.k],X=sp.X,L=sp.L,zl=K.zl*(b.wagen||K.wag),stL=K.d*Z,yy=s=>{const q=clamp(s/DS,0,X.length-1.001),i=q|0;return lerp(X[i].y,X[i+1].y,q-i)};
-  let s=stL-zl/2-1,v=0,t=0;const T=[s],Vv=[0],dt=.05;const m={vmax:0,gmax:1,gmin:1,lat:0,luft:0,hmax:0,sturz:0,stuerze:0,inv:0,foto:0};let hoch=yy(s),tief=hoch,runter=0,n=0,fv=1,fl_=0;const s0=s,zu=b.zu,ende=zu?L+s0-.02:L-.1,vi=new Float32Array(X.length);const kv=b.kv||3.4,hz=Math.round(zl/2/DS);
+  let s=stL-zl/2-1,v=0,t=0;const T=[s],Vv=[0],dt=.05;const m={vmax:0,gmax:1,gmin:1,lat:0,luft:0,hmax:0,sturz:0,stuerze:0,inv:0,foto:0};let hoch=yy(s),tief=hoch,runter=0,n=0,fv=1,fl_=0;const s0=s,zu=b.zu,ende=zu?L+s0-.02:L-.1,vi=new Float32Array(X.length);const kv=b.kv||K.kv||3.4,hz=Math.round(zl/2/DS);
   for(;s<ende&&t<420;){const r=((s%L)+L)%L,i=Math.min(X.length-1,r/DS|0),P=X[i],fl=P.fl;let a=-G9*(yy(Math.min(L,r+zl/2))-yy(Math.max(0,r-zl/2)))/Math.max(.5,Math.min(L,r+zl/2)-Math.max(0,r-zl/2))-K.rei*G9*(.45+Math.min(3,v*v/260))-.00055*v*v;const inSt=(fl&8);
     if(K.antr){a=clamp(K.antr-v,-2,1.2)}else if(inSt&&s>L-2){const re=ende-s;const vz=Math.max(.35,Math.min(3.4,Math.sqrt(2*1.1*re)));a=clamp((vz-v)*4,-7,2)}else if(inSt)a=clamp((3.6-v)*2,-3,1.6);else if(v<kv&&((fl|X[Math.max(0,i-hz)].fl|X[Math.min(X.length-1,i+hz)].fl)&1))a=clamp((kv-v)*5,0,8);else if(fl&4)a=v<(b.vb||K.vb||24)?13:0;else if(fl&2){const vz=i>X.length-8?3.2:6.5;a=v>vz?-9:v<2.2?2:a}
     if(K.min&&v<K.min&&!inSt)a=Math.max(a,2.5);
@@ -66,9 +66,9 @@ function werten(b,sp,pf){const K=KAT[b.k],m=pf.m,kmh=m.vmax*3.6;let tiere=0,grue
   for(let i=0;i<sp.X.length;i+=6){const p=sp.X[i],x=p.x/Z|0,z=p.z/Z|0;for(let a=-3;a<=3;a++)for(let c=-3;c<=3;c++)if(inn(x+a,z+c)){const e=S.E[ci(x+a,z+c)];if(e)seen.add(e)}if(wAt(p.x,p.z)>-90)wasser++}
   for(const t of S.tiere)if(seen.has(t.g))tiere+=TIER[t.k].att*(TIER[t.k].gr[0]>3?.4:1)*(.5+t.wohl/200);
   const D=new Set(sp.X.filter((_,i)=>i%5===0).map(p=>(p.x/8|0)+','+(p.z/8|0)));for(const d of S.deko)if(KAT[d.k].ort==='frei'&&D.has((d.x/8|0)+','+(d.z/8|0)))gruen++;
-  let a,i,u;if(K.antr){a=1.9+Math.min(1.2,m.L/500)+Math.min(1.3,gruen*.02)+Math.min(3.8,Math.sqrt(tiere)*.55)+Math.min(.5,wasser*.03)+(b.k==='parkbahn'?.4:0);i=.5+m.hmax*.03;u=.3}
-  else{a=1.0+Math.min(4.2,kmh/30)+Math.min(1.6,m.stuerze*.2)+Math.min(1.8,m.sturz*.05)+Math.min(2,m.inv*.36)+Math.min(1.3,m.luft*.2)+Math.min(1.4,m.L/520)+Math.min(.7,gruen*.012)+Math.min(.5,wasser*.03)+Math.min(.5,tiere*.03)+({holz:.6,haenger:.7,giga:.6,wasser:1.1,maus:.7,kinder:.5,bob:.4}[b.k]||.4);
-    i=.6+kmh/22+Math.max(0,m.gmax-2)*.75+Math.max(0,-m.gmin)*.9+m.inv*.32+Math.max(0,m.lat-1.2)*.8;u=.5+m.inv*.42+kmh/45+Math.max(0,m.lat-1.2)*.7+Math.max(0,m.gmax-3)*.4;if(K.nass)i*=.75}
+  let a,i,u;if(K.antr){a=1.9+Math.min(1.2,m.L/500)+Math.min(1.3,gruen*.02)+Math.min(3.8,Math.sqrt(tiere)*.55)+Math.min(.5,wasser*.03)+({parkbahn:.4,kanal:1,raupe:.9}[b.k]||0);i=.5+m.hmax*.03;u=.3}
+  else{a=1.0+Math.min(4.2,kmh/30)+Math.min(1.6,m.stuerze*.2)+Math.min(1.8,m.sturz*.05)+Math.min(2,m.inv*.36)+Math.min(1.3,m.luft*.2)+Math.min(1.4,m.L/520)+Math.min(.7,gruen*.012)+Math.min(.5,wasser*.03)+Math.min(.5,tiere*.03)+({holz:.6,haenger:.7,giga:.6,wasser:1.1,maus:.7,kinder:.5,bob:.4,mine:1,dreh:1.1,schwing:.9,steh:.7,motorrad:.8,hybrid:.7,flug:1,fluegel:.8,sturzflug:.9,hyper:.7,rohr:1.3,floss:2,platsch:1.6,wasserachter:1.2}[b.k]||.4);
+    i=.6+kmh/22+Math.max(0,m.gmax-2)*.75+Math.max(0,-m.gmin)*.9+m.inv*.32+Math.max(0,m.lat-1.2)*.8;u=.5+m.inv*.42+kmh/45+Math.max(0,m.lat-1.2)*.7+Math.max(0,m.gmax-3)*.4;if(K.nass)i*=.75;if(K.dr===1)u+=1.4}
   let warn='';if(!K.antr){if(m.gmax>6.6||m.gmin<-2.4||m.lat>3.4){a*=.62;i*=1.25;warn=m.lat>3.4?'Zu starke Seitenkräfte. Kurven neigen oder langsamer fahren.':m.gmax>6.6?'Zu hoher Druck in den Tälern. Flachere Übergänge bauen.':'Zu starke Abhebekräfte auf den Hügeln.'}else if(m.L<150){a*=.7;warn='Die Strecke ist sehr kurz.'}}
   return{a:clamp(a,0,10),i:clamp(i,0,10),u:clamp(u,0,10),warn,tiere:seen.size}}
 /* Belegte Felder: Station und niedrige Strecke */
@@ -77,20 +77,36 @@ function bahnTuer(b,aus){const K=KAT[b.k],lz=(aus?1:-1)*(K.d-1)/2*Z,p=ort(b,Z-.6
 /* Neu berechnen nach jeder Änderung */
 function bahnNeu(b){for(let i=0;i<S.O.length;i++)if(S.O[i]===b.id)S.O[i]=0;neigen(b);b.pf=probefahrt(b,b.sp);if(b.zu){if(b.pf.haengt===undefined){b.wert=werten(b,b.sp,b.pf);b.mess=b.pf.m;b.a=b.wert.a;b.i=b.wert.i;b.u=b.wert.u}}for(const[x,z]of bahnFelder(b))if(inn(x,z)&&!S.P[ci(x,z)])S.O[ci(x,z)]=b.id;b.ver=(b.ver||0)+1}
 /* Kurven nach dem erwarteten Tempo neigen. Die Lage der Strecke ändert sich dadurch nicht */
-function neigen(b){const K=KAT[b.k];b.sp=spur(b);if(K.antr||K.nass||b.flach){for(const t of b.teile)if(t.b)t.b=0;b.sp=spur(b);return}const v=probefahrt(b,b.sp).vi,mx=(K.rinne?80:K.haengt?62:b.k==='holz'?52:b.k==='maus'?50:72)*Math.PI/180;let ch=0;
+function neigen(b){const K=KAT[b.k];b.sp=spur(b);if(K.antr||K.nass&&!K.rinne&&!K.neig||b.flach){for(const t of b.teile)if(t.b)t.b=0;b.sp=spur(b);return}const v=probefahrt(b,b.sp).vi,mx=(K.nk||(K.rinne?80:K.haengt?62:b.k==='holz'?52:b.k==='maus'?50:72))*Math.PI/180;let ch=0;
   b.teile.forEach((t,i)=>{if(t.a==='g'&&t.d){const a=b.sp.ab[i],e=b.sp.ab[i+1],w=v[(a+e)>>1]||v[a]||5,R=K.r[t.R?1:0],n=Math.round(-Math.sign(t.d)*Math.min(mx,Math.atan(w*w/(R*G9))*.95)*180/Math.PI);if(n!==t.b){t.b=n;ch=1}}else if(t.a==='dub'){const a=b.sp.ab[i],w=v[a+8]||6,n=Math.min(mx,Math.atan(w*w*.8/(t.R*G9)));if(Math.abs(n-(t.b||0))>.01){t.b=n;ch=1}}});if(ch)b.sp=spur(b)}
 const teilPreis=(b,sp,i)=>Math.max(1,(sp.ab[i+1]-sp.ab[i])*DS)*KAT[b.k].pm;
 /* ── Fertige Entwürfe ── Kurzschrift: s Gerade, l/r Kurve (L/R weit), +n/-n neue Steigung in Grad, k Kette, B Bremse, C Katapult, O Loop, K Korkenzieher, I Halblooping, D Sturz, H Hügel, */
 function ausText(t){const o=[];for(const w of t.trim().split(/\s+/)){const m=/^(\d*)([a-zA-Z])([+-]\d+|0)?(\^)?(k)?$/.exec(w);if(!m)throw Error(w);const n=+(m[1]||1),c=m[2],p=m[3]?+m[3]:null;for(let i=0;i<n;i++){const l=o[o.length-1],p0=l&&l.a==='g'?l.p:0;const P=p===null?p0:p;if(c==='s')o.push({a:'g',p:P,b:0,l:8});else if('lrLR'.includes(c)){const s=c==='l'||c==='L'?1:-1;o.push({a:'g',d:s,R:c==='L'||c==='R'?1:0,p:P,b:m[4]?-s*(c==='L'||c==='R'?35:50):0})}else if(c==='B')o.push({a:'g',p:P,b:0,l:8,br:1});else if(c==='C')o.push({a:'g',p:P,b:0,l:8,bo:1});else if(c==='O')o.push({a:'loop',s:1});else if(c==='K')o.push({a:'kork',s:1});else if(c==='I')o.push({a:'imm',s:1});else if(c==='D')o.push({a:'sturz',s:1});else if(c==='H'){o.push({a:'g',p:25,b:0,l:5},{a:'g',p:0,b:0,l:4},{a:'g',p:-25,b:0,l:4},{a:'g',p:0,b:0,l:5})}if(m[5])o[o.length-1].kt=1}}return o}
 const ENTWURF={
-kinder:[['Kleiner Drache','s s+18k 3s+18k s0k 2l^ s-20 s0 H 2l^ s+12 s0 2r^ s-14 s0']],
-stahl:[['Feuervogel','s s+25k 6s+25k s0k 2L^ s-40 2s-40 s0 s O s 2L^ s+25 s0 s-25 s0 K 2l^ H'],['Doppelschleife','s s+25k 8s+25k s0k 4L^ s-50 3s-50 s0 s O 2s O s 2L^ 2s s+20 s0 s-20 s0 2L^ K']],
-holz:[['Alter Fritz','s s+25k 6s+25k s0k 2L^ s-45 2s-45 s0 s+30 s0 s-30 s0 2L^ s+25 s0 s-25 s0 H H 2L^ H H']],
-haenger:[['Nachtfalke','s s+25k 7s+25k s0k 2L^ s-45 3s-45 s0 O s 3L^ s+20 s0 s-20 s0 K s 2R^']],
-maus:[['Käsekiste','s s+25k 4s+25k s0k 2l s-10 2s 2r s 2l s-10 2l s-25 s0 s+18 s0 2r s-32 s0 B B 2l']],
-wasser:[['Biberbach','s s+25k 4s+25k s0k 2l 2s 2l s-14 s0 2s 2r s 2r s-35 s-35 s0 2s']],
-bob:[['Eiskanal','s s+25k 6s+25k s0k 2l^ s-18 2r^ 2r^ s-12 2l^ 2l^ s-14 2l^ s0 s']],
-giga:[['Schwarzer Pfeil','s 4C 2s s+55 2s+55 s0 s-55 2s-55 s0 2L^ s+30 s+30 s0 s-30 s-30 s0 s 2L^ 2s O 2s s+25 s0 s-25 s0']],
-safari:[['Rundblick','3s 2L 5s 2L 6s 2R s 2L 3s']],
-parkbahn:[['Dampfrunde','2s 2L 5s 2L 9s 2L 5s']],
+kinder:[['Kleiner Drache','s s+18k 3s+18k s0k 2l^ s-20 s0 H 2l^ s+12 s0 2r^ s-14 s0'],['Drachennest','s s+18k 4s+18k s0k 2r^ s-20 s0 2r^ s+18 s0 s-18 s0 2l^ 2l^ s-12 s0 H']],
+stahl:[['Feuervogel','s s+25k 6s+25k s0k 2L^ s-40 2s-40 s0 s O s 2L^ s+25 s0 s-25 s0 K 2l^ H'],['Doppelschleife','s s+25k 8s+25k s0k 4L^ s-50 3s-50 s0 s O 2s O s 2L^ 2s s+20 s0 s-20 s0 2L^ K'],['Wirbelwind','s s+25k 7s+20k s0k 2R^ s-50 2s-40 s0 K 2r^ s 2s s+25 s+25 s0 s-25 s-20 s0 s s O s 3R^ K']],
+holz:[['Alter Fritz','s s+25k 6s+25k s0k 2L^ s-45 2s-45 s0 s+30 s0 s-30 s0 2L^ s+25 s0 s-25 s0 H H 2L^ H H'],['Donnerbalken','s s+25k 7s+25k s0k 4l^ s-50 3s-45 s0 2s+30 s0 s-20 s0 H 4r^ 3s+15 s0 s-20 s-20 s0 H 3l^']],
+haenger:[['Nachtfalke','s s+25k 7s+25k s0k 2L^ s-45 3s-45 s0 O s 3L^ s+20 s0 s-20 s0 K s 2R^'],['Fledermaus','s s+15k 7s+25k s0k 2r^ s-45 3s-45 s0 2R^ s s s O 2s s K 4r^ s+20 s0 2s-20 s0']],
+maus:[['Käsekiste','s s+25k 4s+25k s0k 2l s-10 2s 2r s 2l s-10 2l s-25 s0 s+18 s0 2r s-32 s0 B B 2l'],['Kellerflitzer','s s+25k 5s+25k s0k 2r s 2r 2s 2l s-12 2l s0 s 2r s-25 s0 2r s+14 s0 s-25 s0 2l']],
+wasser:[['Biberbach','s s+25k 4s+25k s0k 2l 2s 2l s-14 s0 2s 2r s 2r s-35 s-35 s0 2s'],['Holzfällerfahrt','s s+25k 5s+25k s0k 2r s 2r s-30 s0 2s 2r s+20k s+20k s0 2l s s-35 s-35 s0 3s']],
+bob:[['Eiskanal','s s+25k 6s+25k s0k 2l^ s-18 2r^ 2r^ s-12 2l^ 2l^ s-14 2l^ s0 s'],['Schneekönigin','s s+25k 7s+25k s0k 2R^ s-16 2r^ 2l^ s-14 2l^ 2r^ s-12 2r^ 2r^ s0']],
+giga:[['Schwarzer Pfeil','s 4C 2s s+55 2s+55 s0 s-55 2s-55 s0 2L^ s+30 s+30 s0 s-30 s-30 s0 s 2L^ 2s O 2s s+25 s0 s-25 s0'],['Überschall','s 4C s+75 s+75 s0 s-75 s-55 s0 4l^ s+30 3s+20 3s+20 s0 s-20 s-30 s-15 s-10 s0 K 2s 4l^']],
+safari:[['Rundblick','3s 2L 5s 2L 6s 2R s 2L 3s'],['Große Tierrunde','4s 2R 8s 2R 4s 2L 3s 2R 6s']],
+parkbahn:[['Dampfrunde','2s 2L 5s 2L 9s 2L 5s'],['Lange Parkrunde','4s 2L 10s 2L 14s 2L 10s']],
+raupe:[['Apfelhain','s+18 s+18 s0 2l s-18 s-18 s0 H 2l s+12 s0 s-12 s0 s'],['Großer Obstgarten','s s+18 s0 s-18 s0 2r s+18 s+18 s0 2r s-18 s-18 s0 2l s 2r H 2r s']],
+mine:[['Goldrausch','s s+20k s+25k s+25k 5s+25k s0k 2R^ s-25 s-25 s0 2r^ s-20 s-20 s-20 s0 2r^ 2s 2l^ s 4L^ s-25 s-25 s-25 s0 s H'],['Silberschacht','s s+25k 5s+25k s0k 2R^ s-35 s0 2r^ 2l^ s-25 s0 2r^ 2r^ s+20 s0 s-25 s0 2l^ H 2r^']],
+dreh:[['Kreisel','s s+25k 4s+25k s0k 2l s 2l s-14 s0 2r s 2r s-20 s0 2l s 2l s-25 s0 B 2l'],['Tanzmaus','s s+25k 5s+25k s0k 2r s 2r s 2l s-14 s0 2l s 2r s-25 s0 2r s+14 s0 s-25 s0 B 2r']],
+schwing:[['Adlerschwinge','s s+25k 5s+25k s0k 2l^ s-25 s0 2r^ 2r^ s-20 s0 2l^ 2l^ s-18 s0 2l^ s 2r^'],['Wipfelflug','s s+25k 6s+25k s0k 3R^ s-30 s0 2l^ s-20 s0 2r^ s 2r^ s-20 s0 2l^ 2r^ s+14 s0 s-14 s0']],
+steh:[['Standhaft','s s+25k 7s+25k s0k 2l^ s-45 3s-45 s0 O s 2L^ 2s s+25 s0 s-25 s0 2L^ K H'],['Kopfstand','s s+20k 8s+25k s0k 4R^ s-40 3s-45 s0 O 2s s s K 2R^ s+12 2s+12 s0 s-22 s-17 s0 2R^']],
+motorrad:[['Steilkurve','s 3C s+25 s+25 s+25 s+20 s0 2l^ s-25 s-20 s0 2l^ s s H s 2L^ s s 2C 2s+25 s+25 s+25 s+25 s0 s-25 s0 3L^ s H'],['Nachtrennen','s 4C 4L^ 5s+30 s0 3s-30 s0 5l^ 3s 2r^ s 4C 3L^']],
+hybrid:[['Eisenholz','s s+15k 7s+20k 7s+10k s0k 2l^ s-75 s-75 s0 3s+25 s+30 s+30 s0 s-30 s0 K 2L^ s+30 s+30 s0 s-20 s-30 s-30 s-30 s0 H 2L^ K'],['Zimmermanns Rache','s s+15k s+15k 9s+20k s+25k s0k 2R^ s-75 s-75 s0 s+45 s+40 s+45 s+45 s0 s 2s-45 s-45 s0 2R^ s s s s K 2s H 2R^ 2s H s s O']],
+flug:[['Cape und Maske','s s+25k 7s+25k s0k 2L^ s-45 3s-45 s0 O s 2L^ s+20 s0 s-20 s0 2L^ K s'],['Über den Wolken','s s+10k 8s+20k s0k 4r^ s-40 s-30 s0 s+20 s+20 s+15 s0 s-20 s0 2s K 4R^ 2s K s 2R^']],
+fluegel:[['Kondor','s s+15k 8s+25k s0k s0k 2L^ s-40 s-45 s0 O K 2l^ s+25 s+25 2s+10 s0 s-25 s0 K 2L^'],['Schwalbenflug','s 4C s+45 s+45 s+45 s+35 s0 2r^ s-45 s-35 s0 2s K s 2R^ 2s s s O K 2R^ H']],
+sturzflug:[['Abgrund','s s+15k s+25k 10s+15k s0k 2l^ B B s-70 s-55 s0 O 2L^ 2s 2s 2s 2s s+30 s+30 s+30 s0 s-25 s-30 s0 2L^'],['Klippenspringer','s s+25k 9s+25k s0k 4r^ s-80 s-60 s0 2s 2s s O 3r^ s+25 s0 s-25 s0 2r^']],
+hyper:[['Himmelsstürmer','s s+15k 11s+25k s0k 3l^ s-30 s-30 4s-50 s0 s 2s+30 2s+20 s0 s-30 s-10 s0 s+10 s+10 s0 s-25 s-15 s0 2l^ 2l^ s+25 2s+25 s0 s-25 s-10 s0 H'],['Wellenkönig','s 3s+15k s+25k 9s+25k s0k 4l^ s-40 2s-50 s0 2s+30 s0 2s-30 s0 s+15 s+15 s0 s-20 s-25 s0 4l^']],
+kanal:[['Schwanenrunde','2s 2l 3s 2r s 2l 4s 2l 3s 2l 2s'],['Dornröschens Bach','3s 2L 4s 2l 2s 2r 2s 2r 2s 2l 3s 2L 4s']],
+rohr:[['Blauer Tunnel','s s+15k 4s+25k 4s+25k s0k 2r^ s-14 2r^ 2r^ s 2l^ 2l^ s-10 2l^ s0'],['Schneckenhaus','s s+25k 5s+25k s0k 2r^ s-10 6r^ s-10 2r^ s-14 2l^ s0 2s']],
+floss:[['Wildbach','s s+18k 3s+18k s0k 2l s-10 s0 2r 2r s-12 s0 2l s 2l s-20 s0 2s 2l s'],['Tosende Klamm','s s+18k 5s+18k s0k 2R s-14 s0 2l s 2r s-14 s0 2r s 2l s-20 s0 2r s 2r s-12 s0 2s']],
+platsch:[['Große Welle','s s+25k 5s+25k s0k 4L s-36 2s-36 s0 4s'],['Doppelter Platscher','s s+25k 4s+25k s0k 2R s-36 s-36 s0 3s 2R s+25k 3s+25k s0k s-36 2s-36 s0 3s']],
+wasserachter:[['Seeadler','s s+25k 5s+25k s0k 2L^ s-45 s-45 s0 s+25 s0 s-25 s0 2L^ 3s 2L^ H s'],['Poseidon','s s+25k 7s+25k s0k 4R^ s-50 2s-50 s0 2s s+25 s0 s-25 s0 2R^ 3s 2l^ H']],
 };

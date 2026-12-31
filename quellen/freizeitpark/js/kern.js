@@ -144,7 +144,7 @@ let S=null,N=0;
 const V=()=>N+1,ci=(x,z)=>z*N+x,vi=(x,z)=>z*(N+1)+x,inn=(x,z)=>x>=0&&z>=0&&x<N&&z<N;
 function neu(m,o={}){N=o.n||m.n_;const q=N*N;
   S={v:1,karte:m.k,lk:m.lk||m.k,name:o.name||m.n,sand:m.k==='sandbox',seed:o.seed??m.seed,geld:m.geld,kredit:0,tag:1,uhr:8.5,eintritt:12,offen:true,H:new Float32Array((N+1)*(N+1)),B:new Uint8Array(q),W:new Float32Array(q).fill(-99),P:new Uint8Array(q),E:new Uint16Array(q),O:new Int32Array(q),M:new Float32Array(q),
-   id:1,bau:[],deko:[],gehege:[],tiere:[],leute:[],gaeste:[],wert:380,werb:{},buch:[],heute:kasse(),ver:[],medaille:0,frei:{},forsch:{st:1,kat:{sanft:1,wild:1,bahn:1,laden:1,zoo:1},ziel:null,p:0},wetter:{r:0,rz:0,w:.25,t:21},gesamt:0,nach:[],hilfe:0,arten:0};
+   id:1,bau:[],deko:[],gehege:[],tiere:[],leute:[],gaeste:[],wert:380,werb:{},buch:[],heute:kasse(),ver:[],medaille:0,frei:{},forsch:{st:1,kat:{sanft:1,wild:1,bahn:1,nass:1,laden:1,zoo:1},ziel:null,p:0},wetter:{r:0,rz:0,w:.25,t:21},gesamt:0,nach:[],hilfe:0,arten:0};
   if(S.sand)S.forsch.st=0;for(const f in FORSCH)FORSCH[f].forEach((k,i)=>{if(S.sand||i<FFREI[f])S.frei[k]=1});
   land(m);frisch();return S}
 /* alle Zwischenspeicher als veraltet markieren */
@@ -199,4 +199,4 @@ function einpacken(){const s={...S,n:N};s.H=pack(Int16Array.from(S.H,v=>Math.rou
   s.gaeste=S.gaeste.length;s.leute=S.leute.map(l=>({id:l.id,k:l.k,n:l.n,x:+l.x.toFixed(1),z:+l.z.toFixed(1),geh:l.geh}));s.tiere=S.tiere.map(t=>{const{ziel,...r}=t;for(const k in r)if(typeof r[k]==='number')r[k]=Math.round(r[k]*1000)/1000;return r});
   s.bau=S.bau.map(b=>{const{q,sitzer,zuege,tr,kette,feld,feldA,sp,pf,erl,...r}=b;return r});s.deko=S.deko.map(d=>[d.id,d.k,+d.x.toFixed(2),+d.z.toFixed(2),+d.r.toFixed(2),+d.s.toFixed(2)]);return JSON.stringify(s)}
 function auspacken(t){const s=JSON.parse(t);N=s.n;const q=N*N;s.H=Float32Array.from(unpack(s.H,Int16Array),v=>v/100);s.B=unrle(s.B,Uint8Array,q);s.P=unrle(s.P,Uint8Array,q);s.E=unrle(s.E,Uint16Array,q);s.O=unrle(s.O,Int32Array,q);s.W=unrle(s.W,Float32Array,q);s.M=unrle(s.M,Float32Array,q);
-  s.deko=s.deko.map(a=>({id:a[0],k:a[1],x:a[2],z:a[3],r:a[4],s:a[5]}));const g=s.gaeste;s.gaeste=[];S=s;nachLaden(g);return S}
+  s.deko=s.deko.map(a=>({id:a[0],k:a[1],x:a[2],z:a[3],r:a[4],s:a[5]}));const g=s.gaeste;s.gaeste=[];S=s;angebotFrei();nachLaden(g);return S}

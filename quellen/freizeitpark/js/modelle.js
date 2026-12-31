@@ -1,7 +1,7 @@
 'use strict';
 /* ───────── Modelle ───────── Maße in Metern, y nach oben, Vorderseite +z.
    Farbe: {c:[r,g,b], t:Texturschicht, g:Leuchten bei Nacht (über 3: Lauflicht)} */
-const TX={glatt:0,holz:1,ziegel:2,streifen:3,blech:4,glas:5,schindel:6,beton:7,stoff:8,metall:9,laub:10,schild:11,netz:12,fels:13,rinde:14,fell:15,stroh:16,nadel:17,palm:18,gras:19,savanne:20,sand:21,wald:22,kies:23,asphalt:24,pflaster:25,dielen:26,platten:27,blueten:28},NLAY=29;
+const TX={glatt:0,holz:1,ziegel:2,streifen:3,blech:4,glas:5,schindel:6,beton:7,stoff:8,metall:9,laub:10,schild:11,netz:12,fels:13,rinde:14,fell:15,stroh:16,nadel:17,palm:18,gras:19,savanne:20,sand:21,wald:22,kies:23,asphalt:24,pflaster:25,dielen:26,platten:27,blueten:28,schild2:29},NLAY=30;
 const C=(r,g,b,t=0,g_=0)=>({c:[r/255,g/255,b/255],t,g:g_});
 const hex=(h,t=0,g=0)=>{const n=parseInt(h.slice(1),16);return C(n>>16,n>>8&255,n&255,t,g)};
 const mit=(k,t,g=k.g)=>({c:k.c,t,g}),ton=(k,f)=>({...k,c:k.c.map(v=>clamp(v*f))});
@@ -38,13 +38,13 @@ class Bau{
   dach(x,y,z,w,d,h,k,wand,u=.35){const a=x-w/2-u,b=x+w/2+u,e=d/2+u,m=h/(d/2),D=y-u*m;for(const s of[-1,1]){const P=[[a,D,z+s*e],[b,D,z+s*e],[b,y+h,z],[a,y+h,z]];this.quad(s>0?P:P.reverse(),k);const Q=P.map(p=>[p[0],p[1]-.12,p[2]]);this.quad(Q.reverse(),Kk.dunkelholz)}for(const s of[-1,1]){const X=x+s*w/2,P=[[X,y,z+d/2],[X,y,z-d/2],[X,y+h-.1,z]];this.quad(s>0?P:P.reverse(),wand)}return this}
   /* Walmdach */
   walm(x,y,z,w,d,h,k,u=.35){const a=w/2+u,c=d/2+u,f=Math.max(0,a-c),g=Math.max(0,c-a),A=[x-a,y,z+c],B=[x+a,y,z+c],D=[x+a,y,z-c],E=[x-a,y,z-c],F0=[x-f,y+h,z+g],F1=[x+f,y+h,z-g];if(f>0){this.quad([A,B,F1,F0],k);this.quad([D,E,F0,F1],k);this.quad([B,D,F1],k);this.quad([E,A,F0],k)}else{this.quad([A,B,F0],k);this.quad([D,E,F1],k);this.quad([B,D,F1,F0],k);this.quad([E,A,F0,F1],k)}this.quad([E,D,B,A],Kk.dunkelholz);return this}
-  schild(x,y,z,w,h,n,ry=0){return this.bei(x,y,z,b=>b.quad([[-w/2,0,0],[w/2,0,0],[w/2,h,0],[-w/2,h,0]],{c:[1,1,1],t:11,g:.8},schildUV(n)),ry)}
+  schild(x,y,z,w,h,n,ry=0){return this.bei(x,y,z,b=>b.quad([[-w/2,0,0],[w/2,0,0],[w/2,h,0],[-w/2,h,0]],{c:[1,1,1],t:SCHN.indexOf(n)>31?29:11,g:.8},schildUV(n)),ry)}
   gelaender(P,h,k,ab=2){for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],l=Math.hypot(b[0]-a[0],b[2]-a[2]),n=Math.max(1,Math.round(l/ab));this.stab([a[0],a[1]+h,a[2]],[b[0],b[1]+h,b[2]],.045,k,5);this.stab([a[0],a[1]+h*.5,a[2]],[b[0],b[1]+h*.5,b[2]],.03,k,4);for(let j=0;j<=n;j++){const t=j/n,x=lerp(a[0],b[0],t),y=lerp(a[1],b[1],t),z=lerp(a[2],b[2],t);this.stab([x,y,z],[x,y+h+.05,z],.05,k,5)}}return this}
   geo(){const g=new THREE.BufferGeometry(),A=(n,a,s)=>g.setAttribute(n,new THREE.BufferAttribute(new Float32Array(a),s));A('position',this.p,3);A('normal',this.n,3);A('color',this.c,3);A('tx',this.t,4);A('lb',this.l,4);return g}
 }
 /* Schilder: 4 × 8 Felder */
-const SCH={EINGANG:'#1f7a4d',AUSGANG:'#a83226',POMMES:'#d8302a',BURGER:'#3a3f4a',EIS:'#e2608c',LIMO:'#1f7fbe',KAFFEE:'#5b3a26',DSCHUNGEL:'#2f6a39',ANDENKEN:'#24807b',BALLONS:'#d23a2c',SCHIRME:'#6a48b0',WC:'#2c6e8f','ERSTE HILFE':'#c9262e',GEISTERSCHLOSS:'#33254a',SPIEGEL:'#7a3fb0',SCOOTER:'#27449b',EXPRESS:'#d5322d',WIRBEL:'#128aa2',KRAKE:'#5a3191',TEPPICH:'#7a2690',HIMMELSRAD:'#2a3a7c',PENDEL:'#c94f12',LIVE:'#7a2fb0','LOOPING & LÖWE':'#123d2b',ACHTERBAHN:'#c3202a',TIERHAUS:'#6b4a2c',KASSE:'#d6891a',FREIFALL:'#30343c',SAFARI:'#2f7d4f',KARUSSELL:'#c5302c',HERZLICH:'#123d2b',TSCHÜSS:'#123d2b'};
-const SCHN=Object.keys(SCH),schildUV=n=>{const i=Math.max(0,SCHN.indexOf(n)),x=i%4/4,y=1-((i>>2)+1)/8;return[[x+.004,y+.004],[x+.246,y+.004],[x+.246,y+.121],[x+.004,y+.121]]};
+const SCH={EINGANG:'#1f7a4d',AUSGANG:'#a83226',POMMES:'#d8302a',BURGER:'#3a3f4a',EIS:'#e2608c',LIMO:'#1f7fbe',KAFFEE:'#5b3a26',DSCHUNGEL:'#2f6a39',ANDENKEN:'#24807b',BALLONS:'#d23a2c',SCHIRME:'#6a48b0',WC:'#2c6e8f','ERSTE HILFE':'#c9262e',GEISTERSCHLOSS:'#33254a',SPIEGEL:'#7a3fb0',SCOOTER:'#27449b',EXPRESS:'#d5322d',WIRBEL:'#128aa2',KRAKE:'#5a3191',TEPPICH:'#7a2690',HIMMELSRAD:'#2a3a7c',PENDEL:'#c94f12',LIVE:'#7a2fb0','LOOPING & LÖWE':'#123d2b',ACHTERBAHN:'#c3202a',TIERHAUS:'#6b4a2c',KASSE:'#d6891a',FREIFALL:'#30343c',SAFARI:'#2f7d4f',KARUSSELL:'#c5302c',HERZLICH:'#123d2b',TSCHÜSS:'#123d2b',WASSERBAHN:'#1f7fae',ZIRKUS:'#d5322d',STERNE:'#26356e',ROTOR:'#1c62a0',HAMMER:'#c3202a',PROPELLER:'#128aa2',STERNFLUG:'#2b4fa2',RAKETE:'#c3202a',FALLSCHIRM:'#2f7d4f',SCHAUKEL:'#7a2f3a',SCHEIBE:'#5a3191',RÜTTEL:'#c23b5c',STOSSBOOTE:'#1f6fb0',JETSKI:'#128aa2',PLANSCHEN:'#d9771a',LABYRINTH:'#2f6a39',PONYS:'#7a4a26',MINE:'#6b4a2c',BALLONFAHRT:'#c23b5c',FRÖSCHE:'#3f8a2c',OLDTIMER:'#8c2f2a'};
+const SCHN=Object.keys(SCH),schildUV=n=>{const i=Math.max(0,SCHN.indexOf(n))%32,x=i%4/4,y=1-((i>>2)+1)/8;return[[x+.004,y+.004],[x+.246,y+.004],[x+.246,y+.121],[x+.004,y+.121]]};
 const kreis=(n,f)=>{for(let i=0;i<n;i++)f(i/n*TAU,i)};
 
 /* ───── Rahmen der Fahrgeschäfte: Platte, Zaun, Kassenhäuschen, Ausgang ───── */
