@@ -41,6 +41,22 @@ const PROV=[
  {name:"Aral pulse",re:/\baral\b|\bbp\b/i,price:["ADAC e-Charge",0.55]},
  {name:"EWE Go",re:/\bewe\b/i,price:["EWE Go",0.52]}
 ];
+// Alle Karten je Säule, Deutschland. "Andere" = Roaming bei fremden Betreibern.
+const CARDS={
+ "EWE Go":{"EnBW":.62,"Aral pulse":.62,"IONITY":.62,"Electra":.62,"EWE Go":.52,"Andere":.62},
+ "EnBW S":{"EnBW":.54},
+ "ADAC e-Charge":{"EnBW":.75,"Aral pulse":.55,"IONITY":.75,"Electra":.75,"EWE Go":.75,"Andere":.75},
+ "IONITY App":{"IONITY":.68},
+ "Electra App":{"Electra":.54,"IONITY":.75}
+};
+const eur=n=>n.toFixed(2).replace(".",",")+" €/kWh";
+function priceHtml(p,at){
+ if(p?.at)return `Richtwert: <b>${p.price[0]} ${eur(p.price[1])}</b>`;
+ if(at||p?.name==="Tesla")return "Preis: bitte in der App prüfen";
+ const op=p?p.name:"Andere";
+ const l=Object.entries(CARDS).filter(([,v])=>v[op]!=null).map(([c,v])=>[c,v[op]]).sort((a,b)=>a[1]-b[1]);
+ return "Deine Karten (Richtwerte"+(p?"":", Roaming")+"):<br>"+l.map(([c,v],i)=>i?`${c} ${eur(v)}`:`<b>${c} ${eur(v)}</b>`).join("<br>");
+}
 const API="https://api.mobidata-bw.de/ocpdb/api/public/v1/locations";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
@@ -116,8 +132,7 @@ function draw(){
   const free=ev.filter(e=>e.s==="AVAILABLE").length;
   const known=ev.filter(e=>!["STATIC","UNKNOWN"].includes(e.s)).length;
   const cls=free?"g":known?"r":"w";
-  // Die Preise gelten für Deutschland, ausser bei Anbietern mit at:true.
-  const price=p?.price&&(p.at||!l.at)?`Günstigste deiner Karten (Richtwert): <b>${p.price[0]}, ${p.price[1].toFixed(2).replace(".",",")} €/kWh</b>`:"Preis: bitte in der App prüfen";
+  const price=priceHtml(p,l.at);
   L.marker([lat,lon],{icon:L.divIcon({className:"",iconSize:[34,34],html:`<div class="pin ${cls}">${known?free+"/"+ev.length:"?"}</div>`})})
    .bindPopup(`<b>${esc(l.op)}</b><br>${esc(l.addr)}<br>${known?free+" von "+ev.length+" frei":"Kein Live-Status"}${kw?" · bis "+kw+" kW":""}<br>${price}<br><a href="https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}" target="_blank" rel="noopener">Navigieren</a>`)
    .addTo(layer);shown++;
