@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ladefuchs Karte</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+html,body{margin:0;height:100%;font:15px/1.4 system-ui,sans-serif}
+body{display:flex;flex-direction:column}
+header{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px}
+button{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid #bbb;background:#fff;color:#111;min-height:40px}
+#map{flex:1}
+#msg{padding:6px 10px;font-size:13px}
+.pin{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px #0006;color:#fff;font-weight:700;font-size:12px}
+.g{background:#0b7a53}.r{background:#c0392b}.w{background:#fff;color:#333;border-color:#888}
+</style>
+</head>
+<body>
+<header>
+<button id="loc">📍 Mein Standort</button>
+<label><input type="checkbox" id="mine" checked> Nur meine Anbieter</label>
+<label><input type="checkbox" id="fast"> Nur ab 50 kW</label>
+</header>
+<div id="msg" role="status"></div>
+<div id="map"></div>
+<script>
+// Richtpreise Stand 27.12.2026, nur Deutschland. Hier anpassen.
+const PROV=[
+ {name:"EnBW",re:/\benbw\b/i,price:["EnBW S",0.54]},
+ {name:"Tesla",re:/\btesla\b/i,price:null},
+ {name:"Electra",re:/\belectra\b/i,price:["Electra App",0.54]},
+ {name:"IONITY",re:/\bionity\b/i,price:["EWE Go",0.62]},
+ {name:"Aral pulse",re:/\baral\b|\bbp\b/i,price:["ADAC e-Charge",0.55]},
+ {name:"EWE Go",re:/\bewe\b/i,price:["EWE Go",0.52]}
+];
+const API="https://api.mobidata-bw.de/ocpdb/api/public/v1/locations";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+let view=[48.137,11.575,14];
+try{view=JSON.parse(localStorage.getItem("lfk"))||view}catch(e){}
+const map=L.map("map").setView([view[0],view[1]],view[2]);
+L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap, © CARTO · Ladedaten: MobiData BW",maxZoom:19}).addTo(map);
+const layer=L.layerGroup().addTo(map);
+let items=[],req=0,me;
+async function load(){
+ const c=map.getCenter(),n=++req;
+ try{localStorage.setItem("lfk",JSON.stringify([c.lat,c.lng,map.getZoom()]))}catch(e){}
+ if(map.getZoom()<13){items=[];draw();$("msg").textContent="Bitte näher heranzoomen.";return}
+ const radius=Math.min(5000,Math.ceil(c.distanceTo(map.getBounds().getNorthEast())));
+ $("msg").textContent="Lade Ladesäulen …";
+ try{
+  const r=await fetch(`${API}?lat=${c.lat.toFixed(5)}&lon=${c.lng.toFixed(5)}&radius=${radius}&limit=500`);
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  const d=await r.json();
+  if(n!==req)return;
+  items=d.items||[];draw();
+ }catch(e){if(n===req)$("msg").textContent="Daten konnten nicht geladen werden ("+e.message+")."}
+}
+function draw(){
+ layer.clearLayers();let shown=0;
+ for(const l of items){
+  const op=l.operator?.name||"Unbekannt",p=PROV.find(x=>x.re.test(op));
+  if($("mine").checked&&!p)continue;
+  const ev=(l.evses||[]).filter(e=>e.presence!=="REMOVED"&&e.status!=="REMOVED");
+  const kw=Math.round(Math.max(0,...ev.flatMap(e=>(e.connectors||[]).map(k=>k.max_electric_power||0)))/1000);
+  if(!ev.length||($("fast").checked&&kw<50))continue;
+  const free=ev.filter(e=>e.status==="AVAILABLE").length;
+  const known=ev.filter(e=>!["STATIC","UNKNOWN"].includes(e.status)).length;
+  const lat=+(l.coordinates?.lat??l.coordinates?.latitude),lon=+(l.coordinates?.lon??l.coordinates?.longitude);
+  if(!isFinite(lat)||!isFinite(lon))continue;
+  const cls=free?"g":known?"r":"w";
+  const price=p?.price?`Günstigste deiner Karten (Richtwert): <b>${p.price[0]}, ${p.price[1].toFixed(2).replace(".",",")} €/kWh</b>`:"Preis: bitte in der App prüfen";
+  L.marker([lat,lon],{icon:L.divIcon({className:"",iconSize:[34,34],html:`<div class="pin ${cls}">${known?free+"/"+ev.length:"?"}</div>`})})
+   .bindPopup(`<b>${esc(op)}</b><br>${esc(l.address)}, ${esc(l.city)}<br>${known?free+" von "+ev.length+" frei":"Kein Live-Status"}${kw?" · bis "+kw+" kW":""}<br>${price}<br><a href="https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}" target="_blank" rel="noopener">Navigieren</a>`)
+   .addTo(layer);shown++;
+ }
+ $("msg").textContent=shown?`${shown} Standorte · grün frei, rot nicht frei, weiß ohne Live-Status`:"Hier nichts gefunden. Die Daten gelten nur für Deutschland.";
+}
+map.on("moveend",load);
+$("mine").onchange=$("fast").onchange=draw;
+$("loc").onclick=()=>map.locate({setView:true,maxZoom:15});
+map.on("locationfound",e=>{me?.remove();me=L.circleMarker(e.latlng,{radius:7}).addTo(map)});
+map.on("locationerror",()=>$("msg").textContent="Standort nicht verfügbar. Verschieb die Karte von Hand.");
+setInterval(()=>{if(!document.hidden)load()},60000);
+load();
+navigator.serviceWorker?.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
