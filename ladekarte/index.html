@@ -146,9 +146,27 @@ map.on("popupclose",()=>{popup=false;setTimeout(()=>{if(!popup)load()},100)});
 map.on("moveend",()=>{if(!popup)load()});
 $("mine").onchange=$("fast").onchange=draw;
 $("savekey").onclick=()=>{try{localStorage.setItem("lfk-ec",$("key").value.trim())}catch(e){}$("key").value="";$("at").open=false;load()};
-$("loc").onclick=()=>map.locate({setView:true,maxZoom:15});
-map.on("locationfound",e=>{me?.remove();me=L.circleMarker(e.latlng,{radius:7}).addTo(map)});
-map.on("locationerror",()=>$("msg").textContent="Standort nicht verfügbar. Verschieb die Karte von Hand.");
+// GPS: beim Öffnen Standort suchen und folgen. Verschieben von Hand beendet das Folgen.
+let follow=false;
+const label=()=>$("loc").textContent=follow?"📍 Folgt dir":"📍 Mein Standort";
+function startGPS(){
+ follow=true;label();map.stopLocate();
+ map.locate({watch:true,enableHighAccuracy:true,maximumAge:5000,timeout:15000});
+}
+$("loc").onclick=startGPS;
+map.on("dragstart",()=>{follow=false;label()});
+map.on("locationfound",e=>{
+ me?.remove();me=L.circleMarker(e.latlng,{radius:8,color:"#fff",weight:3,fillColor:"#1a73e8",fillOpacity:1}).addTo(map);
+ if(!follow||popup)return;
+ if(map.getZoom()<13)map.setView(e.latlng,15);
+ else if(map.distance(map.getCenter(),e.latlng)>150)map.setView(e.latlng);
+});
+map.on("locationerror",e=>{
+ if(e.code===3)return;
+ follow=false;label();map.stopLocate();
+ $("msg").textContent=e.code===1?"Standortzugriff ist blockiert. Bitte in den Browser-Einstellungen für diese Seite erlauben.":"Kein GPS-Signal. Verschieb die Karte von Hand.";
+});
+startGPS();
 fetch("preise.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{PRICES=d;if(!popup&&items.length)draw()}).catch(()=>{});
 setInterval(()=>{if(!document.hidden&&!popup)load()},60000);
 load();
