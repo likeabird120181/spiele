@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ladefuchs Karte</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#0b7a53">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <style>
@@ -31,31 +35,28 @@ button{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid #bbb;bac
 <div id="msg" role="status"></div>
 <div id="map"></div>
 <script>
-// Richtpreise für Deutschland Stand 27.12.2026. In Österreich nur EVN hinterlegt. Hier anpassen.
+// Preise stehen in preise.json.
 const PROV=[
- {name:"EVN",re:/\bevn\b|\bAT\*?EVN/i,price:["EVN Drive Easy",0.54],at:true},
- {name:"EnBW",re:/\benbw\b/i,price:["EnBW S",0.54]},
- {name:"Tesla",re:/\btesla\b/i,price:null},
- {name:"Electra",re:/\belectra\b/i,price:["Electra App",0.54]},
- {name:"IONITY",re:/\bionity\b/i,price:["EWE Go",0.62]},
- {name:"Aral pulse",re:/\baral\b|\bbp\b/i,price:["ADAC e-Charge",0.55]},
- {name:"EWE Go",re:/\bewe\b/i,price:["EWE Go",0.52]}
+ {name:"EVN",re:/\bevn\b|\bAT\*?EVN/i},
+ {name:"EnBW",re:/\benbw\b/i},
+ {name:"Tesla",re:/\btesla\b/i},
+ {name:"Electra",re:/\belectra\b/i},
+ {name:"IONITY",re:/\bionity\b/i},
+ {name:"Aral pulse",re:/\baral\b|\bbp\b/i},
+ {name:"EWE Go",re:/\bewe\b/i}
 ];
-// Alle Karten je Säule, Deutschland. "Andere" = Roaming bei fremden Betreibern.
-const CARDS={
- "EWE Go":{"EnBW":.62,"Aral pulse":.62,"IONITY":.62,"Electra":.62,"EWE Go":.52,"Andere":.62},
- "EnBW S":{"EnBW":.54},
- "ADAC e-Charge":{"EnBW":.75,"Aral pulse":.55,"IONITY":.75,"Electra":.75,"EWE Go":.75,"Andere":.75},
- "IONITY App":{"IONITY":.68},
- "Electra App":{"Electra":.54,"IONITY":.75}
-};
-const eur=n=>n.toFixed(2).replace(".",",")+" €/kWh";
+let PRICES=null;
+const de_=d=>d.split("-").reverse().join(".");
+const val=v=>typeof v==="number"?v:parseFloat((String(v).match(/\d+[.,]\d+/)||["99"])[0].replace(",","."));
+const txt=v=>(typeof v==="number"?v.toFixed(2).replace(".",","):esc(v))+" €/kWh";
 function priceHtml(p,at){
- if(p?.at)return `Richtwert: <b>${p.price[0]} ${eur(p.price[1])}</b>`;
- if(at||p?.name==="Tesla")return "Preis: bitte in der App prüfen";
+ if(p?.name==="Tesla")return "Preis: bitte in der Tesla-App prüfen";
+ if(!PRICES)return "Preisliste nicht geladen";
  const op=p?p.name:"Andere";
- const l=Object.entries(CARDS).filter(([,v])=>v[op]!=null).map(([c,v])=>[c,v[op]]).sort((a,b)=>a[1]-b[1]);
- return "Deine Karten (Richtwerte"+(p?"":", Roaming")+"):<br>"+l.map(([c,v],i)=>i?`${c} ${eur(v)}`:`<b>${c} ${eur(v)}</b>`).join("<br>");
+ const l=Object.entries(PRICES[at?"AT":"DE"]).filter(([,v])=>v[op]!=null).map(([c,v])=>[c,v[op]]).sort((a,b)=>val(a[1])-val(b[1]));
+ if(!l.length)return "Preis: bitte in der App prüfen";
+ const old=(Date.now()-Date.parse(PRICES.stand))/864e5>42;
+ return `Deine Karten (Richtwerte, Stand ${esc(de_(PRICES.stand))}):<br>`+l.map(([c,v],i)=>i?`${esc(c)} ${txt(v)}`:`<b>${esc(c)} ${txt(v)}</b>`).join("<br>")+(old?"<br>⚠ Preise älter als 6 Wochen":"");
 }
 const API="https://api.mobidata-bw.de/ocpdb/api/public/v1/locations";
 const $=id=>document.getElementById(id);
@@ -148,6 +149,7 @@ $("savekey").onclick=()=>{try{localStorage.setItem("lfk-ec",$("key").value.trim(
 $("loc").onclick=()=>map.locate({setView:true,maxZoom:15});
 map.on("locationfound",e=>{me?.remove();me=L.circleMarker(e.latlng,{radius:7}).addTo(map)});
 map.on("locationerror",()=>$("msg").textContent="Standort nicht verfügbar. Verschieb die Karte von Hand.");
+fetch("preise.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{PRICES=d;if(!popup)draw()}).catch(()=>{});
 setInterval(()=>{if(!document.hidden&&!popup)load()},60000);
 load();
 navigator.serviceWorker?.register('sw.js').catch(()=>{});

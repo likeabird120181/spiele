@@ -1,0 +1,70 @@
+{
+ "stand": "2026-12-31",
+ "hinweis": "Euro je kWh. Zahl oder Text wie \"ab 0,68\". Nach Änderungen auch 'stand' anpassen.",
+ "DE": {
+  "EWE Go": {
+   "EnBW": 0.62,
+   "Aral pulse": 0.62,
+   "IONITY": 0.62,
+   "Electra": 0.62,
+   "EWE Go": 0.52,
+   "EVN": 0.62,
+   "Andere": 0.62
+  },
+  "EnBW S": {
+   "EnBW": 0.54,
+   "Aral pulse": "0,54–0,89",
+   "IONITY": "0,54–0,89",
+   "Electra": "0,54–0,89",
+   "EWE Go": "0,54–0,89",
+   "EVN": "0,54–0,89",
+   "Andere": "0,54–0,89"
+  },
+  "ADAC e-Charge": {
+   "EnBW": 0.75,
+   "Aral pulse": 0.52,
+   "IONITY": 0.75,
+   "Electra": 0.75,
+   "EWE Go": 0.75,
+   "EVN": 0.75,
+   "Andere": 0.75
+  },
+  "IONITY App": {
+   "IONITY": "ab 0,68"
+  },
+  "Electra App": {
+   "Electra": 0.54,
+   "IONITY": "0,64–0,75"
+  }
+ },
+ "AT": {
+  "EWE Go": {
+   "EnBW": 0.62,
+   "Aral pulse": 0.62,
+   "IONITY": 0.62,
+   "Electra": 0.62,
+   "EVN": 0.62,
+   "Andere": 0.62
+  },
+  "EnBW S": {
+   "EnBW": "0,54–0,89",
+   "Aral pulse": "0,54–0,89",
+   "IONITY": "0,54–0,89",
+   "Electra": "0,54–0,89",
+   "EWE Go": "0,54–0,89",
+   "EVN": "0,54–0,89",
+   "Andere": "0,54–0,89"
+  },
+  "ADAC e-Charge": {
+   "EnBW": 0.75,
+   "IONITY": 0.75,
+   "Electra": 0.75,
+   "EWE Go": 0.75,
+   "EVN": 0.75,
+   "Andere": 0.75
+  },
+  "EVN Drive Easy": {
+   "EVN": 0.54
+  }
+ }
+}

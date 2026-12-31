@@ -1,0 +1,29 @@
+name: Ladepreise prüfen
+on:
+  schedule:
+    - cron: '23 7 2 * *'
+  workflow_dispatch:
+permissions:
+  issues: write
+jobs:
+  erinnern:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > body.md <<'TEXT'
+          @likeabird120181 bitte die Ladepreise prüfen.
+
+          Preisseiten:
+          - https://www.ewe-go.de/ladetarif
+          - https://www.aral.de/de/global/retail/pulse/tarife-bezahlmethoden.html (ADAC e-Charge)
+          - https://www.evn.at/home/e-mobilitaet/e-mobilitaet-tarifuebersicht/drive-easy
+          - https://www.go-electra.com/de/electra-plus/
+          - https://www.ionity.eu/de/abonnements
+          - EnBW: in der App EnBW mobility+
+
+          Ändern: https://github.com/likeabird120181/spiele/edit/main/ladekarte/preise.json
+          Danach auch "stand" auf das heutige Datum setzen und diese Aufgabe schließen.
+          TEXT
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "Ladepreise prüfen ($(date +%m/%Y))" --body-file body.md
