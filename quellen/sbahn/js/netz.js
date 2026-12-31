@@ -29,6 +29,9 @@ const UF={U1:'#d8232a',U2:'#1c6fd1',U3:'#e57b00',U4:'#1f8f4d',U5:'#8a3f9e'};
 /* Trassen. r: Bögen [von, bis, Radius (+ rechts)] · y: Höhenpunkte [s, m] · g: Gelände neben dem Gleis [s, relativ zum Gleis, Anstieg links, rechts je 100 m]
    t: Tunnel · v: Brücken und Viadukte [von, bis, Art] · z: Landschaft [von, bis, links, rechts] · q: Querungen [s, Art] */
 const mB=6150,mD=11100;
+/* Endbahnhöfe. end: Richtung zum Streckenende · kopf: Gleise enden am Prellbock kurz hinter dem Bahnsteig, sonst folgt eine Wendeanlage
+   ein: Abstand des Einfahrsignals vor den Überleitweichen · w: Anfang der beiden Überleitverbindungen [s, Ausgangsgleis] */
+const ENDE={'Seebad':{end:-1,kopf:1,ein:315,w:[[310,1],[414,-1]]},'Rosenfeld':{end:-1,kopf:1,ein:315,w:[[310,1],[414,-1]]},'Steinach':{end:1,kopf:1,ein:300,w:[[17427,-1],[17331,1]]},'Flughafen':{end:1,ein:440,w:[[4426,-1],[4322,1],[4952,1],[5056,-1]]}},KOPF=80;
 const TR={
 M:{n:17760,x0:0,z0:0,a:-.05,
  st:{'Seebad':200,'Uferpark':1650,'Mühlbach':3500,'Neustadt':5200,'Westkreuz':6700,'Hauptbahnhof':8150,'Theaterplatz':9350,'Ostbahnhof':10650,'Klinikum':12050,'Weinberg':13700,'Burgtal':15600,'Steinach':17600},
@@ -46,12 +49,12 @@ B:{n:4300,ab:['M',mB,-1],st:{'Messegelände':1150,'Stadion':2550,'Rosenfeld':410
  t:[],v:[[728,752,'b']],
  z:[[0,380,'gewerbe','gewerbe'],[380,800,'messe','gewerbe'],[800,1600,'messe','messe'],[1600,2150,'wald','gewerbe'],[2150,2950,'stadion','park'],[2950,3700,'wald','feld'],[3700,4300,'vorstadt','vorstadt']],
  q:[[740,'unter'],[2050,'über'],[3100,'bü'],[3780,'bü']]},
-D:{n:4900,ab:['M',mD,1],st:{'Speicherstadt':1000,'Containerhafen':2850,'Flughafen':4740},
+D:{n:5300,ab:['M',mD,1],st:{'Speicherstadt':1000,'Containerhafen':2850,'Flughafen':4740},
  r:[[30,420,560],[500,800,1400],[1180,1480,900],[2150,2480,-800],[3050,3400,-700],[3560,3900,-900],[4100,4400,1000]],
- y:[[0,17.4],[350,17],[850,12],[1150,12],[1560,17.5],[2030,17.5],[2650,7],[3050,6.5],[4500,7],[4900,7]],
- g:[[0,-.7,.3,0],[400,-2,0,0],[850,-6.4,-1,-1],[1200,-6.4,-1,-1],[1420,-8,-1,-1],[1520,-13,-2,-2],[1600,-24,-1,-1],[1990,-24,-1,-1],[2080,-12,0,0],[2300,-4,0,0],[2650,-.8,0,-.6],[4000,-.8,.2,-.4],[4900,-.8,0,0]],
+ y:[[0,17.4],[350,17],[850,12],[1150,12],[1560,17.5],[2030,17.5],[2650,7],[3050,6.5],[4500,7],[5300,7]],
+ g:[[0,-.7,.3,0],[400,-2,0,0],[850,-6.4,-1,-1],[1200,-6.4,-1,-1],[1420,-8,-1,-1],[1520,-13,-2,-2],[1600,-24,-1,-1],[1990,-24,-1,-1],[2080,-12,0,0],[2300,-4,0,0],[2650,-.8,0,-.6],[4000,-.8,.2,-.4],[5300,-.8,0,0]],
  t:[],v:[[700,1510,'v'],[1510,2070,'s']],
- z:[[0,380,'gewerbe','gewerbe'],[380,1520,'speicher','speicher'],[1520,2070,'','' ],[2070,3210,'hafen','hafen'],[3210,3560,'gewerbe','wiese'],[3560,4100,'wiese','feld'],[4100,4900,'flughafen','flughafen']],
+ z:[[0,380,'gewerbe','gewerbe'],[380,1520,'speicher','speicher'],[1520,2070,'','' ],[2070,3210,'hafen','hafen'],[3210,3560,'gewerbe','wiese'],[3560,4100,'wiese','feld'],[4100,5300,'flughafen','flughafen']],
  q:[[3780,'bü']]}};
 /* Fernbahn: läuft südlich neben der Hauptstrecke, kommt aus dem Südwesten und biegt vor dem Stadttunnel nach Süden ab */
 const FERN={a:4650,b:9500,off:s=>s<5900?16+((5900-s)/1250)**2*420:s>8560?16+((s-8560)/640)**2*330:16};
@@ -64,9 +67,9 @@ function trasse(id,o){const N=o.n,K=new Float64Array(N+1),c={id,N,o,X:new Float6
   let x=o.x0,z=o.z0,a=o.a;if(o.ab){const m=TRS[o.ab[0]],s=o.ab[1];x=m.X[s];z=m.Z[s];a=m.A[s]+(o.ab[2]<0?Math.PI:0)}
   for(let i=0;i<=N;i++){c.X[i]=x;c.Z[i]=z;c.A[i]=a;const h=a+c.K[i]/2;x+=Math.cos(h);z+=Math.sin(h);a+=c.K[i]}
   c.Y=glatt(Float64Array.from({length:N+1},(_,i)=>punkte(o.y,i,1)),180);if(o.ab){const m=TRS[o.ab[0]],d=o.ab[2];for(let i=0;i<440;i++)c.Y[i]=mix(m.Y[o.ab[1]+d*i],c.Y[i],sst(140,430,i))}const w=80;for(const n in o.st){const s=o.st[n];if(s>300&&s<N-300)continue}
-  c.st=Object.entries(o.st).map(([n,s])=>({n,s,q:BHF[n],c:id}));
+  c.st=Object.entries(o.st).map(([n,s])=>({n,s,q:BHF[n],c:id,...ENDE[n]}));
   c.of=new Float64Array(N+1).fill(2);for(const q of c.st)if(q.q.k==='m')for(let i=Math.max(0,q.s-240);i<=Math.min(N,q.s+240);i++)c.of[i]=Math.max(c.of[i],mix(IST,2,sst(PL/2+8,PL/2+135,Math.abs(i-q.s))));
-  c.T=new Uint8Array(N+1);for(const[a,b]of o.t)c.T.fill(1,a,b+1);c.B=new Uint8Array(N+1);for(const[a,b]of o.v)c.B.fill(1,a,b+1);
+  if(id==='D')for(let i=5140;i<=N;i++)c.of[i]=2+.8*sst(5140,5170,i);c.T=new Uint8Array(N+1);for(const[a,b]of o.t)c.T.fill(1,a,b+1);c.B=new Uint8Array(N+1);for(const[a,b]of o.v)c.B.fill(1,a,b+1);
   // Geschwindigkeit: Bogen, Endbahnhof, Weiche, danach kurze Stücke zusammenfassen
   c.V=new Float32Array(N+1);for(let i=0;i<=N;i++){const k=Math.abs(c.K[i]),r=k>1e-5?1/k:1e9;c.V[i]=Math.min(id==='M'&&i>5600&&i<11300?80:id==='M'&&i>12900?90:id==='M'?120:100,r<560?70:r<760?80:r<1000?100:120)}
   return c}
@@ -75,11 +78,12 @@ function umdrehen(c){const N=c.N,rev=(a,f=v=>v)=>{const o=new a.constructor(N+1)
   for(const k of['X','Z','Y','of','T','B','V'])c[k]=rev(c[k]);c.A=rev(c.A,v=>v+Math.PI);c.K=rev(c.K,v=>-v);for(const q of c.st)q.s=N-q.s;c.st.reverse();
   const o=c.o,f=a=>a.map(([a,b,...r])=>[N-b,N-a,...r]).reverse();c.o={...o,t:f(o.t),v:f(o.v),z:o.z.map(([a,b,l,r])=>[N-b,N-a,r,l]).reverse(),g:o.g.map(([s,r,L,R])=>[N-s,r,R,L]).reverse(),q:o.q.map(([s,k])=>[N-s,k]).reverse()}}
 const TRS={};TRS.M=trasse('M',TR.M);TRS.B=trasse('B',TR.B);umdrehen(TRS.B);TRS.D=trasse('D',TR.D);
-for(const k in TRS){const c=TRS[k];c.V.fill(60,0,k==='D'?230:0);if(k==='B')c.V.fill(60,c.N-230);if(k==='M'){c.V.fill(60,0,420);c.V.fill(60,c.N-420)}if(k==='B')c.V.fill(60,0,420);if(k==='D')c.V.fill(60,c.N-420);zusammen(c.V)}
+for(const k in TRS){const c=TRS[k];c.V.fill(60,0,k==='D'?230:0);if(k==='B')c.V.fill(60,c.N-230);for(const q of c.st)if(q.end)q.end<0?c.V.fill(60,0,q.n==='Rosenfeld'?560:520):c.V.fill(60,q.s-(k==='D'?430:290));zusammen(c.V);
+ c.k0=0;c.k1=c.N;for(const q of c.st)if(q.kopf)q.end<0?c.k0=q.s-KOPF:c.k1=q.s+KOPF}
 {const m=TRS.M,n=FERN.b-FERN.a,c={id:'F',N:n,o:{t:[],v:[],z:[],q:[],g:[]},X:new Float64Array(n+1),Z:new Float64Array(n+1),A:new Float64Array(n+1),Y:new Float64Array(n+1),K:new Float64Array(n+1),of:new Float64Array(n+1).fill(2),T:new Uint8Array(n+1),B:new Uint8Array(n+1),V:new Float32Array(n+1).fill(140),st:[]};
  for(let i=0;i<=n;i++){const s=FERN.a+i,d=FERN.off(s),a=m.A[s];c.X[i]=m.X[s]-Math.sin(a)*d;c.Z[i]=m.Z[s]+Math.cos(a)*d;c.Y[i]=s<8300?m.Y[s]:mix(m.Y[8300],19,sst(8300,8700,s))}
  for(let i=0;i<=n;i++){const a=Math.max(0,i-1),b=Math.min(n,i+1);c.A[i]=Math.atan2(c.Z[b]-c.Z[a],c.X[b]-c.X[a])}
- c.B.fill(1,6505-FERN.a,6920-FERN.a);c.B.fill(1,7178-FERN.a,7202-FERN.a);c.o.v=[[6505-FERN.a,6920-FERN.a,'v'],[7178-FERN.a,7202-FERN.a,'b']];TRS.F=c}
+ c.B.fill(1,6505-FERN.a,6920-FERN.a);c.k0=0;c.k1=n;c.B.fill(1,7178-FERN.a,7202-FERN.a);c.o.v=[[6505-FERN.a,6920-FERN.a,'v'],[7178-FERN.a,7202-FERN.a,'b']];TRS.F=c}
 const re=(c,s)=>{const i=clamp(s,0,c.N),j=Math.min(c.N-1,i|0),t=i-j;return[c.A,j,t]};
 // Punkt neben der Trasse: s längs, d nach rechts (Blick in Zählrichtung), h über Schiene. Schreibt nach o
 const ort=(c,s,d=0,h=0,o=[0,0,0])=>{let e=0;if(s<0){e=s;s=0}else if(s>c.N){e=s-c.N;s=c.N}const j=Math.min(c.N-1,s|0),t=s-j,a=c.A[j]+(c.A[j+1]-c.A[j])*t,C=Math.cos(a),S=Math.sin(a);o[0]=c.X[j]+(c.X[j+1]-c.X[j])*t-S*d+C*e;o[2]=c.Z[j]+(c.Z[j+1]-c.Z[j])*t+C*d+S*e;o[1]=c.Y[j]+(c.Y[j+1]-c.Y[j])*t+h;return o};
@@ -96,7 +100,7 @@ for(const[id,s0,d,sg]of[['B',mB,-1,-1],['D',mD,1,1]]){const c=TRS[id],M=TRS.M,sB
     const r=[];let j=0;for(let k=0;k<=WL;k++){while(j<a.length-2&&a[j+1][0]<k)j++;const t=clamp((k-a[j][0])/(a[j+1][0]-a[j][0]),0,1);r.push(mix(a[j][1],a[j+1][1],t))}R[v]=r}
   for(let k=0;k<=WL;k++)D.push(Math.max(0,sg*(R[1][k]+R[-1][k])/2));
   const w={c,h:M,sg,d,sB,sM,D,R,dl:k=>an(D,k),k:e=>{let k=0;while(k<WL&&D[k]<e)k++;return k?k-1+(e-D[k-1])/(D[k]-D[k-1]):0}};w.kA=w.k(.012);WEI.push(w)}
-for(const[id,a]of[['M',310],['M',TRS.M.N-394],['B',310],['D',TRS.D.N-474]]){const L=84,v0=a<1000?1:-1,dl=k=>4*sst(0,L,k),w={h:TRS[id],a,b:a+L,L,v0,sg:-v0,dl,lat:s=>v0*2-v0*dl(s-a),stamm:[()=>-2,()=>2],k:e=>{let l=0,r=L;for(let i=0;i<30;i++){const m=(l+r)/2;dl(m)<e?l=m:r=m}return l}};w.kA=w.k(.012);WEI.push(w)}
+for(const id of['M','B','D'])for(const q of TRS[id].st)for(const[a,v0]of q.w||[]){const L=84,dl=k=>4*sst(0,L,k),w={h:TRS[id],a,b:a+L,L,v0,sg:-v0,dl,lat:s=>v0*2-v0*dl(s-a),stamm:[()=>-2,()=>2],k:e=>{let l=0,r=L;for(let i=0;i<30;i++){const m=(l+r)/2;dl(m)<e?l=m:r=m}return l}};w.kA=w.k(.012);WEI.push(w)}
 /* Ostbahnhof: sechs Gleise. Neben den Gleisen der Stammstrecke (3 und 4) liegen die Überholgleise 2 und 5 für die S2 und südlich die Gleise 6 und 7,
    an denen Regionalzüge und Verstärker stehen. ogl liefert die Seitenlage bei s */
 const OB=10650,OBL=290,obx=s=>Math.abs(s-OB),istOst=(c,s,m=OBL)=>c.id==='M'&&Math.abs(s-OB)<m;
@@ -123,14 +127,14 @@ const LIN=[
 /* Signale je Trasse und Richtung: a Ausfahrt, e Einfahrt, b Block, w vor Verzweigung */
 const SIG={};let sigNr=0;
 for(const k of['M','B','D'])for(const d of[1,-1]){const c=TRS[k],L=[],P=c.st.map(q=>q.s),frei=(s,m)=>L.every(g=>Math.abs(g.s-s)>m);
-  for(const q of c.st){const e=q.s-d*(PL/2+(q.n==='Ostbahnhof'?250:150)),a=q.s+d*(PL/2+16);if(e>20&&e<c.N-20)L.push({s:e,t:'e',q});if(a>60&&a<c.N-60)L.push({s:a,t:'a',q})}
+  for(const q of c.st){const e=q.s-d*(q.end===d?q.ein:q.end&&!q.kopf?432:PL/2+(q.n==='Ostbahnhof'?250:150)),a=q.kopf&&q.end===d?-1:q.s+d*(PL/2+16);if(e>20&&e<c.N-20)L.push({s:e,t:'e',q});if(a>60&&a<c.N-60)L.push({s:a,t:'a',q})}
   if(k==='M')L.push({s:d>0?mB-130:mD+130,t:'w'});if(k==='B'&&d>0)L.push({s:c.N-130,t:'w'});if(k==='D'&&d<0)L.push({s:144,t:'w'});
   L.sort((a,b)=>a.s-b.s);const E=[...L];for(let i=1;i<E.length;i++){const a=E[i-1].s,b=E[i].s,n=Math.round((b-a)/800);for(let j=1;j<n;j++)L.push({s:Math.round(a+(b-a)*j/n),t:'b'})}
   L.sort((a,b)=>(a.s-b.s)*d);L.forEach((g,i)=>{g.c=k;g.d=d;g.i=i;g.k=k+(d>0?'+':'-')+i;g.nr=++sigNr;g.zug=null});SIG[k+d]=L}
 // Signale der Fernbahn: Einfahrt und Ausfahrt am Hauptbahnhof, dazwischen Blocksignale. u: Weg in Fahrtrichtung
 for(const d of[1,-1]){const N=TRS.F.N;SIG['F'+d]=[-3,-2,-1,'e','a',1,2].map(q=>q==='a'?HF+d*120:q==='e'?HF-d*330:q<0?HF-d*(330-q*850):HF+d*(120+q*600)).map(s=>Math.abs(s-Math.round(s/58)*58)<10?Math.round(s/58)*58-d*12:s).filter(s=>s>150&&s<N-250).map((s,i)=>({s,t:'f',c:'F',d,i,u:d>0?s:N-s,nr:++sigNr,bild:0}))}
 // Signale an Gleisen, auf denen Züge nur warten: [Trasse, s, Richtung, Seitenlage]
-const SIGX=[['F',HF+120,1,11+3.1],['F',HF-120,-1,11-3.1],['M',OB+93,1,21+2.2],['M',OB-93,-1,21-3],['M',OB+93,1,25.4+3],['M',OB-93,-1,25.4-2.2]].map(([c,s,d,lat])=>({c,s,d,lat,t:'x',nr:++sigNr,bild:0}));
+const SIGX=[['F',HF+120,1,11+3.1],['F',HF-120,-1,11-3.1],['M',OB+93,1,21+2.2],['M',OB-93,-1,21-3],['M',OB+93,1,25.4+3],['M',OB-93,-1,25.4-2.2],['D',5172,-1,0]].map(([c,s,d,lat])=>({c,s,d,lat,t:'x',nr:++sigNr,bild:0}));
 const BEL=new Map(); // Belegung: Abschnitt -> Zug
 function weg(L,d,um){// um: Abschnitt aus UEL, in dem auf dem Gegengleis gefahren wird
   const gl=(w,s)=>um&&w.k===um.k?gegenlage(um,d,s):null; // Fahrweg einer Linie in Fahrtrichtung, 1 m Raster, Mitte des eigenen Gleises
@@ -170,7 +174,7 @@ const teil=(p,u)=>{const w=p.W.find(w=>u<=w.u+w.l)||p.W[p.W.length-1];return[w.c
 /* ───── Fahrplan: Laufzeiten aus einer zügigen Fahrt, Zehnminutentakt, Zeitlagen auf der Stammstrecke versetzt ───── */
 const TAKT=600,HALT=q=>q.n==='Hauptbahnhof'?45:30,SP=PL/2-5; // SP: Halteplatz der Zugspitze hinter der Bahnsteigmitte
 function plan(p){const cap=new Float64Array(p.N+1);for(let i=0;i<=p.N;i++){let m=999;for(let j=Math.max(0,i-140);j<=i;j+=5)m=Math.min(m,p.V[j]);cap[i]=m/3.6*.95}
-  p.halt=p.st.map(q=>q.u+SP);p.arr=[0];p.dep=[0];p.tp=new Float32Array(p.N+1);
+  p.halt=p.st.map(q=>q.u+SP);{const q=p.st[p.st.length-1];p.kehr=q.kopf?0:p.N-10;p.prell=q.kopf?p.halt[p.halt.length-1]+5.4:p.N-5}p.arr=[0];p.dep=[0];p.tp=new Float32Array(p.N+1);
   for(let k=1;k<p.halt.length;k++){const a=Math.round(p.halt[k-1]),b=Math.round(p.halt[k]),n=b-a,v=new Float64Array(n+1);for(let j=1;j<=n;j++)v[j]=Math.min(cap[a+j],Math.sqrt(v[j-1]**2+2*Math.max(.12,Math.min(.85,13/Math.max(1,v[j-1]))-9.81*p.G[a+j]*.8)));v[n]=0;for(let j=n-1;j>=0;j--)v[j]=Math.min(v[j],Math.sqrt(v[j+1]**2+1.25));
     let t=p.dep[k-1]+4;for(let j=0;j<n;j++){t+=2/Math.max(.3,v[j]+v[j+1])*1.06;p.tp[a+j+1]=t}p.arr[k]=Math.round((t+4)/5)*5;p.dep[k]=p.arr[k]+HALT(p.st[k])}p.dau=p.arr[p.arr.length-1]}
 for(const w of WEG)for(const p of w)plan(p);
