@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Leitstand</title>
-<meta name="claude:search" content="Portal für Simulatorspiele in zwei Bereichen. Alpin: gezeichneter Winterberg mit Pendelbahn, Gondelbahn, Sesselbahn, Skigebiet und Skirennen. Nahverkehr: gezeichnete Stadt mit Straßenbahn, S-Bahn, U-Bahn und Stellwerk. Antippen startet das Spiel, darunter stehen alle Spiele mit Beschreibung. Eigene Spiele lassen sich mit Name und Link ergänzen. Auch: Spieleübersicht, Startseite, game launcher.">
+<meta name="claude:search" content="Portal für Simulatorspiele in drei Bereichen. Alpin: gezeichneter Winterberg mit Pendelbahn, Gondelbahn, Sesselbahn, Skigebiet und Skirennen. Freizeitpark: Achterbahnen, Riesenrad und Zoo. Nahverkehr: gezeichnete Stadt mit Straßenbahn, S-Bahn, U-Bahn und Stellwerk. Antippen startet das Spiel, darunter stehen alle Spiele mit Beschreibung. Eigene Spiele lassen sich mit Name und Link ergänzen. Auch: Spieleübersicht, Startseite, game launcher.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Sofia+Sans:wght@400;500;700&display=swap">
 <style>
 :root{color-scheme:light dark;--sky:light-dark(#86c5ea,#14233f);--far:light-dark(#b9d9ec,#22365a);--snow:light-dark(#fbfdff,#c4d3e6);--shade:light-dark(#d5e4f0,#8fa5c2);--ink:light-dark(#1b1513,#fdf3ea);--wood:light-dark(#2f6a52,#1f4a3b);
---abend:light-dark(#f8c98b,#3a2440);--dunst:light-dark(#eda977,#553451);--haus:light-dark(#b4615a,#2b1c36);--haus2:light-dark(#8c4650,#20142b);--licht:light-dark(#ffe9b0,#ffd873);--erde:light-dark(#5a4038,#2c1f22);--tief:light-dark(#33262b,#1a1218);--red:#d3201f;--ye:#f6c313;--dk:#1b1513}
+--abend:light-dark(#f8c98b,#3a2440);--dunst:light-dark(#eda977,#553451);--haus:light-dark(#b4615a,#2b1c36);--haus2:light-dark(#8c4650,#20142b);--licht:light-dark(#ffe9b0,#ffd873);--erde:light-dark(#5a4038,#2c1f22);--tief:light-dark(#33262b,#1a1218);--luft:light-dark(#a9dcec,#1d2f4d);--wald:light-dark(#8cc58f,#24504a);--gras:light-dark(#3f8a4a,#1f4a34);--red:#d3201f;--ye:#f6c313;--dk:#1b1513}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--tief);color:#fff;font:17px/1.45 "Sofia Sans","Segoe UI",sans-serif;overflow-x:clip}
@@ -15,10 +15,10 @@ a{color:inherit;text-decoration:none}:focus-visible{outline:4px solid var(--dk);
 header,.kopf,.innen{padding-inline:max(20px,calc(50vw - 600px))}
 header{background:var(--sky);color:var(--ink);padding-block:20px 14px;display:flex;flex-wrap:wrap;gap:12px 32px;align-items:center;justify-content:space-between}
 h1{font-size:clamp(40px,6vw,52px);font-weight:800}h2{font-size:clamp(34px,5vw,44px);font-weight:800}
-#wahl{display:flex;gap:10px}#wahl a{min-height:48px;display:flex;align-items:center;padding:4px 20px;border-radius:8px;border:3px solid #fff;font-size:24px;font-weight:800;background:var(--red);color:#fff}#wahl a+a{background:var(--ye);color:var(--dk)}
+#wahl{display:flex;flex-wrap:wrap;gap:10px}#wahl a{min-height:48px;display:flex;align-items:center;padding:4px 20px;border-radius:8px;border:3px solid #fff;font-size:24px;font-weight:800;background:var(--red);color:#fff}#wahl a+a{background:var(--ye);color:var(--dk)}#wahl a[href="#freizeit"]{background:#1d6b43;color:#fff}
 .kopf{color:var(--ink);padding-block:14px 0}.kopf p{margin:4px 0 0;max-width:52ch}
 #alpin{background:var(--snow);color:var(--dk)}#alpin .kopf,#alpin .bild{background:var(--sky)}
-#nah .kopf,#nah .bild{background:var(--abend)}#nah .kopf{padding-top:30px}
+#freizeit{background:var(--gras)}#freizeit .kopf,#freizeit .bild{background:var(--luft)}#freizeit .kopf{padding-top:30px}#freizeit ul{display:block}#freizeit li{border:0}#freizeit .s{fill:#1d6b43}#nah .kopf,#nah .bild{background:var(--abend)}#nah .kopf{padding-top:30px}
 .bild svg{display:block;width:100%;height:auto;max-height:74vh}
 .bild a{cursor:pointer}.bild .t{transition:transform .15s;transform-box:fill-box;transform-origin:50% 100%}.bild a:hover .t{transform:scale(1.04)}
 .bild text{font:800 25px "Sofia Sans Condensed","Arial Narrow",sans-serif;fill:#fff}.s{fill:var(--red);stroke:#fff}#nah .s{fill:var(--ye);stroke:var(--dk)}#nah .bild text{fill:var(--dk)}
@@ -35,8 +35,9 @@ input{width:100%;background:#fff;color:#1b1513;border:2px solid #fff}label{displ
 @media(max-width:860px){form{grid-template-columns:minmax(0,1fr)}}@media(max-width:640px){.bild{overflow-x:auto}.bild svg{width:auto;height:330px;max-height:none}#nah .bild svg{height:390px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><h1>Leitstand</h1><nav id="wahl" aria-label="Bereiche"><a href="#alpin">Alpin</a><a href="#nah">Nahverkehr</a></nav></header>
+<header><h1>Leitstand</h1><nav id="wahl" aria-label="Bereiche"><a href="#alpin">Alpin</a><a href="#freizeit">Freizeitpark</a><a href="#nah">Nahverkehr</a></nav></header>
 <main><section id="alpin"><div class="kopf"><h2>Alpin</h2><p>Seilbahnen fahren, ein ganzes Skigebiet führen oder selbst Rennen fahren.</p></div><div class="bild" id="b-alpin"></div><div class="innen"><ul id="l-alpin"></ul></div></section>
+<section id="freizeit"><div class="kopf"><h2>Freizeitpark</h2><p>Achterbahnen planen, Gäste glücklich machen und nebenan den Zoo führen.</p></div><div class="bild" id="b-freizeit"></div><div class="innen"><ul id="l-freizeit"></ul></div></section>
 <section id="nah"><div class="kopf"><h2>Nahverkehr</h2><p>Im Führerstand durch die Stadt oder am Stellpult den Verkehr lenken.</p></div><div class="bild" id="b-nah"></div><div class="innen"><ul id="l-nah"></ul></div></section>
 <section id="eig"><div class="innen"><h2>Weitere Spiele</h2><ul id="mein"></ul>
 <form id="f" hidden><label>Name<input id="n" maxlength="60" required autocomplete="off"></label><label>Link<input id="u" type="url" placeholder="https://claude.ai/artifact/…" required autocomplete="off"></label><label>Kurzbeschreibung<input id="d" maxlength="140" autocomplete="off"></label><button id="ok">Hinzufügen</button></form>
@@ -49,12 +50,13 @@ const A='https://claude.ai/artifact/',G=[
  ['sessel','Sesselbahn','Schwarzeggbahn: 48 Sessel für je sechs Gäste, Stürze am Einstieg, Hauben und Räumung.',A+'VdkmY5iZ4bApGd1DdyDE3v','S','alpin'],
  ['berg','Skigebiet','Pulverberg: Ein ganzes Skigebiet in 3D bauen und führen, auf neun Bergen oder einem eigenen aus dem Kartengenerator. Mit Raupenflotte, Schneeanlagen und Personal. Mit deinen Gästen fährst du in Lift und Piste mit.',A+'EfMGTqNGjFUUDnYeQbf4s6','B','alpin'],
  ['ski','Skirennen','Schussfahrt: Abfahrt und Super-G auf sechs Weltcup-Strecken, darunter Streif und Lauberhorn. Einzelne Rennen, Training oder eine ganze Saison.',A+'DiUdcL9n3ShbUo3mkviJyU','R','alpin'],
+ ['park','Freizeitpark mit Zoo','Looping & Löwe: Freizeitpark und Zoo in 3D bauen und leiten. Achterbahnen Stück für Stück selbst planen und mitfahren, 22 weitere Fahrgeschäfte, 19 Tierarten, Läden, Personal und Forschung. Für PC mit Maus und Tastatur.',A+'QyPKamziVZQyREfdRNucPw','L','freizeit'],
  ['tram','Straßenbahn','Im Fahrerstand durch ein Netz mit vier Linien: zum Hafen, durch die Altstadt, in den Bergwald oder zum Flughafen. Die Weichen stellst du selbst.',A+'EW5fEcq6c7wcYC4g73zPmZ','T','nah'],
  ['sbahn','S-Bahn','Drei Linien vom See durch den Stadttunnel in die Berge und zum Flughafen: 18 Bahnhöfe, Signale, Fernzüge und Gegenverkehr nach Fahrplan. Mit Umstieg zur U-Bahn.',A+'Es5skN7oq2g9HJAsPbhr1N','S','nah'],
  ['ubahn','U-Bahn','Im Fahrerstand durch ein Netz mit fünf Linien und 36 Bahnhöfen. Eigene Linien und Fahrstrecken stellst du auf dem Netzplan zusammen.',A+'3nk3DaJDKwagtZfuBsTZPm','U','nah'],
  ['stell','Stellwerk','Hauptbahnhof: Fahrstraßen stellen für S1, S2, S3, Fernzüge und Güterzüge, am selben Bahnhof, durch den du im S-Bahn-Simulator fährst.',A+'VY2wtpkQwUDWwz3UQWzz8A','W','nah']];
 const $=i=>document.getElementById(i),url=k=>G.find(g=>g[0]===k)[3];
-for(const t of['alpin','nah'])$('l-'+t).innerHTML=G.filter(g=>g[5]===t).map(g=>`<li><a href="${g[3]}"><i>${g[4]}</i><b>${g[1]}</b><span>${g[2]}</span></a></li>`).join('');
+for(const t of['alpin','freizeit','nah'])$('l-'+t).innerHTML=G.filter(g=>g[5]===t).map(g=>`<li><a href="${g[3]}"><i>${g[4]}</i><b>${g[1]}</b><span>${g[2]}</span></a></li>`).join('');
 /* Bild */
 const baum=(x,y,s)=>`<path d="M${x} ${y-34*s}l${11*s} ${18*s}h${-5*s}l${9*s} ${15*s}h${-30*s}l${9*s} ${-15*s}h${-5*s}z" fill="var(--wood)"/>`;
 const tafel=(x,y,t)=>{const w=t.length*13+34;return`<g transform="translate(${x} ${y})"><rect x="${-w/2}" y="-20" width="${w}" height="40" rx="8" class="s" stroke-width="3"/><text text-anchor="middle" y="9">${t}</text></g>`};
@@ -74,6 +76,21 @@ ${link('gondel','Gondelbahn',362,110,330,290,`<path d="M346 92L520 262L700 388" 
 ${link('sessel','Sesselbahn',790,180,260,220,`<path d="M800 392L940 300L1060 262" fill="none" stroke="#1b1513" stroke-width="2.5"/>${mast(940,300,46)}${sess(846,362)}${sess(892,332)}${sess(1000,281)}`,905,240)}
 ${link('berg','Skigebiet',1080,130,200,200,`<path d="M1108 292v-38l34-26l34 26v38z" fill="#9a6240" stroke="#1b1513" stroke-width="3"/><path d="M1096 258l46-37l46 37" fill="none" stroke="#fff" stroke-width="10" stroke-linejoin="round"/><path d="M1122 292v-24h16v24M1150 262h14v13h-14z" fill="#fbe9ad"/><path d="M1206 282V202" stroke="#1b1513" stroke-width="4"/><path d="M1208 204l36 11l-36 12z" fill="var(--ye)"/>`,1150,180)}
 ${link('ski','Skirennen',860,345,420,150,`<path d="M900 480C980 452 1120 446 1280 372V430C1180 476 1060 486 1010 500H880z" fill="var(--shade)"/>${[[940,452,'var(--red)'],[1030,440,'#1f66c4'],[1236,374,'var(--red)']].map(([x,y,c])=>`<path d="M${x} ${y}v-46M${x+34} ${y-3}v-46" stroke="#1b1513" stroke-width="3"/><path d="M${x} ${y-44}l34-3v22l-34 3z" fill="${c}"/>`).join('')}<g transform="translate(1172 434) scale(-1.25 1.25) rotate(14)" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-46 9H40q8 0 12-6" stroke="#1b1513" stroke-width="4"/><path d="M-16-30L38-20" stroke="#59646c" stroke-width="2.500"/><path d="M4 4L17-14L-12-19" stroke="#22314a" stroke-width="10"/><path d="M-11-22L20-37" stroke="var(--red)" stroke-width="15"/><path d="M18-34L27-22L36-22" stroke="var(--red)" stroke-width="7"/><circle cx="31" cy="-42" r="9" fill="var(--ye)"/><path d="M34-43h6" stroke="#1b1513" stroke-width="5"/></g>`,1010,478)}
+</svg>`;
+const bogen=(f,a,b,n)=>Array.from({length:n+1},(_,i)=>f(a+(b-a)*i/n)),P=L=>'M'+L.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join('L');
+const W=(y,z)=>t=>[0,y+(z-y)*(1-Math.cos(t*Math.PI))/2],bahnL=[];for(const[x,X,y,z]of[[452,600,372,96],[600,700,96,372]])bahnL.push(...bogen(t=>[x+(X-x)*t,W(y,z)(t)[1]],0,1,24));bahnL.push(...bogen(t=>[745+45*t/6.283+72*Math.sin(t)-22,300+72*Math.cos(t)],0,6.283,40));for(const[x,X,y,z]of[[768,870,372,196],[870,960,196,366]])bahnL.push(...bogen(t=>[x+(X-x)*t,W(y,z)(t)[1]],0,1,20));
+const stuetz=bahnL.filter((p,i)=>(i<50||i>91)&&i%5===2&&p[1]<350).map(([x,y])=>`M${x.toFixed(1)} ${y.toFixed(1)}V386`).join('');
+$('b-freizeit').innerHTML=`<svg viewBox="0 40 1280 410" preserveAspectRatio="xMidYMax slice" role="group" aria-label="Freizeitpark mit Riesenrad, Achterbahn und Zoo">
+<path d="M0 300Q160 230 330 282T680 262T1010 276T1280 236V450H0z" fill="var(--wald)"/><path d="M0 378Q300 350 640 374T1280 366V450H0z" fill="var(--gras)"/>
+${[[40,380,1.1],[78,384,.8],[402,380,.9],[1010,374,.9],[1262,380,1.1]].map(b=>baum(...b)).join('')}
+${link('park','Freizeitpark',90,60,1150,350,`
+<path d="M250 210L196 392M250 210L304 392" stroke="#f4f0ea" stroke-width="11"/><g fill="none" stroke="#f4f0ea"><circle cx="250" cy="210" r="124" stroke-width="7"/><circle cx="250" cy="210" r="104" stroke-width="3"/><path d="${Array.from({length:6},(_,i)=>{const a=i*Math.PI/6,c=124*Math.cos(a),d=124*Math.sin(a);return`M${250-c} ${210-d}L${250+c} ${210+d}`}).join('')}" stroke-width="3"/></g><circle cx="250" cy="210" r="14" fill="var(--red)"/>${Array.from({length:12},(_,i)=>{const a=i*Math.PI/6,x=250+124*Math.cos(a),y=210+124*Math.sin(a);return`<path d="M${x-13} ${y+6}h26l-3 17h-20z" fill="${['#d3201f','#f6c313','#1f66c4'][i%3]}"/><path d="M${x-15} ${y+6}q15-16 30 0z" fill="#f4f0ea"/>`}).join('')}
+<path d="${stuetz}" stroke="#1f66c4" stroke-width="4" fill="none"/><path d="${P(bahnL)}" fill="none" stroke="#1b1513" stroke-width="10" stroke-linejoin="round"/><path d="${P(bahnL)}" fill="none" stroke="var(--red)" stroke-width="6" stroke-linejoin="round"/>
+${[29,31,33,35].map((i,n)=>{const p=bahnL[i],q=bahnL[i+1],a=Math.atan2(q[1]-p[1],q[0]-p[0])*57.3;return`<g transform="translate(${p[0]} ${p[1]}) rotate(${a})"><rect x="-11" y="-17" width="22" height="14" rx="5" fill="${n===3?'var(--ye)':'#1f66c4'}"/><circle cx="0" cy="-22" r="5" fill="#f0c8a4"/><path d="M-2-18l-7-13M2-18l7-13" stroke="#f0c8a4" stroke-width="3"/></g>`}).join('')}
+<path d="M426 388v-30h62v30z" fill="#f4f0ea"/><path d="M418 360l39-24l39 24z" fill="var(--red)"/>
+<g fill="#e5a93c"><path d="M1086 392V300l10-108h15l14 92h58q16 2 18 24l5 84h-11l-10-62h-60l-6 62h-11l-4-62l-5 62z"/><path d="M1094 200l-34-3q-7-7 2-13l28-13l6-13h5l2 13q12 6 9 29z"/><path d="M1196 292q12 18 9 44" fill="none" stroke="#e5a93c" stroke-width="4"/></g><g fill="#8a5220"><path d="M1099 214l9-3 2 12-10 2zM1099 238l12-2 2 13-13 2zM1100 266l14-2 2 13-15 3zM1108 294l17-3 3 16-18 4zM1138 292l17 1-2 15-15-1zM1165 295l16 2 1 16-16-3zM1136 316l15 1-2 12-13-1z"/><circle cx="1076" cy="183" r="2.500" fill="#1b1513"/></g>
+<g fill="#8f979f"><path d="M936 392v-54q2-36 44-36h30q36 0 38 38v52h-19v-28h-52v28z"/><circle cx="938" cy="318" r="27"/><path d="M926 322q-14 20-12 50q1 13 13 11" fill="none" stroke="#8f979f" stroke-width="12" stroke-linecap="round"/><ellipse cx="956" cy="318" rx="16" ry="23" fill="#747c85"/><circle cx="928" cy="310" r="3" fill="#1b1513"/><path d="M930 336q-4 13-17 12" fill="none" stroke="#fff" stroke-width="5"/></g>
+<path d="M890 404H1236M890 390H1236${Array.from({length:15},(_,i)=>`M${892+i*24.5} 380V412`).join('')}" stroke="#7a4d2b" stroke-width="5"/>`,640,418)}
 </svg>`;
 const haus=([x,w,h,c])=>{let f='';for(let y=446-h+14;y<420;y+=26)for(let i=0;i<Math.floor((w-10)/20);i++)if((x+i*7+y*3)%5<3)f+=`<rect x="${x+9+i*20}" y="${y}" width="10" height="14" fill="var(--licht)"/>`;return`<path d="M${x} ${446-h}h${w}v${h}h${-w}z" fill="var(--${c})"/>${f}`};
 const mensch=(x,c)=>`<circle cx="${x}" cy="566" r="5" fill="#f0c8a4"/><path d="M${x-6} 574q6-5 12 0v14h-2v12h-8v-12h-2z" fill="${c}"/>`;
