@@ -41,7 +41,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 let view=[48.137,11.575,14];
 try{view=JSON.parse(localStorage.getItem("lfk"))||view}catch(e){}
 const map=L.map("map").setView([view[0],view[1]],view[2]);
-L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap, © CARTO · Ladedaten: MobiData BW",maxZoom:19}).addTo(map);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap · Ladedaten: MobiData BW",maxZoom:19}).addTo(map);
 const layer=L.layerGroup().addTo(map);
 let items=[],req=0,me;
 async function load(){
