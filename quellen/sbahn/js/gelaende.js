@@ -28,13 +28,15 @@ function hoehe(x,z){let sw=0,sh=0,mw=0;const F=feld(x,z),Q=[];
     const sl=(d<0?a:b),t=Math.max(0,e-16),k=(w)/(e*e+300),lin=t<260?t:260+(t-260)*.45,am=sst(30,300,e)*(1+Math.abs(sl)*.9);sh+=k*(c.Y[clamp(Math.round(s),0,c.N)]+r+sl*lin/100+(fbm(x*.008,z*.008,3)-.45)*am*7);sw+=k;mw=Math.max(mw,w)}
   let h=mw<1?fernH(x,z):0;if(sw)h=mix(h,sh/sw,mw);
   const wd=wasser(x,z);if(wd<70)h=Math.min(h,Math.max(-7,wd*.12+(wd>0?.4+wd*.02:.4)));else if(h<1.2)h=1.2+(h-1.2)*.05;
-  for(let i=0;i<Q.length;i+=3){const c=Q[i],s=Q[i+1],e=Math.abs(Q[i+2]),j=clamp(Math.round(s),0,c.N);if(e>90||c.T[j]||c.B[j])continue;const y=c.Y[j]-.95,u=Math.max(0,e-breit(c,s));const k=trog(c,s)?u*6:u/1.55;h=clamp(h,y-k,y+k)}
+  for(let i=0;i<Q.length;i+=3){const c=Q[i],s=Q[i+1],e=Math.abs(Q[i+2]),j=clamp(Math.round(s),0,c.N);if(e>90||c.T[j]||c.B[j])continue;const y=c.Y[j]-.95,u=Math.max(0,e-breit(c,s));const k=trog(c,s)?u*6:u/1.55;h=furt(c,s,e,clamp(h,y-Math.max(0,u-3)/1.55,y+k))}
   return h}
+/* Bahnübergang: Die Straße läuft auf Schienenhöhe an die Gleise und steigt oder fällt danach flach bis zum Gelände. Der Damm oder Einschnitt öffnet sich dort */
+function furt(c,s,e,h){if(e>170)return h;for(const[q,k]of c.o.q){const l=Math.abs(s-q);if(k!=='bü'||l>60)continue;const w=c.of[q],y=c.Y[q]-.07,u=Math.max(0,e-w-8),m=u*.06+Math.max(0,l-8.5)*(e<17?.6:mix(.6,.16,sst(17,24,e)));if(e<w+4.4)continue;h=clamp(h,y-m,y+m)}return h}
 /* Boden unter einer Kachel malen: Grundfarbe nach Nutzung, darauf Wege, Straßen, Felder, Plätze aus den Plänen des Umlands */
 const KG=256,FARBE={wiese:[92,108,54],feld:[118,120,64],wald:[58,70,38],stadt:[122,120,112],gewerbe:[128,126,118],garten:[86,104,54],sand:[196,180,140],berg:[98,112,62],hafen:[132,130,124]};
 const GRUND={badeort:'garten',villen:'garten',ufer:'wiese',feld:'wiese',wiese:'wiese',dorf:'garten',wald:'wald',platte:'garten',vorstadt:'garten',gewerbe:'gewerbe',stadt:'stadt',city:'stadt',klinik:'garten',wein:'wiese',burg:'berg',berg:'berg',bergdorf:'berg',messe:'gewerbe',stadion:'garten',park:'garten',speicher:'stadt',hafen:'hafen',flughafen:'wiese','':'wiese'};
 const zoneBei=(c,s,d)=>{for(const z of c.o.z)if(s>=z[0]&&s<=z[1])return z[d<0?2:3];return''};
-function grund(x,z){const n=naechste(x,z,true);let a=nz(x*.013,z*.013),f;if(!n||Math.abs(n[2])>650){f=nz(x*.0021+9,z*.0021)>.56?FARBE.wald:nz(x*.0043,z*.0043)>.5?FARBE.feld:FARBE.wiese}else{let k=GRUND[zoneBei(n[0],n[1],n[2])]||'wiese';if((k==='stadt'||k==='gewerbe')&&n[0].id==='M'&&Math.abs(n[2])>520)k='garten';f=FARBE[k];if(k==='stadt'||k==='gewerbe'){const e=(1-sst(24,34,Math.abs(n[2])))*(.45+a*.5);f=f.map((v,i)=>mix(v,[84,98,56][i],e))}}
+function grund(x,z){const n=naechste(x,z,true);let a=nz(x*.013,z*.013),f;if(!n||Math.abs(n[2])>650){f=nz(x*.0021+9,z*.0021)>.56?FARBE.wald:nz(x*.0043,z*.0043)>.5?FARBE.feld:FARBE.wiese}else{let k=GRUND[zoneBei(n[0],n[1],n[2])]||'wiese';if((k==='stadt'||k==='gewerbe')&&n[0].id==='M'&&Math.abs(n[2])>520)k='garten';f=FARBE[k];if(k==='stadt'||k==='gewerbe'){const t=strAbst(n[0],n[1],Math.sign(n[2])||1,k),e=(1-sst(t-9,t-4,Math.abs(n[2])))*(.45+a*.5);f=f.map((v,i)=>mix(v,[84,98,56][i],e))}}
   const w=wasser(x,z);if(w<16&&w>-40&&!(n&&(n[0].id==='D')))f=[mix(FARBE.sand[0],f[0],sst(4,16,w)),mix(FARBE.sand[1],f[1],sst(4,16,w)),mix(FARBE.sand[2],f[2],sst(4,16,w))];const k=.84+a*.3;return[f[0]*k*(.94+a*.14),f[1]*k,f[2]*k*(1.04-a*.12)]}
 const nk={};
 const ROEHRE=[[8388,10250],[14390,15070]];// Tunnel mit den Einschnitten davor
