@@ -61,10 +61,17 @@
    "Electra": 0.75,
    "EWE Go": 0.75,
    "EVN": 0.75,
-   "Andere": 0.75
+   "Andere": 0.75,
+   "Aral pulse": 0.55
   },
   "EVN Drive Easy": {
    "EVN": 0.54
+  },
+  "IONITY App": {
+   "IONITY": 0.66
+  },
+  "Electra App": {
+   "Electra": 0.54
   }
  }
 }
