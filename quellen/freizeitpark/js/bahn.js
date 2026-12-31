@@ -30,7 +30,7 @@ const ziel=(b,st)=>({x:st.x-Math.sin(st.h)*8,z:st.z-Math.cos(st.h)*8,h:st.h});
 /* kürzester Weg aus Kurve, Gerade, Kurve. t: 0 LSL, 1 RSR, 2 LSR, 3 RSL */
 function dubins(a,e,R,t){const s1=t===0||t===2?1:-1,s2=t===0||t===3?1:-1,m=v=>((v%TAU)+TAU)%TAU,c=(o,s)=>[o.z-s*R*Math.sin(o.h),o.x+s*R*Math.cos(o.h)],A=c(a,s1),B=c(e,s2),dx=B[0]-A[0],dy=B[1]-A[1],d=Math.hypot(dx,dy);let w=Math.atan2(dy,dx),g=d;if(s1!==s2){if(d<2*R)return null;g=Math.sqrt(d*d-4*R*R);w+=s1*Math.asin(2*R/d)}else if(d<.01)w=a.h;let a1=m(s1*(w-a.h)),a2=m(s2*(e.h-w));if(a1>TAU-1e-3)a1=0;if(a2>TAU-1e-3)a2=0;return{a1,a2,g,s1,s2,L:(a1+a2)*R+g}}
 /* Prüfen: Rand, Boden, eigene Strecke, andere Bahnen, Gebäude, Wege. ab: erster zu prüfender Punkt */
-function stoesst(b,sp,ab=0){const K=KAT[b.k],X=sp.X,unten=K.haengt?3.4:.35,frei=K.haengt?4.6:3,st=station(b),stL=Math.round(st.L/DS);const H=new Map(),key=(x,z)=>(x/3|0)*4096+(z/3|0);
+function stoesst(b,sp,ab=0){const K=KAT[b.k],X=sp.X,unten=K.haengt?3.4:.35,frei=K.haengt?4.6:3,st=station(b),stL=Math.round(st.L/DS);const mh=S.auf?regel('hoch'):0;if(mh)for(let i=ab;i<X.length;i+=3)if(X[i].y-hAt(X[i].x,X[i].z)>mh)return'Zu hoch. Hier sind nur '+mh+' Meter erlaubt.';const H=new Map(),key=(x,z)=>(x/3|0)*4096+(z/3|0);
   for(let i=0;i<X.length;i++){const k=key(X[i].x,X[i].z);if(!H.has(k))H.set(k,[]);H.get(k).push(i)}
   const andere=S.bau.filter(o=>o!==b&&KAT[o.k].art==='bahn'&&o.sp);
   for(let i=Math.max(ab,stL+1);i<X.length;i++){const p=X[i];if(p.x<2||p.z<2||p.x>N*Z-2||p.z>N*Z-2)return'Hier ist das Gelände zu Ende.';const g=hAt(p.x,p.z),w=wAt(p.x,p.z),inv=p.u[1]<0;if(p.y-Math.max(g,w)<(inv?1.2:unten))return'Die Strecke stößt in den Boden.';
