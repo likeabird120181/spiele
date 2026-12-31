@@ -51,11 +51,17 @@ async function load(){
  const radius=Math.min(5000,Math.ceil(c.distanceTo(map.getBounds().getNorthEast())));
  $("msg").textContent="Lade Ladesäulen …";
  try{
-  const r=await fetch(`${API}?lat=${c.lat.toFixed(5)}&lon=${c.lng.toFixed(5)}&radius=${radius}&limit=500`);
-  if(!r.ok)throw new Error("HTTP "+r.status);
-  const d=await r.json();
-  if(n!==req)return;
-  items=d.items||[];draw();
+  const found=new Map();
+  for(let offset=0;offset<4000;offset+=500){
+   const r=await fetch(`${API}?lat=${c.lat.toFixed(5)}&lon=${c.lng.toFixed(5)}&radius=${radius}&limit=500&offset=${offset}`);
+   if(!r.ok)throw new Error("HTTP "+r.status);
+   const d=await r.json();
+   if(n!==req)return;
+   const before=found.size;
+   for(const l of d.items||[])found.set(l.id,l);
+   if(found.size===before||found.size>=(d.total_count??0))break;
+  }
+  items=[...found.values()];draw();
  }catch(e){if(n===req)$("msg").textContent="Daten konnten nicht geladen werden ("+e.message+")."}
 }
 function draw(){
