@@ -149,7 +149,7 @@ $("savekey").onclick=()=>{try{localStorage.setItem("lfk-ec",$("key").value.trim(
 $("loc").onclick=()=>map.locate({setView:true,maxZoom:15});
 map.on("locationfound",e=>{me?.remove();me=L.circleMarker(e.latlng,{radius:7}).addTo(map)});
 map.on("locationerror",()=>$("msg").textContent="Standort nicht verfügbar. Verschieb die Karte von Hand.");
-fetch("preise.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{PRICES=d;if(!popup)draw()}).catch(()=>{});
+fetch("preise.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{PRICES=d;if(!popup&&items.length)draw()}).catch(()=>{});
 setInterval(()=>{if(!document.hidden&&!popup)load()},60000);
 load();
 navigator.serviceWorker?.register('sw.js').catch(()=>{});
