@@ -70,7 +70,7 @@ input[type=text]{width:100%;background:var(--in);border:1px solid var(--line);bo
 .berge b{font:600 20px/1.2 "Barlow Condensed",sans-serif;display:flex;justify-content:space-between}.berge b i{font:400 13.5px/1.7 Barlow,sans-serif;color:var(--gold)}.berge small{color:var(--soft);font-size:13.5px;font-weight:400}
 .gen{display:grid;gap:7px}.gen canvas{width:100%;border-radius:9px;display:block}.gen label{color:var(--gold);font:600 18px/1.1 "Barlow Condensed",sans-serif;margin-top:5px}.gen .act{margin:0}.gen p{font-size:15px}.gen .act button{flex:1 1 auto}.gen .act.code input{flex:1 1 60%;margin:0;letter-spacing:.06em}.gen .act.code button{flex:0 1 110px}
 .raupe{position:relative}.raupe img{width:84px;height:62px;object-fit:cover;border-radius:7px;background:linear-gradient(#86aeca,#dbe8f1)}.sec.raupe>img{float:right;margin:0 0 4px 10px}.opt.raupe{grid-template-columns:84px minmax(0,1fr) auto}.opt.raupe img{grid-row:1/3}.opt.raupe small{grid-column:2/4}.opt.raupe button{grid-row:1;grid-column:3;min-width:84px;min-height:32px;padding:3px 8px}
-.weiter{display:grid;text-align:left}.weiter small{font-weight:400}
+.weiter{display:grid;text-align:left;min-height:max-content;gap:2px;overflow-wrap:anywhere}.weiter small{font-weight:400}
 @media(min-width:901px){#tool{left:10px;top:76px;bottom:auto;transform:none;width:372px;justify-content:flex-start;padding:14px;gap:10px}#tool p{text-align:left;margin:0 0 4px}#tool .xt{justify-content:flex-start}#tool .grp{flex:1 1 100%}#tool .grp button{flex:1 1 auto}}
 body.werk #wl{visibility:hidden}
 @media(max-width:900px){#top{gap:1px;overflow-x:auto;left:6px;right:6px;transform:none}#top button{width:42px}#news{display:none!important}#stat{flex:1;justify-content:center}}
