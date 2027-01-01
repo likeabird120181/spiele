@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Leitstand</title>
-<meta name="claude:search" content="Portal für Simulatorspiele in drei Bereichen. Alpin: gezeichneter Winterberg mit Pendelbahn, Gondelbahn, Sesselbahn, Skigebiet, Skirennen und Rettungshubschrauber. Freizeitpark: Achterbahnen, Riesenrad und Zoo. Nahverkehr: gezeichnete Stadt mit Straßenbahn, S-Bahn, U-Bahn und Stellwerk. Antippen startet das Spiel, darunter stehen alle Spiele mit Beschreibung. Eigene Spiele lassen sich mit Name und Link ergänzen. Auch: Spieleübersicht, Startseite, game launcher.">
+<meta name="claude:search" content="Portal für Simulatorspiele in drei Bereichen. Alpin: gezeichneter Winterberg mit Pendelbahn, Gondelbahn, Sesselbahn, Skigebiet, Skirennen und Rettungshubschrauber. Freizeitpark: Achterbahnen, Riesenrad und Zoo. Nahverkehr: gezeichnete Stadt mit Straßenbahn, S-Bahn, U-Bahn, Stellwerk und Flughafen-Tower. Antippen startet das Spiel, darunter stehen alle Spiele mit Beschreibung. Eigene Spiele lassen sich mit Name und Link ergänzen. Auch: Spieleübersicht, Startseite, game launcher.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Sofia+Sans:wght@400;500;700&display=swap">
 <style>
@@ -55,7 +55,8 @@ const A='https://claude.ai/artifact/',G=[
  ['tram','Straßenbahn','Im Fahrerstand durch ein Netz mit vier Linien: zum Hafen, durch die Altstadt, in den Bergwald oder zum Flughafen. Die Weichen stellst du selbst.',A+'EW5fEcq6c7wcYC4g73zPmZ','T','nah'],
  ['sbahn','S-Bahn','Drei Linien vom See durch den Stadttunnel in die Berge und zum Flughafen: 18 Bahnhöfe, Signale, Fernzüge und Gegenverkehr nach Fahrplan. Mit Umstieg zur U-Bahn.',A+'Es5skN7oq2g9HJAsPbhr1N','S','nah'],
  ['ubahn','U-Bahn','Im Fahrerstand durch ein Netz mit fünf Linien und 36 Bahnhöfen. Eigene Linien und Fahrstrecken stellst du auf dem Netzplan zusammen.',A+'3nk3DaJDKwagtZfuBsTZPm','U','nah'],
- ['stell','Stellwerk','Hauptbahnhof: Fahrstraßen stellen für S1, S2, S3, Fernzüge und Güterzüge, am selben Bahnhof, durch den du im S-Bahn-Simulator fährst.',A+'VY2wtpkQwUDWwz3UQWzz8A','W','nah']];
+ ['stell','Stellwerk','Hauptbahnhof: Fahrstraßen stellen für S1, S2, S3, Fernzüge und Güterzüge, am selben Bahnhof, durch den du im S-Bahn-Simulator fährst.',A+'VY2wtpkQwUDWwz3UQWzz8A','W','nah'],
+ ['tower','Flughafen-Tower','Startfreigabe: Als Lotse im Tower Flugzeuge zur Landung führen, über die Rollwege ans Gate lotsen und wieder starten lassen. Mit Radar, Bodenkarte, Wetter, Nachtbetrieb, elf Arten von Störungen, Laufbahn mit Ausbau bis zur zweiten Bahn und Ausbildung. Für PC mit Maus und Tastatur.',A+'UQ7bkEz5kZsYacBuq2XKeW','F','nah']];
 const $=i=>document.getElementById(i),url=k=>G.find(g=>g[0]===k)[3];
 for(const t of['alpin','freizeit','nah'])$('l-'+t).innerHTML=G.filter(g=>g[5]===t).map(g=>`<li><a href="${g[3]}"><i>${g[4]}</i><b>${g[1]}</b><span>${g[2]}</span></a></li>`).join('');
 /* Bild */
@@ -96,10 +97,11 @@ ${[29,31,33,35].map((i,n)=>{const p=bahnL[i],q=bahnL[i+1],a=Math.atan2(q[1]-p[1]
 </svg>`;
 const haus=([x,w,h,c])=>{let f='';for(let y=446-h+14;y<420;y+=26)for(let i=0;i<Math.floor((w-10)/20);i++)if((x+i*7+y*3)%5<3)f+=`<rect x="${x+9+i*20}" y="${y}" width="10" height="14" fill="var(--licht)"/>`;return`<path d="M${x} ${446-h}h${w}v${h}h${-w}z" fill="var(--${c})"/>${f}`};
 const mensch=(x,c)=>`<circle cx="${x}" cy="566" r="5" fill="#f0c8a4"/><path d="M${x-6} 574q6-5 12 0v14h-2v12h-8v-12h-2z" fill="${c}"/>`;
-$('b-nah').innerHTML=`<svg viewBox="0 150 1280 490" preserveAspectRatio="xMidYMax slice" role="group" aria-label="Stadt mit Straßenbahn, S-Bahn auf dem Viadukt und U-Bahn im Tunnel">
+$('b-nah').innerHTML=`<svg viewBox="0 150 1280 490" preserveAspectRatio="xMidYMax slice" role="group" aria-label="Stadt mit Flughafen-Tower, Straßenbahn, S-Bahn auf dem Viadukt und U-Bahn im Tunnel">
 <path d="M0 270h70v-34h60v20h70v-46h54v60h90v-36h80v26h70v-70l22-34l22 34v70h110v-44h70v30h90v-52h60v46h100v-30h76v44h90v-66h60v50h86V450H0z" fill="var(--dunst)"/>
 ${[[-14,92,170,'haus2'],[84,110,222,'haus'],[200,74,150,'haus2'],[280,120,196,'haus'],[408,90,236,'haus2'],[504,108,166,'haus'],[618,84,206,'haus2'],[1010,96,214,'haus2'],[1112,74,168,'haus'],[1192,110,238,'haus2'],[708,130,176,'haus'],[846,70,226,'haus2'],[922,82,160,'haus']].map(haus).join('')}
 ${[80,320,560,800,1040,1240].map(x=>`<path d="M${x-13} 326h26l-5 122h-16z" fill="#8b8f95"/><path d="M${x+3} 326h10l-5 122h-5z" fill="#6c7078"/>`).join('')}
+${link('tower','Flughafen-Tower',880,156,390,146,`<path d="M1116 446V226h28v220z" fill="#e9e6df" stroke="#1b1513" stroke-width="3"/><path d="M1096 228l-10-36h88l-10 36z" fill="#22314a" stroke="#1b1513" stroke-width="3"/><path d="M1108 228l-5-36M1130 228v-36M1152 228l5-36" stroke="#8fb6cf" stroke-width="2.500"/><path d="M1080 192q2-12 14-12h72q12 0 14 12z" fill="var(--red)" stroke="#1b1513" stroke-width="3"/><path d="M1130 180v-22" stroke="#1b1513" stroke-width="3"/><path d="M1092 228h76v9h-76z" fill="#f4f0ea" stroke="#1b1513" stroke-width="3"/><g transform="translate(962 204) rotate(-9)"><path d="M-66-4l-16-27h13l20 22z" fill="var(--red)"/><path d="M-72-5q0-7 10-7H46q22 1 30 12q-8 8-30 8H-44q-20-1-28-13z" fill="#f4f0ea" stroke="#1b1513" stroke-width="2.500"/><path d="M12 2L-26 28h-13L-16 2z" fill="#c9ced3" stroke="#1b1513" stroke-width="2"/><path d="M52-9h8l9 7H54z" fill="#22314a"/>${[-40,-28,-16,-4,8,20,32].map(x=>`<circle cx="${x}" cy="-5" r="2.400" fill="#22314a"/>`).join('')}</g>`,985,266)}
 <path d="M0 306h1280v22H0z" fill="#a4a8ae"/><path d="M0 322h1280v6H0z" fill="#6c7078"/><path d="M0 304h1280" stroke="#3a3e45" stroke-width="4"/>
 <path d="M0 434H1280V484H0z" fill="#4a4d55"/><path d="M0 434H1280" stroke="#c9ccd1" stroke-width="5"/>
 <path d="M0 482H1280V640H0z" fill="var(--erde)"/><path d="M0 632H1280V640H0z" fill="var(--tief)"/>

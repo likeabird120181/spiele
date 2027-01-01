@@ -43,6 +43,7 @@ G['sbahn']=ordner('sbahn','over')
 G['park']=ordner('freizeitpark','park')
 G['berg']=ordner('pulverberg','barlow')
 G['heli']=ordner('bergrettung','heli') # Adler 1, eigene three.js r180 in js/
+G['tower']=ordner('tower','heli') # Startfreigabe, eigene three.js in js/
 G['ski']=ordner('skirennen','ski') # eigene, neuere three.js liegt in js/
 # Geländedaten (2,8 MB) bleiben eigene Dateien und werden je Strecke nachgeladen
 G['ski']=one(G['ski'],"s.src='js/gelaende/'","s.src='quellen/skirennen/js/gelaende/'")

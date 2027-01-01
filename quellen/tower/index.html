@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Startfreigabe</title>
+<meta name="claude:search" content="3D-Spiel für den PC: Man arbeitet als Lotse im Tower eines erfundenen Flughafens. Man reiht Anflüge ein, gibt Landungen und Starts frei, führt Flugzeuge über Rollwege zum Gate und löst Notfälle bei Wind, Nebel, Gewitter und Schnee. Mit Radar, Bodenkarte, Flugstreifen, Laufbahn mit Flughafenausbau und Ausbildung. Auch: Flughafen-Tower, Fluglotsen-Simulator, air traffic control game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="stil.css">
+</head><body class="lade">
+<canvas id="gl" aria-label="Blick vom Tower auf den Flughafen"></canvas><canvas id="hud" aria-hidden="true"></canvas>
+<div id="spielf">
+ <header id="kopf"></header>
+ <section id="radar" aria-label="Radar"><canvas id="rc"></canvas><div id="rk"></div></section>
+ <section id="streifen" aria-label="Flugstreifen"></section>
+ <section id="funkk" aria-label="Funkbefehle" hidden></section>
+ <div id="funk" role="log" aria-live="polite"></div>
+ <div id="warn" role="alert"></div>
+ <div id="lehr" hidden></div>
+</div>
+<div id="karte" hidden><canvas id="kc" aria-label="Bodenkarte"></canvas><div id="kt"></div></div>
+<div id="ov" hidden><div id="tafel"></div></div>
+<div id="menu" hidden></div>
+<div id="laden"><h1>Startfreigabe</h1><p id="lt">Der Platz wird geräumt</p><div><i id="lb"></i></div></div>
+<script src="js/three.js"></script>
+<script src="js/kern.js"></script>
+<script src="js/typen.js"></script>
+<script src="js/platz.js"></script>
+<script src="js/verkehr.js"></script>
+<script src="js/lage.js"></script>
+<script src="js/kollege.js"></script>
+<script src="js/grafik.js"></script>
+<script src="js/gelaende.js"></script>
+<script src="js/flugzeuge.js"></script>
+<script src="js/bauten.js"></script>
+<script src="js/ton.js"></script>
+<script src="js/laufbahn.js"></script>
+<script src="js/anzeige.js"></script>
+<script src="js/spiel.js"></script>
+</body></html>
