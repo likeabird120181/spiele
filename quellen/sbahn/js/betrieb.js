@@ -51,10 +51,28 @@ const OSTZ=[ogl.b,ogl.c].map(f=>{const c=TRS.M,a=OB-190,n=380,p={N:n,d:1,X:[],Y:
 function modelle(){const x=kam.position.x,z=kam.position.z;for(const q of[...ZUEGE,...FZ]){pos(q.p,q.u-q.len/2,0,0,_o);q.x=_o[0];q.z=_o[2];const d=Math.hypot(q.x-x,q.z-z),R=SICHT()*.95;if(d<R&&!q.m){q.m=new Modell(q.art==='S'&&(q===G?opt.lack:h2(q.t0,q.p.d*3)<.5)?'S1':q.art,q.n,q.art==='S'?[q.p.L.id,q.p.st[q===G?G.i1:q.p.st.length-1].n]:null,q.farben);szene.add(q.m.g)}else if(d>R+120&&q.m&&q!==G){q.m.weg();q.m=null}if(q.m){const s=q.p.st?.[clamp(q.i|0,0,q.p.st.length-1)]?.side||1;q.m.stellen(q.p,q.u,q===G?(G.side<0?q.tuer:0):s<0?q.tuer:0,q===G?(G.side>0?q.tuer:0):s>0?q.tuer:0)}}}
 /* Straßenverkehr */
 const AUTOS=[];let AM=null;
+// Fahrspur auf dem tatsächlich gezeichneten Straßen-Punktzug, nicht auf dem ursprünglichen Zonenplan.
+// Tangente aus dem Straßenstück: damit folgen auch Fahrzeuge den Verschwenkungen vor Bahnhöfen.
+function fahrspur(c,s,v,d){
+  const Z=zoneBei(c,s,v),L=LAENGS[Z];if(!L?.length||s<5||s>c.N-5)return null;
+  const q=ruecken(c,s,v,Z,L[0]),o=ort(c,s,v*q),a=wink(c,s),C=Math.cos(a),S=Math.sin(a);
+  let best=null,dd=16;
+  const i=Math.floor(s/SEG),pl=[plan3(c,i)];if(s-i*SEG<14&&i>0)pl.push(plan3(c,i-1));if((i+1)*SEG-s<14&&(i+1)*SEG<c.N)pl.push(plan3(c,i+1));
+  for(const P of pl)for(const r of P.str){if(r.t!=='s'||r.w!==7)continue;for(let j=1;j<r.p.length;j++){
+    const [x,z]=r.p[j-1],[x1,z1]=r.p[j],dx=x1-x,dz=z1-z,k=Math.hypot(dx,dz);if(k<.1)continue;
+    const u=dx/k,w=dz/k,dir=u*C+w*S;if(Math.abs(dir)<.85)continue;
+    const h=((o[0]-x)*u+(o[2]-z)*w)/k;if(h<-.015||h>1.015)continue;
+    const t=clamp(h,0,1),X=x+t*dx,Y=z+t*dz,e=(X-o[0])**2+(Y-o[2])**2;if(e>=dd)continue;
+    const f=d*Math.sign(dir),ux=u*f,uz=w*f;dd=e;best={x:X-uz*1.65,z:Y+ux*1.65,w:Math.atan2(uz,ux),q};
+  }}
+  if(!best||wasser(best.x,best.z)<5)return null;
+  return best;
+}
 function verkehr(dt){const c0=naechste(kam.position.x,kam.position.z,true);if(!AM){AM=['auto','kombi','bus','lkw','limo','suv','transp'].map(k=>{const G=new T3.Group();G.l=[...PRO[k].t,...PRO[k].licht].map(([g,m])=>{const I=new T3.InstancedMesh(g,m,24);I.frustumCulled=false;I.castShadow=I.receiveShadow=true;I.count=0;I.bunt=!m.fest&&m!==MT.licht;if(I.bunt)I.setColorAt(0,_c);else if(m===MT.licht)I.castShadow=false;G.add(I);return I});szene.add(G);return G});for(let i=0;i<[14,26,34][stufe()];i++)AUTOS.push({c:null,k:[0,0,0,1,1,1,4,4,4,5,5,6,6,2,3][Math.random()*15|0],f:LACK[Math.random()*10|0]})}
-  const N=[0,0,0,0,0,0,0];if(c0)for(const a of AUTOS){if(a.c){a.s+=a.d*a.w*dt;const e=Math.hypot(an(a.c.X,a.s)-kam.position.x,an(a.c.Z,a.s)-kam.position.z);if(e>520||a.s<5||a.s>a.c.N-5||!(LAENGS[zoneBei(a.c,a.s,a.v)]||[]).length)a.c=null;else{const q=LAENGS[zoneBei(a.c,a.s,a.v)][0];a.q+=clamp(q-a.q,-1.5*dt,1.5*dt)}}
-    if(!a.c){const s=c0[1]+(Math.random()-.5)*900;a.v=Math.random()<.5?-1:1;if(s<10||s>c0[0].N-10)continue;const L=LAENGS[zoneBei(c0[0],s,a.v)];if(!L?.length||Math.abs(s-c0[1])<120&&T-(verkehr.t0||0)>3)continue;Object.assign(a,{c:c0[0],s,d:Math.random()<.5?1:-1,q:L[0],w:8+Math.random()*5})}
-    const p=ort(a.c,a.s,a.v*a.q+a.d*1.75),n=naechste(p[0],p[2],true);if(!n||n[0]!==a.c||Math.abs(Math.abs(n[2])-a.q)>4||wasser(p[0],p[2])<5){a.c=null;continue}const y=hoehe(p[0],p[2]),w=wink(a.c,a.s)+(a.d<0?Math.PI:0),f=ort(a.c,a.s+a.d*2,a.v*a.q+a.d*1.75),y2=hoehe(f[0],f[2]);const i=N[a.k]++;_e.set(0,-w,Math.atan2(y2-y,2),'YZX');_m.compose(_pp.set(p[0],y+.02,p[2]),_q.setFromEuler(_e),_ps.set(1,1,1));for(const I of AM[a.k].l){I.setMatrixAt(i,_m);if(I.bunt)I.setColorAt(i,_c.setRGB(...(a.k===2?[.75,.12,.08]:a.f)))}}
+  const N=[0,0,0,0,0,0,0];if(c0)for(const a of AUTOS){if(a.c){a.s+=a.d*a.w*dt;const e=Math.hypot(an(a.c.X,a.s)-kam.position.x,an(a.c.Z,a.s)-kam.position.z);if(e>520||a.s<5||a.s>a.c.N-5||!(LAENGS[zoneBei(a.c,a.s,a.v)]||[]).length)a.c=null}
+    if(!a.c){const s=c0[1]+(Math.random()-.5)*900;a.v=Math.random()<.5?-1:1;if(s<10||s>c0[0].N-10)continue;const L=LAENGS[zoneBei(c0[0],s,a.v)];if(!L?.length||Math.abs(s-c0[1])<120&&T-(verkehr.t0||0)>3)continue;Object.assign(a,{c:c0[0],s,d:Math.random()<.5?1:-1,q:null,w:8+Math.random()*5})}
+    const f=fahrspur(a.c,a.s,a.v,a.d);if(!f||a.q!==null&&Math.abs(f.q-a.q)>3){a.c=null;continue}a.q=f.q;
+    const p=[f.x,0,f.z],y=hoehe(f.x,f.z),w=f.w,y2=hoehe(f.x+2*Math.cos(w),f.z+2*Math.sin(w));if(N[a.k]>=24)continue;const i=N[a.k]++;_e.set(0,-w,Math.atan2(y2-y,2),'YZX');_m.compose(_pp.set(p[0],y+.02,p[2]),_q.setFromEuler(_e),_ps.set(1,1,1));for(const I of AM[a.k].l){I.setMatrixAt(i,_m);if(I.bunt)I.setColorAt(i,_c.setRGB(...(a.k===2?[.75,.12,.08]:a.f)))}}
   _e.order='XYZ';if(!verkehr.t0)verkehr.t0=T;AM.forEach((G,k)=>{for(const I of G.l){I.count=N[k];I.instanceMatrix.needsUpdate=true;if(I.bunt)I.instanceColor.needsUpdate=true}})}
 /* Flugzeug im An- und Abflug */
 let FL=null;function flug(){const c=TRS.D;const d=Math.hypot(kam.position.x-c.X[4500],kam.position.z-c.Z[4500]);if(d>4200){if(FL)FL.visible=false;return}if(!FL){const S=new Sammler();S.r(0,0,0,0);flieger(S,[.8,.12,.1],0);FL=S.bau();szene.add(FL)}const t=T%110,s=4500-2600+t*72,o=ort(c,clamp(s,4100,c.N),131),e=s<4100?s-4100:s>c.N?s-c.N:0;const a=wink(c,s<4100?4100:c.N),q=T%220>110,L=q?Math.max(0,(s-4550)*.13):Math.max(0,(4250-s)*.055);const b=ort(c,clamp(s,4100,c.N),131);FL.visible=t<75;FL.position.set(b[0]+Math.cos(a)*e,Math.max(hoehe(c.X[4500],c.Z[4500]),6)+4+L,b[2]+Math.sin(a)*e);FL.rotation.order='YZX';FL.rotation.set(0,-a,q?(s>4550?.13:0):s<4250?.03:0)}
