@@ -64,3 +64,13 @@ test('GPS failure leaves station result message untouched',()=>{
  const e=env();e.element('msg').textContent='21 Standorte';e.eventHandlers.locationerror({code:1});
  assert.equal(e.element('msg').textContent,'21 Standorte');assert.match(e.element('gpsmsg').textContent,/blockiert/);
 });
+
+test('Electra own no-subscription account tariff is ranked first and marked in both countries',()=>{
+ const {run}=env();
+ for(const c of ['AT','DE']){
+  const html=run('priceHtml(PROV.find(x=>x.re.test("Electra · Electra Charging AUT GmbH")), '+JSON.stringify(c)+')');
+  assert.match(html,/<b>Electra App 0,54 €\/kWh<\/b> <small[^>]*>· Dein Anbietertarif/);
+  assert.ok(html.indexOf('Electra App')<html.indexOf('EWE Go'));
+  assert.ok(!html.includes('Electra App ab'));
+ }
+});

@@ -55,6 +55,7 @@ function priceHtml(p,country){
  if(!PRICES)return "Preisliste nicht geladen; bitte in der Anbieter-App prüfen.";
  if(country!=="DE"&&country!=="AT")return "Für dieses Land sind keine Tarife hinterlegt.";
  const op=p?p.name:"Andere";
+ const direct=({"Electra":"Electra App","IONITY":"IONITY App","EVN":"EVN Drive Easy","EnBW":"EnBW S","EWE Go":"EWE Go","Aral pulse":"ADAC e-Charge"})[op];
  const rows=Object.entries(PRICES[country]||{}).filter(([,v])=>v[op]!=null)
   .map(([c,v])=>[c,v[op]]).sort((a,b)=>{const x=priceMax(a[1]),y=priceMax(b[1]);return x===y?0:x<y?-1:1});
  if(!rows.length&&op!=="Tesla")return "Preis: bitte in der Anbieter-App prüfen";
@@ -62,7 +63,7 @@ function priceHtml(p,country){
  const old=(Date.now()-Date.parse(PRICES.stand))/864e5>42;
  return (op==="Tesla"?"Tesla-Direktpreis: in der Tesla-App prüfen.<br>":"")+
   (rows.length?"Deine Karten (Richtwerte, Stand "+esc(de_(PRICES.stand))+(PRICES.teilpruefung?.datum?", teilgeprüft "+esc(de_(PRICES.teilpruefung.datum)):"")+"):<br>"+
-  rows.map(([c,v])=>{const s=esc(c)+" "+txt(v);return typeof v==="number"&&v===best?"<b>"+s+"</b>":s}).join("<br>")+
+  rows.map(([c,v])=>{const s=esc(c)+" "+txt(v);return (typeof v==="number"&&v===best?"<b>"+s+"</b>":s)+(c===direct?" <small style=\"color:#0b7a53;font-weight:600\">· Dein Anbietertarif</small>":"")}).join("<br>")+
   "<br><small>Sortiert nach Festpreis bzw. oberer Preisgrenze. Fett: günstigster hinterlegter Festpreis, nicht zwingend günstigster Gesamtpreis. Roaming nur bei Freischaltung in der jeweiligen App; mögliche Zusatzgebühren prüfen.</small>":"")+
   (old?"<br>⚠ Preise älter als 6 Wochen":"");
 }

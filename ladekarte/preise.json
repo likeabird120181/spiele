@@ -33,7 +33,7 @@
       "IONITY": "ab 0,66"
     },
     "Electra App": {
-      "Electra": "ab 0,54",
+      "Electra": 0.54,
       "IONITY": "in App prüfen"
     }
   },
@@ -72,7 +72,7 @@
       "IONITY": "ab 0,66"
     },
     "Electra App": {
-      "Electra": "ab 0,54",
+      "Electra": 0.54,
       "IONITY": "in App prüfen"
     }
   },
@@ -84,7 +84,7 @@
       "ADAC e-Charge (DE)": "https://www.aral.de/de/global/retail/pulse/tarife-bezahlmethoden.html",
       "EVN Drive Easy": "https://www.evn.at/home/e-mobilitaet/e-mobilitaet-tarifuebersicht",
       "IONITY": "https://www.ionity.eu/de/ionity/pressemitteilungen/ionity-senkt-preise-fur-spontanes-laden",
-      "Electra": "https://www.go-electra.com/de/price"
+      "Electra": "https://intercom.help/go-electra/de/articles/7987274-unsere-preisgestaltung"
     },
     "hinweis": "EnBW nennt auf derselben Seite unterschiedliche Mindestpreise; konservativ breite Spanne beibehalten, tatsächlichen Stationspreis in der App prüfen. Keine vollständige Verifikation aller Roamingpartner."
   }
