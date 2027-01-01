@@ -78,7 +78,9 @@ function umdrehen(c){const N=c.N,rev=(a,f=v=>v)=>{const o=new a.constructor(N+1)
   for(const k of['X','Z','Y','of','T','B','V'])c[k]=rev(c[k]);c.A=rev(c.A,v=>v+Math.PI);c.K=rev(c.K,v=>-v);for(const q of c.st)q.s=N-q.s;c.st.reverse();
   const o=c.o,f=a=>a.map(([a,b,...r])=>[N-b,N-a,...r]).reverse();c.o={...o,t:f(o.t),v:f(o.v),z:o.z.map(([a,b,l,r])=>[N-b,N-a,r,l]).reverse(),g:o.g.map(([s,r,L,R])=>[N-s,r,R,L]).reverse(),q:o.q.map(([s,k])=>[N-s,k]).reverse()}}
 const TRS={};TRS.M=trasse('M',TR.M);TRS.B=trasse('B',TR.B);umdrehen(TRS.B);TRS.D=trasse('D',TR.D);
-for(const k in TRS){const c=TRS[k];c.V.fill(60,0,k==='D'?230:0);if(k==='B')c.V.fill(60,c.N-230);for(const q of c.st)if(q.end)q.end<0?c.V.fill(60,0,q.n==='Rosenfeld'?560:520):c.V.fill(60,q.s-(k==='D'?430:290));zusammen(c.V);
+for(const k in TRS){const c=TRS[k];for(const q of c.st)if(q.end)q.end<0?c.V.fill(60,0,q.n==='Rosenfeld'?560:520):c.V.fill(60,q.s-(k==='D'?430:290));zusammen(c.V);
+ // Den 60er-Weichenabschnitt erst danach eintragen: Die Zusammenfassung darf ihn nicht auf die vorgelagerten Bögen ausdehnen.
+ if(k==='D')c.V.fill(60,0,230);if(k==='B')c.V.fill(60,c.N-230);
  c.k0=0;c.k1=c.N;for(const q of c.st)if(q.kopf)q.end<0?c.k0=q.s-KOPF:c.k1=q.s+KOPF}
 {const m=TRS.M,n=FERN.b-FERN.a,c={id:'F',N:n,o:{t:[],v:[],z:[],q:[],g:[]},X:new Float64Array(n+1),Z:new Float64Array(n+1),A:new Float64Array(n+1),Y:new Float64Array(n+1),K:new Float64Array(n+1),of:new Float64Array(n+1).fill(2),T:new Uint8Array(n+1),B:new Uint8Array(n+1),V:new Float32Array(n+1).fill(140),st:[]};
  for(let i=0;i<=n;i++){const s=FERN.a+i,d=FERN.off(s),a=m.A[s];c.X[i]=m.X[s]-Math.sin(a)*d;c.Z[i]=m.Z[s]+Math.cos(a)*d;c.Y[i]=s<8300?m.Y[s]:mix(m.Y[8300],19,sst(8300,8700,s))}
@@ -128,7 +130,12 @@ const LIN=[
 const SIG={};let sigNr=0;
 for(const k of['M','B','D'])for(const d of[1,-1]){const c=TRS[k],L=[],P=c.st.map(q=>q.s),frei=(s,m)=>L.every(g=>Math.abs(g.s-s)>m);
   for(const q of c.st){const e=q.s-d*(q.end===d?q.ein:q.end&&!q.kopf?432:PL/2+(q.n==='Ostbahnhof'?250:150)),a=q.kopf&&q.end===d?-1:q.s+d*(PL/2+16);if(e>20&&e<c.N-20)L.push({s:e,t:'e',q});if(a>60&&a<c.N-60)L.push({s:a,t:'a',q})}
-  if(k==='M')L.push({s:d>0?mB-130:mD+130,t:'w'});if(k==='B'&&d>0)L.push({s:c.N-130,t:'w'});if(k==='D'&&d<0)L.push({s:144,t:'w'});
+  if(k==='M')L.push({s:d>0?mB-130:mD+130,t:'w'});
+  // Hauptsignale rund 40 m vor dem 60er-Weichenabschnitt, auf der Stammstrecke ergänzt.
+  // Auf den Zweigstrecken das bisherige Weichensignal hierher verlegen, statt einen zu kurzen Block zu erzeugen.
+  if(k==='M')L.push({s:d>0?mD-40:mB+40,t:'w'});
+  if(k==='B'&&d>0){let s=c.N;while(s>1&&c.V[s]===60)s--;L.push({s:s-39,t:'w'})}
+  if(k==='D'&&d<0){let s=0;while(s<c.N-1&&c.V[s]===60)s++;L.push({s:s+39,t:'w'})}
   L.sort((a,b)=>a.s-b.s);const E=[...L];for(let i=1;i<E.length;i++){const a=E[i-1].s,b=E[i].s,n=Math.round((b-a)/800);for(let j=1;j<n;j++)L.push({s:Math.round(a+(b-a)*j/n),t:'b'})}
   L.sort((a,b)=>(a.s-b.s)*d);L.forEach((g,i)=>{g.c=k;g.d=d;g.i=i;g.k=k+(d>0?'+':'-')+i;g.nr=++sigNr;g.zug=null});SIG[k+d]=L}
 // Signale der Fernbahn: Einfahrt und Ausfahrt am Hauptbahnhof, dazwischen Blocksignale. u: Weg in Fahrtrichtung
