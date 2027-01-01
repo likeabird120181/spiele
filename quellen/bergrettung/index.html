@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Adler 1 Bergrettung</title>
+<meta name="claude:search" content="3D-Flugspiel für den PC: Man fliegt einen Rettungshubschrauber in einem erfundenen Hochtal, 12 mal 12 Kilometer groß, mit Gletscher, Seen, Dörfern und Kliniken. Einsätze mit Seilwinde, Außenlast, Lawinensuche, Nachtflug und Wetter, dazu Laufbahn mit Ausbau, Flugschule und Freiflug. Steuerung mit Tastatur, Maus oder Gamepad. Auch: Hubschraubersimulator, Rettungsheli, mountain rescue helicopter simulator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="stil.css">
+</head><body class="lade">
+<canvas id="gl" aria-label="Blick auf den Hubschrauber"></canvas><canvas id="hud" aria-hidden="true"></canvas>
+<div id="spielf">
+ <section id="auf" hidden><h2 id="aufn"></h2><p id="aufs"></p><div id="aufp"></div></section>
+ <div id="funk" role="log" aria-live="polite"></div>
+ <section id="med" hidden></section>
+ <section id="bod" hidden></section>
+ <div id="warn" role="alert"></div>
+ <div id="knopf"><button id="bkam">Kamera C</button><button id="bkar">Karte M</button><button id="bpau">Pause P</button></div>
+</div>
+<div id="karte" hidden><div><canvas id="kc" width="900" height="900" aria-label="Karte des Hochtals"></canvas><aside id="kl"></aside></div></div>
+<div id="ov" hidden><div id="tafel"></div></div>
+<div id="menu" hidden></div>
+<div id="laden"><h1>Adler 1</h1><p id="lt">Karten werden geladen</p><div><i id="lb"></i></div></div>
+<script src="js/three.js"></script>
+<script src="js/kern.js"></script>
+<script src="js/gelaende.js"></script>
+<script src="js/grafik.js"></script>
+<script src="js/landschaft.js"></script>
+<script src="js/modelle.js"></script>
+<script src="js/flug.js"></script>
+<script src="js/effekte.js"></script>
+<script src="js/einsatz.js"></script>
+<script src="js/karriere.js"></script>
+<script src="js/ton.js"></script>
+<script src="js/anzeige.js"></script>
+<script src="js/spiel.js"></script>
+</body></html>

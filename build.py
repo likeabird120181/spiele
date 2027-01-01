@@ -14,6 +14,7 @@ F={'sofia':ff('Sofia Sans','100 900','sofia-sans-latin-wght-normal.woff2')+ff('S
  'barlow':''.join(ff('Barlow',w,'barlow-latin-%s-normal.woff2'%w) for w in(400,500,600))+''.join(ff('Barlow Condensed',w,'barlow-condensed-latin-%s-normal.woff2'%w) for w in(500,600))}
 F['ski']=F['barlow']+ff('Barlow Condensed',700,'barlow-condensed-latin-700-normal.woff2')+''.join(ff('Barlow Condensed',w,'barlow-condensed-latin-%s-italic.woff2'%w,'italic') for w in(700,900))
 F['park']=''.join(ff('Baloo 2',w,'baloo-2-latin-%s-normal.woff2'%w) for w in(600,800))+''.join(ff('Nunito',w,'nunito-latin-%s-normal.woff2'%w) for w in(500,700,800))
+F['heli']=F['barlow']+ff('Barlow Condensed',700,'barlow-condensed-latin-700-normal.woff2')
 def putz(s,font):
     s=re.sub(r'<link[^>]*fonts\.googleapis[^>]*>','<style>@@F:%s@@</style>'%font,s,count=1)
     s=re.sub(r'<link[^>]*fonts\.(googleapis|gstatic)[^>]*>','',s)
@@ -41,6 +42,7 @@ G['ubahn']=ordner('ubahn','over');G['tram']=ordner('strassenbahn','over')
 G['sbahn']=ordner('sbahn','over')
 G['park']=ordner('freizeitpark','park')
 G['berg']=ordner('pulverberg','barlow')
+G['heli']=ordner('bergrettung','heli') # Adler 1, eigene three.js r180 in js/
 G['ski']=ordner('skirennen','ski') # eigene, neuere three.js liegt in js/
 # Geländedaten (2,8 MB) bleiben eigene Dateien und werden je Strecke nachgeladen
 G['ski']=one(G['ski'],"s.src='js/gelaende/'","s.src='quellen/skirennen/js/gelaende/'")
