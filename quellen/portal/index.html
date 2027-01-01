@@ -56,7 +56,7 @@ const A='https://claude.ai/artifact/',G=[
  ['sbahn','S-Bahn','Drei Linien vom See durch den Stadttunnel in die Berge und zum Flughafen: 18 Bahnhöfe, Signale, Fernzüge und Gegenverkehr nach Fahrplan. Mit Umstieg zur U-Bahn.',A+'Es5skN7oq2g9HJAsPbhr1N','S','nah'],
  ['ubahn','U-Bahn','Im Fahrerstand durch ein Netz mit fünf Linien und 36 Bahnhöfen. Eigene Linien und Fahrstrecken stellst du auf dem Netzplan zusammen.',A+'3nk3DaJDKwagtZfuBsTZPm','U','nah'],
  ['stell','Stellwerk','Hauptbahnhof: Fahrstraßen stellen für S1, S2, S3, Fernzüge und Güterzüge, am selben Bahnhof, durch den du im S-Bahn-Simulator fährst.',A+'VY2wtpkQwUDWwz3UQWzz8A','W','nah'],
- ['tower','Flughafen-Tower','Startfreigabe: Als Lotse im Tower Flugzeuge zur Landung führen, über die Rollwege ans Gate lotsen und wieder starten lassen. Mit Radar, Bodenkarte, Wetter, Nachtbetrieb, elf Arten von Störungen, Laufbahn mit Ausbau bis zur zweiten Bahn und Ausbildung. Für PC mit Maus und Tastatur.',A+'UQ7bkEz5kZsYacBuq2XKeW','F','nah']];
+ ['tower','Flughafen-Tower','Startfreigabe: Als Lotse im Tower Flugzeuge zur Landung führen, über die Rollwege ans Gate lotsen und wieder starten lassen. Mit Radar, Bodenkarte, Wetter, Nachtbetrieb, elf Arten von Störungen, Laufbahn mit Ausbau bis zur zweiten Bahn und Ausbildung. Für PC und Tablet.',A+'UQ7bkEz5kZsYacBuq2XKeW','F','nah']];
 const $=i=>document.getElementById(i),url=k=>G.find(g=>g[0]===k)[3];
 for(const t of['alpin','freizeit','nah'])$('l-'+t).innerHTML=G.filter(g=>g[5]===t).map(g=>`<li><a href="${g[3]}"><i>${g[4]}</i><b>${g[1]}</b><span>${g[2]}</span></a></li>`).join('');
 /* Bild */
