@@ -38,12 +38,12 @@ function luft(p,dt){const T=p.T;let wx=0,wz=0,v=tempo(p),h=p.y,st=9;const z0=zr(
   if(rein&&u<-5500||!rein&&u<-9000)p.dx=rein?-p.d:p.dx;
   const E=einMoeglich(p);if(E===true&&(rein?u<7300:u>12500)&&!p.req){bitte(p,'ein','erbitten Eindrehen zum Endanflug')}if(E===true&&(rein?u<6400:u>14200)){eindrehen(p,true)}}
  else if(p.ph==='quer'){const R=p.v/OM;wx=0;wz=-p.sd;h=kl(gleit(restweg(p)),380,900);st=12;if(Math.abs(p.z-z0)<R*1.02)p.ph='end'}
- else if(p.ph==='end'){const q=z0-p.z;wx=p.d;wz=kl(q/(u>3e3?700:420),-1.2,1.2);h=Math.min(p.y+2,gleit(u));st=14;if(h<9)h=Math.max(0,p.y-Math.max(.75,p.y*.24)*dt*1.0);
+ else if(p.ph==='end'){const q=z0-p.z;wx=p.d;wz=kl(q/(u>3e3?700:420),-1.2,1.2);h=Math.min(p.y+2,gleit(u));st=14;if(h<9){h=0;p.abf=-Math.min(Math.max(.75,p.y*.24),p.y/dt)}else p.abf=0;
   endteil(p,u,dt);if(p.ph!=='end')return flieg(p,dt)}
  else if(p.ph==='durch'){wx=p.d;wz=kl((z0-p.z)/900,-.3,.3);h=900;v=Math.max(T.va*1.15,T.kl==='L'?50:84);st=11;if(u<-(2*BAHN[p.r].h+3200)&&p.y>500){p.ph='leg';p.sd=p.r==='N'?-1:1;p.dx=-p.d;p.frei={};bitte(p,'neu','im Gegenanflug, bereit für neuen Anflug')}}
  else if(p.ph==='steig'){h=1900;v=T.kl==='L'?T.va*1.6:T.k==='t7'?88:112;st=T.kl==='L'?6:12;if(p.y<280){wx=p.d;wz=0}else{const a=p.kurs;wx=Math.sin(a);wz=-Math.cos(a)}if(hyp(p.x,p.z)>12500)p.weg_=1;if(p.y<30)st=Math.min(st,4+p.y*.3)}
  const k=kv(wx,wz),dk=wdiff(k,p.k),om=OM*(p.ph==='end'&&u<2500?.6:1),w=kl(dk*.9,-om,om);p.k+=w*dt;p.roll=nah(p.roll,w/OM*.46,1.6,dt);const dv_=v-p.v;p.v+=kl(dv_*.3,-1.3,1.6)*dt;
- const vz=p.ph==='end'&&p.y<9?(h-p.y)/dt:kl((h-p.y)*(p.ph==='end'?1.5:.25),-st,st);p.vy=p.ph==='end'&&p.y<9?vz:nah(p.vy,vz,p.ph==='end'?3:1,dt);flieg(p,dt)}
+ const fl=p.ph==='end'&&p.abf<0,vz=fl?p.abf:kl((h-p.y)*(p.ph==='end'?1.5:.25),-st,st);p.vy=fl?nah(p.vy,vz,6,dt):nah(p.vy,vz,p.ph==='end'?3:1,dt);flieg(p,dt)}
 function flieg(p,dt){p.y=Math.max(0,p.y+p.vy*dt);if(p.kreis||p.warte)p.vy=0;p.x+=Math.sin(p.k)*p.v*dt;p.z-=Math.cos(p.k)*p.v*dt;const n=p.ph==='steig'||p.ph==='durch'?.17:p.ph==='end'?(p.y<14?.085:.035):.02;p.nick=nah(p.nick,n+kl(p.vy/p.v,-.1,.16)*.45,1.1,dt)}
 const einMoeglich=p=>{if(p.ph!=='leg')return'nicht im Gegenanflug';const u=uVon(p),rein=p.dx===p.d,f=p.T.kl==='L'?.6:1;if(p.kreis>0||p.warte)return'dreht gerade einen Kreis';return rein?(u<5600*f?'schon zu nah, fliegt außen herum':u>15500?'noch zu weit weg':true):(u<3000*f?'noch nicht querab der Schwelle':true)};
 function eindrehen(p,selbst){p.ph='quer';p.req=null;p.frei.land=false;funk(p,selbst?'drehen selbstständig ein, Bahn '+bsag(p.r,p.d):'drehen ein, Anflug Bahn '+bsag(p.r,p.d))}
@@ -92,13 +92,13 @@ function abstand(p){let l=1e9,wer=null;const w=p.weg,hp=p.T.sp*.48+5,N0=p.s,weit
 function folgen(p,dt){const w=p.weg,a=p.ph==='rollaus'?p.bremse:.9;let[l,was]=grenze(p);p.lim=l;if(!(p.ta>0)){p.ta=.2+.1*(p.nr%3);if(p.ph==='rollaus'&&p.v>14){p.al=1e9;p.blk=null}else[p.al,p.blk]=abstand(p)}p.ta-=dt;
  let v=p.ph==='rollaus'?90:p.T.vt*(W.sicht<800?.7:1)*(W.griff<.7?.8:1)*(p.schlepp?.55:1);if(p.ph==='rollaus')v=Math.max(26,p.v-p.bremse*dt*.55);if(p.ab&&p.ph==='roll'&&p.eil)v*=1.15;const i=kl(p.s/w.ds,0,w.v.length-1)|0;{const f=p.s/w.ds-i,j=Math.min(i+1,w.v.length-1);v=Math.min(v,Math.max(.5,w.v[i]+(w.v[j]-w.v[i])*f))}const r=Math.min(l,p.al??1e9)-p.s;v=Math.min(v,r<=.15?0:Math.max(.35,Math.sqrt(2*a*.85*r)));if(p.haltB)v=0;
  p.v=v<p.v?Math.max(v,p.v-(p.ph==='rollaus'?a*1.25:2.2)*dt):Math.min(v,p.v+.75*dt);if(p.v<.05&&v===0)p.v=0;p.s=Math.min(w.len,p.s+p.v*dt);
- ziehen(p,wegPunkt(w,p.s));p.steht=p.v<.3?(p.steht||0)+dt:0;if(p.steht>0&&p.ph==='roll')W.stat.warte+=dt;p.was=r<8||p.v<.3?was:null;
+ ziehen(p,wegPunkt(w,p.s),dt);p.steht=p.v<.3?(p.steht||0)+dt:0;if(p.steht>0&&p.ph==='roll')W.stat.warte+=dt;p.was=r<8||p.v<.3?was:null;
  if(was?.r&&p.s>was.s-9&&p.v<.6&&!was.gem){was.gem=1;bitte(p,'quer',`Rollhalt ${was.n}, erbitten Queren Bahn ${bsag(was.r,W.d)}`)}
  if(was?.eis&&p.s>was.s-3&&p.v<.2){p.eisT=(p.eisT||0)+dt;if(p.eisT>.1&&!was.gem){was.gem=1;funk(p,'auf der Enteisungsfläche')}if(p.eisT>38){was.frei=true;p.eis=false;p.eisfrei=1;funk(p,'enteist, rollen weiter')}}
  // Zwei, die aufeinander warten
  if(p.blk&&p.steht>9&&p.blk.blk===p&&p.blk.steht>9&&Math.cos(p.k-p.blk.k)>-.3){if(p.nr<p.blk.nr){p.ign=p.blk;p.ignT=W.t+14}}else if(p.blk&&p.steht>9&&p.blk.blk===p&&p.blk.steht>9&&!p.fest){p.fest=p.blk;bitte(p,'fest',`Gegenverkehr ${p.blk.id}, wir kommen nicht weiter`)}if(p.fest&&(p.v>1||!p.blk))p.fest=null}
 /* Bugrad auf n ziehen, Hauptfahrwerk läuft nach */
-function ziehen(p,n){const dx=n.x-p.x,dz=n.z-p.z,l=hyp(dx,dz)||1;p.k=kv(dx,dz);p.x=n.x-dx/l*p.T.rb;p.z=n.z-dz/l*p.T.rb;p.y=0;p.roll*=.9;p.nick*=.9}
+function ziehen(p,n,dt=.1){const ab=Math.pow(.35,dt);const dx=n.x-p.x,dz=n.z-p.z,l=hyp(dx,dz)||1;p.k=kv(dx,dz);p.x=n.x-dx/l*p.T.rb;p.z=n.z-dz/l*p.T.rb;p.y=0;p.roll*=ab;p.nick*=ab}
 /* ── Zurücksetzen ── */
 function pushWeg(p,ri){const s=STAND[p.stand],L=KN[s.lane],l=p.T.rb+(s.quer?24:32);return[{x:p.x,z:p.z},L,s.quer?{x:L.x-ri*(l),z:L.z}:{x:L.x,z:L.z+l}]}
 const pushRi=(p,ri)=>{const s=STAND[p.stand];return!s.quer?0:s.id==='C1'?-1:s.id[0]==='C'?1:ri||-p.d};
