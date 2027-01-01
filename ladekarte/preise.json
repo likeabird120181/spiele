@@ -1,77 +1,91 @@
 {
- "stand": "2026-12-31",
- "hinweis": "Euro je kWh. Zahl oder Text wie \"ab 0,68\". Nach Änderungen auch 'stand' anpassen.",
- "DE": {
-  "EWE Go": {
-   "EnBW": 0.62,
-   "Aral pulse": 0.62,
-   "IONITY": 0.62,
-   "Electra": 0.62,
-   "EWE Go": 0.52,
-   "EVN": 0.62,
-   "Andere": 0.62
+  "stand": "2026-12-31",
+  "hinweis": "Euro je kWh. Richtwerte, keine verbindliche Preiszusage. 'ab' und Preisspannen sind keine Festpreise; Roaming nur bei Freischaltung. Stand der Liste 31.12.2026, ausgewählte Werte am 01.01.2027 abgeglichen.",
+  "DE": {
+    "EWE Go": {
+      "EnBW": 0.62,
+      "Aral pulse": 0.62,
+      "IONITY": 0.62,
+      "Electra": 0.62,
+      "EWE Go": 0.52,
+      "EVN": 0.62,
+      "Andere": 0.62
+    },
+    "EnBW S": {
+      "EnBW": 0.54,
+      "Aral pulse": "0,54–0,89",
+      "IONITY": "0,54–0,89",
+      "Electra": "0,54–0,89",
+      "EWE Go": "0,54–0,89",
+      "EVN": "0,54–0,89",
+      "Andere": "0,54–0,89"
+    },
+    "ADAC e-Charge": {
+      "EnBW": 0.75,
+      "Aral pulse": 0.52,
+      "IONITY": 0.75,
+      "Electra": 0.75,
+      "EWE Go": 0.75,
+      "EVN": 0.75,
+      "Andere": 0.75
+    },
+    "IONITY App": {
+      "IONITY": "ab 0,66"
+    },
+    "Electra App": {
+      "Electra": "ab 0,54",
+      "IONITY": "in App prüfen"
+    }
   },
-  "EnBW S": {
-   "EnBW": 0.54,
-   "Aral pulse": "0,54–0,89",
-   "IONITY": "0,54–0,89",
-   "Electra": "0,54–0,89",
-   "EWE Go": "0,54–0,89",
-   "EVN": "0,54–0,89",
-   "Andere": "0,54–0,89"
+  "AT": {
+    "EWE Go": {
+      "EnBW": 0.62,
+      "Aral pulse": 0.62,
+      "IONITY": 0.62,
+      "Electra": 0.62,
+      "EVN": 0.62,
+      "Andere": 0.62,
+      "EWE Go": 0.52
+    },
+    "EnBW S": {
+      "EnBW": "0,54–0,89",
+      "Aral pulse": "0,54–0,89",
+      "IONITY": "0,54–0,89",
+      "Electra": "0,54–0,89",
+      "EWE Go": "0,54–0,89",
+      "EVN": "0,54–0,89",
+      "Andere": "0,54–0,89"
+    },
+    "ADAC e-Charge": {
+      "EnBW": 0.75,
+      "IONITY": 0.75,
+      "Electra": 0.75,
+      "EWE Go": 0.75,
+      "EVN": 0.75,
+      "Andere": 0.75,
+      "Aral pulse": 0.55
+    },
+    "EVN Drive Easy": {
+      "EVN": 0.54
+    },
+    "IONITY App": {
+      "IONITY": "ab 0,66"
+    },
+    "Electra App": {
+      "Electra": "ab 0,54",
+      "IONITY": "in App prüfen"
+    }
   },
-  "ADAC e-Charge": {
-   "EnBW": 0.75,
-   "Aral pulse": 0.52,
-   "IONITY": 0.75,
-   "Electra": 0.75,
-   "EWE Go": 0.75,
-   "EVN": 0.75,
-   "Andere": 0.75
-  },
-  "IONITY App": {
-   "IONITY": "ab 0,68"
-  },
-  "Electra App": {
-   "Electra": 0.54,
-   "IONITY": "0,64–0,75"
+  "teilpruefung": {
+    "datum": "2027-01-01",
+    "quellen": {
+      "EWE Go": "https://www.ewe-go.de/ladetarif/",
+      "EnBW S": "https://www.enbw.com/elektromobilitaet/produkte/ladetarife/",
+      "ADAC e-Charge (DE)": "https://www.aral.de/de/global/retail/pulse/tarife-bezahlmethoden.html",
+      "EVN Drive Easy": "https://www.evn.at/home/e-mobilitaet/e-mobilitaet-tarifuebersicht",
+      "IONITY": "https://www.ionity.eu/de/ionity/pressemitteilungen/ionity-senkt-preise-fur-spontanes-laden",
+      "Electra": "https://www.go-electra.com/de/price"
+    },
+    "hinweis": "EnBW nennt auf derselben Seite unterschiedliche Mindestpreise; konservativ breite Spanne beibehalten, tatsächlichen Stationspreis in der App prüfen. Keine vollständige Verifikation aller Roamingpartner."
   }
- },
- "AT": {
-  "EWE Go": {
-   "EnBW": 0.62,
-   "Aral pulse": 0.62,
-   "IONITY": 0.62,
-   "Electra": 0.62,
-   "EVN": 0.62,
-   "Andere": 0.62
-  },
-  "EnBW S": {
-   "EnBW": "0,54–0,89",
-   "Aral pulse": "0,54–0,89",
-   "IONITY": "0,54–0,89",
-   "Electra": "0,54–0,89",
-   "EWE Go": "0,54–0,89",
-   "EVN": "0,54–0,89",
-   "Andere": "0,54–0,89"
-  },
-  "ADAC e-Charge": {
-   "EnBW": 0.75,
-   "IONITY": 0.75,
-   "Electra": 0.75,
-   "EWE Go": 0.75,
-   "EVN": 0.75,
-   "Andere": 0.75,
-   "Aral pulse": 0.55
-  },
-  "EVN Drive Easy": {
-   "EVN": 0.54
-  },
-  "IONITY App": {
-   "IONITY": 0.66
-  },
-  "Electra App": {
-   "Electra": 0.54
-  }
- }
 }

@@ -17,7 +17,7 @@ header{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px}
 button{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid #bbb;background:#fff;color:#111;min-height:40px}
 #map{flex:1}
 #at{padding:0 10px;font-size:13px}#at input{font:inherit;padding:8px;width:14em;max-width:60%}
-#msg{padding:6px 10px;font-size:13px}
+#msg,#gpsmsg{padding:6px 10px;font-size:13px}#gpsmsg{color:#8a4b09}#gpsmsg[hidden]{display:none}#at label{display:block;margin:6px 0}
 .pin{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px #0006;color:#fff;font-weight:700;font-size:12px}
 .g{background:#0b7a53}.r{background:#c0392b}.w{background:#fff;color:#333;border-color:#888}
 </style>
@@ -30,9 +30,9 @@ button{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid #bbb;bac
 </header>
 <details id="at"><summary>Österreich einrichten</summary>
 <p>Live-Daten: E-Control. Kostenlos registrieren auf <a href="https://admin.ladestellen.at/#/api/registrieren" target="_blank" rel="noopener">admin.ladestellen.at</a>, als Domain <b>likeabird120181.github.io</b> angeben und den Schlüssel aus der Mail hier eintragen. Er bleibt nur auf diesem Gerät.</p>
-<input type="password" id="key" placeholder="E-Control API-Schlüssel" autocomplete="off"> <button id="savekey">Speichern</button>
+<input type="password" id="key" placeholder="E-Control API-Schlüssel" autocomplete="off"> <button id="savekey">Speichern</button> <button id="clearkey">Schlüssel löschen</button><label><input type="checkbox" id="forceat"> Österreich-Daten manuell abrufen (z. B. im Grenzgebiet)</label>
 </details>
-<div id="msg" role="status"></div>
+<div id="msg" role="status"></div><div id="gpsmsg" role="status" hidden></div>
 <div id="map"></div>
 <script>
 // Preise stehen in preise.json.
@@ -47,82 +47,102 @@ const PROV=[
 ];
 let PRICES=null;
 const de_=d=>d.split("-").reverse().join(".");
-const val=v=>typeof v==="number"?v:parseFloat((String(v).match(/\d+[.,]\d+/)||["99"])[0].replace(",","."));
-const txt=v=>(typeof v==="number"?v.toFixed(2).replace(".",","):esc(v))+" €/kWh";
-function priceHtml(p,at){
- if(p?.name==="Tesla")return "Preis: bitte in der Tesla-App prüfen";
- if(!PRICES)return "Preisliste nicht geladen";
+// Fixpreise und obere Grenzen getrennt von unverbindlichen Mindestpreisen.
+const priceMax=v=>{if(typeof v==="number"&&Number.isFinite(v))return v;
+ const n=String(v).match(/\d+[.,]\d+/g);return n?.length===2?Math.max(...n.map(x=>Number(x.replace(",",".")))):Infinity};
+const txt=v=>typeof v==="number"?v.toFixed(2).replace(".",",")+" €/kWh":/\d/.test(v)?esc(v)+" €/kWh":esc(v);
+function priceHtml(p,country){
+ if(!PRICES)return "Preisliste nicht geladen; bitte in der Anbieter-App prüfen.";
+ if(country!=="DE"&&country!=="AT")return "Für dieses Land sind keine Tarife hinterlegt.";
  const op=p?p.name:"Andere";
- const l=Object.entries(PRICES[at?"AT":"DE"]).filter(([,v])=>v[op]!=null).map(([c,v])=>[c,v[op]]).sort((a,b)=>val(a[1])-val(b[1]));
- if(!l.length)return "Preis: bitte in der App prüfen";
+ const rows=Object.entries(PRICES[country]||{}).filter(([,v])=>v[op]!=null)
+  .map(([c,v])=>[c,v[op]]).sort((a,b)=>{const x=priceMax(a[1]),y=priceMax(b[1]);return x===y?0:x<y?-1:1});
+ if(!rows.length&&op!=="Tesla")return "Preis: bitte in der Anbieter-App prüfen";
+ const fixed=rows.filter(([c,v])=>typeof v==="number"),best=fixed.length?Math.min(...fixed.map(x=>x[1])):null;
  const old=(Date.now()-Date.parse(PRICES.stand))/864e5>42;
- return `Deine Karten (Richtwerte, Stand ${esc(de_(PRICES.stand))}):<br>`+l.map(([c,v],i)=>i?`${esc(c)} ${txt(v)}`:`<b>${esc(c)} ${txt(v)}</b>`).join("<br>")+(old?"<br>⚠ Preise älter als 6 Wochen":"");
+ return (op==="Tesla"?"Tesla-Direktpreis: in der Tesla-App prüfen.<br>":"")+
+  (rows.length?"Deine Karten (Richtwerte, Stand "+esc(de_(PRICES.stand))+(PRICES.teilpruefung?.datum?", teilgeprüft "+esc(de_(PRICES.teilpruefung.datum)):"")+"):<br>"+
+  rows.map(([c,v])=>{const s=esc(c)+" "+txt(v);return typeof v==="number"&&v===best?"<b>"+s+"</b>":s}).join("<br>")+
+  "<br><small>Sortiert nach Festpreis bzw. oberer Preisgrenze. Fett: günstigster hinterlegter Festpreis, nicht zwingend günstigster Gesamtpreis. Roaming nur bei Freischaltung in der jeweiligen App; mögliche Zusatzgebühren prüfen.</small>":"")+
+  (old?"<br>⚠ Preise älter als 6 Wochen":"");
 }
 const API="https://api.mobidata-bw.de/ocpdb/api/public/v1/locations";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 let view=[48.137,11.575,14];
-try{view=JSON.parse(localStorage.getItem("lfk"))||view}catch(e){}
+try{const v=JSON.parse(localStorage.getItem("lfk"));if(Array.isArray(v)&&v.length===3&&v.every(Number.isFinite)&&Math.abs(v[0])<=90&&Math.abs(v[1])<=180&&v[2]>=0&&v[2]<=19)view=v}catch(e){}
 const map=L.map("map").setView([view[0],view[1]],view[2]);
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap · Ladedaten: MobiData BW, E-Control",maxZoom:19}).addTo(map);
 const layer=L.layerGroup().addTo(map);
-let items=[],req=0,me;
+let items=[],req=0,me,controller,loadTimer;
 const EC="https://api.e-control.at/charge/1.0/search";
 const getKey=()=>{try{return localStorage.getItem("lfk-ec")||""}catch(e){return ""}};
 let atNote="";
-const num=(...v)=>+v.find(x=>x!=null&&x!=="");
-const inAT=(lat,lon)=>lat>46.3&&lat<49.1&&lon>9.4&&lon<17.2;
-async function loadDE(c,radius){
+const num=(...v)=>{for(const x of v){if(x!==null&&x!==undefined&&x!==""&&typeof x!=="boolean"&&Number.isFinite(Number(x)))return Number(x)}return NaN};
+// Natural Earth 1:110m, public domain; approximated search region (not a legal boundary).
+// Quelle: https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_admin_0_countries.geojson
+const AT_BORDER=[[16.97967,48.1235],[16.90375,47.71487],[16.34058,47.7129],[16.53427,47.49617],[16.2023,46.85239],[16.01166,46.68361],[15.13709,46.6587],[14.63247,46.43182],[13.80648,46.50931],[12.37649,46.76756],[12.15309,47.11539],[11.16483,46.94158],[11.04856,46.75136],[10.4427,46.89355],[9.93245,46.92073],[9.47997,47.10281],[9.63293,47.3476],[9.59423,47.52506],[9.89607,47.5802],[10.40208,47.30249],[10.5445,47.5664],[11.42641,47.52377],[12.14136,47.70308],[12.62076,47.67239],[12.93263,47.46765],[13.02585,47.63758],[12.8841,48.28915],[13.24336,48.41611],[13.59595,48.87717],[14.3389,48.5553],[14.90145,48.9644],[15.25342,49.03907],[16.02965,48.7339],[16.49928,48.78581],[16.96029,48.59698],[16.87998,48.47001],[16.97967,48.1235]];
+function inAT(lat,lon){let inside=false;for(let i=0,j=AT_BORDER.length-1;i<AT_BORDER.length;j=i++){const [x,y]=AT_BORDER[i],[xx,yy]=AT_BORDER[j];if((y>lat)!==(yy>lat)&&lon<(xx-x)*(lat-y)/(yy-y)+x)inside=!inside}return inside}
+function atNearby(lat,lon){if(inAT(lat,lon))return true;const k=111*Math.cos(lat*Math.PI/180);for(let i=1;i<AT_BORDER.length;i++){const a=AT_BORDER[i-1],b=AT_BORDER[i],x=(a[0]-lon)*k,y=(a[1]-lat)*111,dx=(b[0]-a[0])*k,dy=(b[1]-a[1])*111;const t=Math.max(0,Math.min(1,-(x*dx+y*dy)/(dx*dx+dy*dy||1)));if(Math.hypot(x+t*dx,y+t*dy)<15)return true}return false}
+function atPoints(){const b=map.getBounds(),c=map.getCenter(),pts=[[c.lat,c.lng]];for(const y of [.15,.85])for(const x of [.15,.85]){const pt=[b.getSouth()+y*(b.getNorth()-b.getSouth()),b.getWest()+x*(b.getEast()-b.getWest())];pts.push(pt)}return pts.filter(q=>atNearby(...q)||$("forceat").checked)}
+async function getJSON(url,options={},signal){const r=await fetch(url,{...options,signal:AbortSignal.any([signal,AbortSignal.timeout(15000)])});if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}
+function normalizeStatus(s){const v=String(s?.status??s??"UNKNOWN").toUpperCase();return ["AVAILABLE","FREE"].includes(v)?"AVAILABLE":v}
+const knownStatus=s=>["AVAILABLE","CHARGING","OCCUPIED","RESERVED","BLOCKED","INOPERATIVE","OUTOFORDER","OUT_OF_ORDER","UNAVAILABLE","FAULTED"].includes(s);
+function countryOf(l){const c=String(l.country_code??l.country??"DE").toUpperCase();return ["DEU","DE","GERMANY","DEUTSCHLAND"].includes(c)?"DE":["AUT","AT","AUSTRIA","ÖSTERREICH"].includes(c)?"AT":c}
+async function loadDE(c,radius,signal){
  const found=new Map();
  for(let offset=0;offset<4000;offset+=500){
-  const r=await fetch(`${API}?lat=${c.lat.toFixed(5)}&lon=${c.lng.toFixed(5)}&radius=${radius}&limit=500&offset=${offset}`);
-  if(!r.ok)throw new Error("HTTP "+r.status);
-  const d=await r.json(),before=found.size;
-  for(const l of d.items||[])found.set(l.id,l);
-  if(found.size===before||found.size>=(d.total_count??0))break;
+  const d=await getJSON(`${API}?lat=${c.lat.toFixed(5)}&lon=${c.lng.toFixed(5)}&radius=${radius}&limit=500&offset=${offset}`,{},signal),before=found.size;
+  if(!Array.isArray(d.items))throw new Error("unbekanntes Datenformat");
+  for(const l of d.items)found.set(l.id??JSON.stringify(l.coordinates??l),l);
+  if(found.size===before||d.items.length<500||Number.isFinite(d.total_count)&&found.size>=d.total_count)break;
  }
- return [...found.values()].map(l=>({op:l.operator?.name||"Unbekannt",addr:`${l.address??""}, ${l.city??""}`,
+ return [...found.values()].map(l=>({country:countryOf(l),source:"DE",op:l.operator?.name||"Unbekannt",addr:`${l.address??""}, ${l.city??""}`,
   lat:num(l.coordinates?.lat,l.coordinates?.latitude),lon:num(l.coordinates?.lon,l.coordinates?.longitude),
-  ev:(l.evses||[]).filter(e=>e.presence!=="REMOVED"&&e.status!=="REMOVED").map(e=>({s:e.status,kw:Math.max(0,...(e.connectors||[]).map(k=>k.max_electric_power||0))/1000}))}));
+  ev:(l.evses||[]).filter(e=>e.presence!=="REMOVED"&&e.status!=="REMOVED").map(e=>({s:normalizeStatus(e.status),kw:Math.max(0,...(e.connectors||[]).map(k=>num(k.max_electric_power,0)))/1000}))}));
 }
 // E-Control liefert je Abfrage nur die nächsten Stationen, deshalb mehrere Punkte im Ausschnitt.
 // Feldnamen tolerant gelesen: die Doku gibt es erst nach der Registrierung.
-async function loadAT(key){
- const b=map.getBounds(),c=map.getCenter();
- const pts=[[c.lat,c.lng]];
- for(const y of [.25,.75])for(const x of [.25,.75])pts.push([b.getSouth()+y*(b.getNorth()-b.getSouth()),b.getWest()+x*(b.getEast()-b.getWest())]);
- const found=new Map();
- for(const [lat,lon] of pts.filter(q=>inAT(...q))){
-  const r=await fetch(`${EC}?latitude=${lat.toFixed(5)}&longitude=${lon.toFixed(5)}`,{headers:{Apikey:key},referrerPolicy:"strict-origin-when-cross-origin"});
-  if(!r.ok)throw new Error("HTTP "+r.status);
-  const d=await r.json(),list=Array.isArray(d)?d:d.stations||d.items||d.results||[];
-  for(const l of list)found.set(l.stationId??l.id??JSON.stringify(l.location??l),l);
+async function loadAT(key,pts,signal){
+ const found=new Map(),errors=[];
+ for(const [lat,lon] of pts){
+  try{
+   const d=await getJSON(`${EC}?latitude=${lat.toFixed(5)}&longitude=${lon.toFixed(5)}`,{headers:{Apikey:key},referrerPolicy:"strict-origin-when-cross-origin"},signal);
+   const list=Array.isArray(d)?d:d.stations||d.items||d.results;
+   if(!Array.isArray(list))throw new Error("unbekanntes Antwortformat");
+   for(const l of list)found.set(l.stationId??l.id??JSON.stringify(l.location??l),l);
+  }catch(e){if(signal.aborted)throw e;errors.push(e.message);if(/HTTP (401|403)/.test(e.message))throw e}
  }
+ if(errors.length===pts.length&&pts.length)throw new Error(errors[0]);
  const out=[...found.values()].map(l=>{const loc=l.location||l.coordinates||l;
-  return {at:true,op:[l.contactName,l.operatorName,l.label,l.evseOperatorId].filter(x=>typeof x==="string"&&x).join(" · ")||"Unbekannt",
-  addr:`${l.street??l.address??""}, ${l.city??""}`,lat:num(loc.latitude,loc.lat),lon:num(loc.longitude,loc.lon),
-  ev:(l.points||l.chargingPoints||l.evses||[]).map(e=>{const st=String(e.status?.status??e.status??e.state??"UNKNOWN").toUpperCase();
-   return {s:["AVAILABLE","FREE"].includes(st)?"AVAILABLE":st,kw:num(e.capacityInKw,e.capacityKw,e.power,0)}})}});
- if(found.size&&!out.some(x=>isFinite(x.lat)&&x.ev.length))throw new Error("unbekanntes Datenformat, Felder: "+Object.keys([...found.values()][0]).join(","));
- return out;
+  return {country:"AT",source:"AT",op:[l.contactName,l.operatorName,l.label,l.evseOperatorId].filter(x=>typeof x==="string"&&x).join(" · ")||"Unbekannt",
+  addr:`${l.street??l.address??""}, ${l.city??""}`,lat:num(loc.latitude,loc.lat),lon:num(loc.longitude,loc.lon,loc.lng),
+  ev:(l.points||l.chargingPoints||l.evses||[]).map(e=>({s:normalizeStatus(e.status??e.state),kw:num(e.capacityInKw,e.capacityKw,e.power,0)}))}});
+ if(found.size&&!out.some(x=>Number.isFinite(x.lat)&&Number.isFinite(x.lon)&&x.ev.length))throw new Error("unbekanntes Datenformat");
+ return {items:out,note:errors.length?" · Österreich: Teilabfrage fehlgeschlagen":""};
 }
+function scheduleLoad(){clearTimeout(loadTimer);loadTimer=setTimeout(()=>{if(!popup)load()},250)}
 async function load(){
  const c=map.getCenter(),n=++req;
+ controller?.abort();controller=new AbortController();const signal=controller.signal;
  try{localStorage.setItem("lfk",JSON.stringify([c.lat,c.lng,map.getZoom()]))}catch(e){}
  if(map.getZoom()<13){items=[];atNote="";draw();$("msg").textContent="Bitte näher heranzoomen.";return}
  const radius=Math.min(5000,Math.ceil(c.distanceTo(map.getBounds().getNorthEast())));
  $("msg").textContent="Lade Ladesäulen …";
- const key=getKey(),at=inAT(c.lat,c.lng);
- const [de,ec]=await Promise.allSettled([loadDE(c,radius),at&&key?loadAT(key):Promise.resolve([])]);
- if(n!==req)return;
- atNote=ec.status==="rejected"?" · Österreich-Daten Fehler: "+ec.reason.message:at&&!key?" · Für Österreich oben den Schlüssel einrichten":"";
- items=[...(de.value||[]),...(ec.value||[])];
+ const key=getKey(),pts=atPoints(),at=pts.length>0;
+ const [de,ec]=await Promise.allSettled([loadDE(c,radius,signal),at&&key?loadAT(key,pts,signal):Promise.resolve({items:[],note:""})]);
+ if(n!==req||signal.aborted)return;
+ atNote=(ec.status==="rejected"?" · Österreich-Daten Fehler: "+ec.reason.message:at&&!key?" · Für Österreich oben den Schlüssel einrichten":ec.value?.note||"")+
+  (de.status==="rejected"?" · Deutschland-Daten Fehler: "+de.reason.message:"");
+ items=[...(de.value||[]),...(ec.value?.items||[])];
+ // E-Control und MobiData können dieselbe österreichische Station liefern.
+ const austria=items.filter(x=>x.source==="AT");
+ items=items.filter(x=>x.source!=="DE"||x.country!=="AT"||!austria.some(y=>Math.hypot((x.lat-y.lat)*111,(x.lon-y.lon)*75)<.025));
  if(!popup)draw();
- if(de.status==="rejected")$("msg").textContent="Deutschland-Daten nicht geladen ("+de.reason.message+")."+atNote;
 }
 function draw(){
  layer.clearLayers();let shown=0;
- const bounds=map.getBounds().pad(.2);
+ const bounds=map.getBounds();
  for(const l of items){
   const p=PROV.find(x=>x.re.test(l.op));
   if($("mine").checked&&!p)continue;
@@ -131,43 +151,46 @@ function draw(){
   const kw=Math.round(Math.max(0,...ev.map(e=>e.kw)));
   if(!ev.length||($("fast").checked&&kw<50))continue;
   const free=ev.filter(e=>e.s==="AVAILABLE").length;
-  const known=ev.filter(e=>!["STATIC","UNKNOWN"].includes(e.s)).length;
-  const cls=free?"g":known?"r":"w";
-  const price=priceHtml(p,l.at);
-  L.marker([lat,lon],{icon:L.divIcon({className:"",iconSize:[34,34],html:`<div class="pin ${cls}">${known?free+"/"+ev.length:"?"}</div>`})})
-   .bindPopup(`<b>${esc(l.op)}</b><br>${esc(l.addr)}<br>${known?free+" von "+ev.length+" frei":"Kein Live-Status"}${kw?" · bis "+kw+" kW":""}<br>${price}<br><a href="https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}" target="_blank" rel="noopener">Navigieren</a>`)
+  const known=ev.filter(e=>knownStatus(e.s)).length;
+  const cls=free?"g":known===ev.length?"r":"w";
+  const price=priceHtml(p,l.country);
+  L.marker([lat,lon],{icon:L.divIcon({className:"",iconSize:[34,34],html:`<div class="pin ${cls}">${known===ev.length?free+"/"+ev.length:free?free+"/?":"?"}</div>`})})
+   .bindPopup(`<b>${esc(l.op)}</b><br>${esc(l.addr)}<br>${known===ev.length?free+" von "+ev.length+" frei":known?free+" frei · "+(ev.length-known)+" ohne Live-Status":"Kein Live-Status"}${kw?" · bis "+kw+" kW":""}<br>${price}<br><a href="https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}" target="_blank" rel="noopener">Navigieren</a>`)
    .addTo(layer);shown++;
  }
- $("msg").textContent=(shown?`${shown} Standorte · grün frei, rot nicht frei, weiß ohne Live-Status`:"Hier nichts gefunden.")+atNote;
+ $("msg").textContent=(shown?`${shown} Standorte · grün frei, rot nicht frei, weiß Status (teilweise) unbekannt`:"Hier nichts gefunden.")+atNote;
 }
 let popup=false;
 map.on("popupopen",()=>popup=true);
-map.on("popupclose",()=>{popup=false;setTimeout(()=>{if(!popup)load()},100)});
-map.on("moveend",()=>{if(!popup)load()});
+map.on("popupclose",()=>{popup=false;scheduleLoad()});
+map.on("moveend",()=>{if(!popup)scheduleLoad()});
 $("mine").onchange=$("fast").onchange=draw;
-$("savekey").onclick=()=>{try{localStorage.setItem("lfk-ec",$("key").value.trim())}catch(e){}$("key").value="";$("at").open=false;load()};
+$("savekey").onclick=()=>{const key=$("key").value.trim();if(!key){$("gpsmsg").hidden=false;$("gpsmsg").textContent="Bitte einen API-Schlüssel eingeben.";return}try{localStorage.setItem("lfk-ec",key)}catch(e){$("gpsmsg").hidden=false;$("gpsmsg").textContent="Schlüssel konnte nicht gespeichert werden.";return}$("key").value="";$("at").open=false;load()};
+$("clearkey").onclick=()=>{try{localStorage.removeItem("lfk-ec")}catch(e){}$("key").value="";load()};
+$("forceat").onchange=scheduleLoad;
 // GPS: beim Öffnen Standort suchen und folgen. Verschieben von Hand beendet das Folgen.
 let follow=false;
 const label=()=>$("loc").textContent=follow?"📍 Folgt dir":"📍 Mein Standort";
 function startGPS(){
- follow=true;label();map.stopLocate();
+ follow=true;label();map.stopLocate();$("gpsmsg").hidden=false;$("gpsmsg").textContent="GPS wird gesucht …";
  map.locate({watch:true,enableHighAccuracy:true,maximumAge:5000,timeout:15000});
 }
 $("loc").onclick=startGPS;
-map.on("dragstart",()=>{follow=false;label()});
+map.on("dragstart",()=>{follow=false;label();map.stopLocate();$("gpsmsg").hidden=true});
 map.on("locationfound",e=>{
- me?.remove();me=L.circleMarker(e.latlng,{radius:8,color:"#fff",weight:3,fillColor:"#1a73e8",fillOpacity:1}).addTo(map);
+ $("gpsmsg").hidden=true;me?.remove();me=L.circleMarker(e.latlng,{radius:8,color:"#fff",weight:3,fillColor:"#1a73e8",fillOpacity:1}).addTo(map);
  if(!follow||popup)return;
  if(map.getZoom()<13)map.setView(e.latlng,15);
  else if(map.distance(map.getCenter(),e.latlng)>150)map.setView(e.latlng);
 });
 map.on("locationerror",e=>{
- if(e.code===3)return;
+ $("gpsmsg").hidden=false;
+ if(e.code===3){$("gpsmsg").textContent="GPS-Suche dauert länger. Du kannst die Karte von Hand verschieben.";return}
  follow=false;label();map.stopLocate();
- $("msg").textContent=e.code===1?"Standortzugriff ist blockiert. Bitte in den Browser-Einstellungen für diese Seite erlauben.":"Kein GPS-Signal. Verschieb die Karte von Hand.";
+ $("gpsmsg").textContent=e.code===1?"Standortzugriff blockiert: bitte in den Browser-Einstellungen erlauben oder Karte verschieben.":"Kein GPS-Signal. Karte von Hand verschieben."
 });
 startGPS();
-fetch("preise.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{PRICES=d;if(!popup&&items.length)draw()}).catch(()=>{});
+fetch("preise.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(d=>{if(!d.DE||!d.AT||!d.stand)throw new Error("Ungültige Preisliste");PRICES=d;if(!popup&&items.length)draw()}).catch(()=>{});
 setInterval(()=>{if(!document.hidden&&!popup)load()},60000);
 load();
 navigator.serviceWorker?.register('sw.js').catch(()=>{});
