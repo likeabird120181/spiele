@@ -1,6 +1,6 @@
 {
   "stand": "2026-12-31",
-  "hinweis": "Euro je kWh. Richtwerte, keine verbindliche Preiszusage. 'ab' und Preisspannen sind keine Festpreise; Roaming nur bei Freischaltung. Stand der Liste 31.12.2026, ausgewählte Werte am 01.01.2027 abgeglichen.",
+  "hinweis": "Euro je kWh. Richtwerte, keine verbindliche Preiszusage. 'ab' und Preisspannen sind keine Festpreise; Roaming nur bei Freischaltung. Stand der Liste 31.12.2026, ausgewählte Werte am 01.01.2027 abgeglichen, IONITY am 02.01.2027 erneut.",
   "DE": {
     "EWE Go": {
       "EnBW": 0.62,
@@ -30,7 +30,7 @@
       "Andere": 0.75
     },
     "IONITY App": {
-      "IONITY": "ab 0,66"
+      "IONITY": "ab 0,68"
     },
     "Electra App": {
       "Electra": 0.54,
@@ -77,15 +77,15 @@
     }
   },
   "teilpruefung": {
-    "datum": "2027-01-01",
+    "datum": "2027-01-02",
     "quellen": {
       "EWE Go": "https://www.ewe-go.de/ladetarif/",
       "EnBW S": "https://www.enbw.com/elektromobilitaet/produkte/ladetarife/",
       "ADAC e-Charge (DE)": "https://www.aral.de/de/global/retail/pulse/tarife-bezahlmethoden.html",
       "EVN Drive Easy": "https://www.evn.at/home/e-mobilitaet/e-mobilitaet-tarifuebersicht",
-      "IONITY": "https://www.ionity.eu/de/ionity/pressemitteilungen/ionity-senkt-preise-fur-spontanes-laden",
+      "IONITY": "https://www.ionity.eu/de/abonnements",
       "Electra": "https://intercom.help/go-electra/de/articles/7987274-unsere-preisgestaltung"
     },
-    "hinweis": "EnBW nennt auf derselben Seite unterschiedliche Mindestpreise; konservativ breite Spanne beibehalten, tatsächlichen Stationspreis in der App prüfen. Keine vollständige Verifikation aller Roamingpartner."
+    "hinweis": "EnBW nennt auf derselben Seite unterschiedliche Mindestpreise; konservativ breite Spanne beibehalten, tatsächlichen Stationspreis in der App prüfen. IONITY Go: standortabhängige Mindestpreise DE/AT am 02.01.2027 geprüft; übrige Teilprüfung vom 01.01.2027. Keine vollständige Verifikation aller Roamingpartner."
   }
 }
